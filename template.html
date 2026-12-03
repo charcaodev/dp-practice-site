@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a precise study reference, calm and exact.
+IDEA: an engineering datasheet / parts index: every problem is a part filed under its pattern.
+PICTURE: the pattern index itself, a bar per pattern split by difficulty, each bar a jump link.
+COLOUR and TYPE: cobalt title strip, white sheet, pale cobalt zones; Space Grotesk headings, Inter body.
+LAYOUT: strip, index of bars, sticky filter bar, then one table per pattern.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e7eaf6);--mute:light-dark(#545b70,#9aa3bf);
+--zone:light-dark(#eef2ff,#121831);--line:light-dark(#d9def0,#232b4a);--co:#1240e0;--coText:light-dark(#1240e0,#8ea6ff);
+--e:light-dark(#0b8a6a,#3fd0a6);--m:light-dark(#b07800,#f0b93a);--h:light-dark(#c8322f,#ff7a76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0;text-wrap:balance}
+a{color:var(--coText)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--co);color:#fff;padding-block:clamp(28px,4vw,48px)}
+.strip h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
+.strip p{margin:12px 0 0;max-width:68ch;color:#dfe6ff}
+.strip a{color:#fff}
+.index{background:var(--zone)}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:4px 40px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;align-items:center;gap:12px;padding:7px 6px;border-radius:6px;text-decoration:none;color:var(--ink);min-height:44px}
+.bar:hover,.bar:focus-visible{background:var(--bg);outline:none}
+.bar .n{font-size:14px}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.track{display:flex;height:14px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%}
+.ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:16px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--k)}
+.tools{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:0}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+input[type=search]{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 240px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button,.btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff}
+.btn{border:1px solid var(--line);border-radius:8px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--co)}
+:focus-visible{outline:2px solid var(--coText);outline-offset:2px}
+.stat{font-size:14px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
+section.cat{border-top:1px solid var(--line);padding-block:8px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px 0}
+details>summary::-webkit-details-marker{display:none}
+summary h2{font-size:24px;line-height:1.15}
+summary h2::before{content:"+";display:inline-block;width:1em;color:var(--coText)}
+details[open] summary h2::before{content:"−"}
+summary .idea{color:var(--mute);font-size:15px;flex:1 1 300px}
+summary .cnt{font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-bottom:16px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{color:var(--mute);width:4.5em}
+td.ck{width:36px}
+td.t a{text-decoration:none;color:var(--ink)}
+td.t a:hover{color:var(--coText);text-decoration:underline}
+tr.done td.t a{color:var(--mute);text-decoration:line-through}
+.star{color:var(--coText);font-size:12px;font-weight:600;margin-left:8px;white-space:nowrap}
+.lv{font-size:13px;font-weight:600;white-space:nowrap}
+.lv.E{color:var(--e)}.lv.M{color:var(--m)}.lv.H{color:var(--h)}
+.empty{color:var(--mute);padding:40px 0}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+@media(max-width:600px){table{font-size:14px}td.id{width:3.5em}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.6em}.stat{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+.solve{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer;white-space:nowrap}
+.solve:hover{filter:brightness(1.12)}
+td.go{width:5.5em;text-align:right}
+.ext{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}
+#pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#pr.on{display:flex}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(3vw,16px);background:var(--co);color:#fff}
+.prh h2{font-size:22px;flex:1 1 260px}
+.prh a{color:#fff;font-size:14px}
+.prh .x{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #ffffff66;background:transparent;color:#fff;cursor:pointer}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:0}
+.desc{overflow:auto;padding:20px max(3vw,16px);border-right:1px solid var(--line)}
+.desc p{margin:0 0 14px;max-width:70ch}
+.desc code,.ex code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
+.ex{background:var(--zone);border-radius:8px;padding:12px 14px;margin:0 0 12px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ex b{font-family:Inter,sans-serif;font-weight:600}
+.work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:8px;background:var(--zone);overflow:hidden}
+.edw:focus-within{outline:2px solid var(--coText);outline-offset:2px}
+#ed,#hl{position:absolute;inset:0;margin:0;width:100%;height:100%;font:14px/1.55 ui-monospace,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
+#ed::selection{background:color-mix(in srgb,var(--co) 32%,transparent);color:transparent}
+#ed:focus,#ed:focus-visible{outline:none}
+#hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
+.tk{color:light-dark(#7a2fd0,#c79bff);font-weight:600}.ts{color:light-dark(#0b7a3e,#7fdc9a)}.tn{color:light-dark(#b45309,#f6b26b)}
+.tc{color:light-dark(#6b7280,#8a93ad);font-style:italic}.tb{color:light-dark(#0e7490,#67d4e8)}.tf{color:light-dark(#1240e0,#8ea6ff);font-weight:600}
+.td{color:light-dark(#b0306a,#ff8ac0)}.tv{color:light-dark(#c2410c,#ffa07a)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 .hint{font-size:13px;color:var(--mute);margin-left:auto}
+.run{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff}
+.run:disabled{opacity:.55;cursor:progress}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;min-height:140px}
+.verdict{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;font-weight:600;margin:0 0 8px}
+.ok{color:var(--e)}.bad{color:var(--h)}
+.case{border-top:1px solid var(--line);padding:8px 0}
+.case pre{margin:4px 0 0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--mute);font-size:13px}
+.muted{color:var(--mute)}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.desc{border-right:0;border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+.crumb{margin:0 0 6px;font-size:14px}.crumb a{color:inherit;opacity:.8}
+</style>
+</head>
+<body>
+<header class="band strip"><div class="wrap">
+<p class="crumb"><a href="index.html">← All topics</a></p>
+<h1>__H1__</h1>
+<p>__INTRO__</p>
+</div></header>
+
+<section class="band index" aria-label="Pattern index"><div class="wrap">
+<div class="idx" id="idx"></div>
+<div class="legend"><span style="--k:var(--e)">Easy</span><span style="--k:var(--m)">Medium</span><span style="--k:var(--h)">Hard</span><span style="--k:transparent">Bar length = problems in pattern</span></div>
+</div></section>
+
+<div class="tools"><div class="wrap">
+<input type="search" id="q" placeholder="Search by title or number" aria-label="Search problems">
+<div class="seg" role="group" aria-label="Difficulty">
+<button data-d="" aria-pressed="true">All</button><button data-d="E" aria-pressed="false">Easy</button><button data-d="M" aria-pressed="false">Medium</button><button data-d="H" aria-pressed="false">Hard</button>
+</div>
+<label class="chk"><input type="checkbox" id="sv"> Solvable here</label>
+<label class="chk"><input type="checkbox" id="cl"> Classics only</label>
+<label class="chk"><input type="checkbox" id="hd"> Hide done</label>
+<button class="btn" id="tg">Collapse all</button>
+<span class="stat" id="st"></span>
+</div></div>
+
+<main class="band" style="padding-top:12px"><div class="wrap" id="list"></div>
+<div class="wrap"><p class="note">__NOTE__</p></div>
+</main>
+
+<div id="pr" role="dialog" aria-modal="true" aria-labelledby="prt">
+<div class="prh"><h2 id="prt"></h2><span id="prl" class="lv"></span><a id="prx" href="#">Open on LeetCode ↗</a><button class="x" id="prc">Close (Esc)</button></div>
+<div class="prb">
+<div class="desc" id="prd"></div>
+<div class="work">
+<div class="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your solution in Python"></textarea></div>
+<div class="bar2"><button class="run" id="brun">Run examples</button><button class="run pri" id="bsub">Submit</button><button class="run" id="brst">Reset code</button><span class="hint"><span id="pys"></span> · Ctrl+Enter runs · Tab indents · print() shows below</span></div>
+<div id="out" aria-live="polite"><p class="muted">Write your solution, then Run the examples or Submit against all tests.</p></div>
+</div></div></div>
+
+<script>
+{
+/*DATA*/
+const LV={E:"Easy",M:"Medium",H:"Hard"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let done={};try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(e){}};
+const by={};for(const p of P)(by[p[4]]=by[p[4]]||[]).push(p);
+const max=Math.max(...C.map(c=>by[c[0]].length));
+const state={q:"",d:"",cl:false,hd:false};
+
+document.getElementById("idx").innerHTML=C.map(([k,name])=>{
+  const a=by[k],n=a.length,f=d=>a.filter(p=>p[3]===d).length;
+  const w=x=>(x/max*100).toFixed(2)+"%";
+  return `<a class="bar" href="#c-${k}"><span class="n">${esc(name)}</span><span class="track"><i class="ie" style="width:${w(f("E"))}"></i><i class="im" style="width:${w(f("M"))}"></i><i class="ih" style="width:${w(f("H"))}"></i></span><span class="c">${n}</span></a>`}).join("");
+
+const list=document.getElementById("list");
+const SV=new Set(S);
+state.sv=false;
+const stat=()=>{let dn=0;for(const p of P)if(done[p[0]])dn++;return dn};
+function render(){
+  const q=state.q.trim().toLowerCase();let shown=0;
+  const html=C.map(([k,name,idea])=>{
+    const rows=by[k].filter(p=>(!state.d||p[3]===state.d)&&(!state.cl||p[6])&&(!state.sv||SV.has(p[0]))&&(!state.hd||!done[p[0]])&&(!q||p[1].toLowerCase().includes(q)||String(p[0])===q));
+    if(!rows.length)return"";
+    shown+=rows.length;
+    const d=by[k].filter(p=>done[p[0]]).length;
+    return `<section class="cat" id="c-${k}"><details open><summary><h2>${esc(name)}</h2><span class="idea">${esc(idea)}</span><span class="cnt">${rows.length} shown · ${d}/${by[k].length} done</span></summary>
+<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Level</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/">${esc(p[1])}</a>${p[6]?'<span class="star">★ classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" aria-label="Open ${esc(p[1])} on LeetCode">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
+  list.innerHTML=html||'<p class="empty">No problems match. Clear the search or filters.</p>';
+  document.getElementById("st").textContent=`${shown} of ${P.length} shown · ${stat()} done`;
+}
+const setDone=(id,on)=>{if(on)done[id]=1;else delete done[id];save();
+  const tr=list.querySelector(`tr[data-row="${id}"]`);if(tr){tr.classList.toggle("done",on);const c=tr.querySelector("input");if(c)c.checked=on}
+  document.getElementById("st").textContent=document.getElementById("st").textContent.replace(/\d+ done$/,stat()+" done")};
+document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value;render()});
+for(const b of document.querySelectorAll(".seg button"))b.addEventListener("click",()=>{state.d=b.dataset.d;for(const x of document.querySelectorAll(".seg button"))x.setAttribute("aria-pressed",x===b);render()});
+document.getElementById("cl").addEventListener("change",e=>{state.cl=e.target.checked;render()});
+document.getElementById("sv").addEventListener("change",e=>{state.sv=e.target.checked;render()});
+document.getElementById("hd").addEventListener("change",e=>{state.hd=e.target.checked;render()});
+const tg=document.getElementById("tg");
+tg.addEventListener("click",()=>{const open=tg.textContent==="Expand all";for(const d of list.querySelectorAll("details"))d.open=open;tg.textContent=open?"Collapse all":"Expand all"});
+list.addEventListener("change",e=>{const c=e.target.closest("input[data-id]");if(c)setDone(c.dataset.id,c.checked)});
+list.addEventListener("click",e=>{const b=e.target.closest("[data-solve]");if(b)openP(+b.dataset.solve)});
+
+/* ---------- practice mode ---------- */
+const $=id=>document.getElementById(id);
+const pr=$("pr"),ed=$("ed"),out=$("out");
+let cur=null,worker=null,wstate="none",lastFocus=null,runId=0,active=null;
+const DATA={},CATOF={};for(const p of P)CATOF[p[0]]=p[4];
+const getProblem=id=>{const c=CATOF[id];if(DATA[c])return Promise.resolve(DATA[c][id]);
+  return fetch(`__DIR__/${c}.json`).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{DATA[c]=d;return d[id]})};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const fmt=(v,max=400)=>{let s;try{s=JSON.stringify(v)}catch(e){s=String(v)}if(s===undefined)s="None";s=s.replace(/\bnull\b/g,"None").replace(/\btrue\b/g,"True").replace(/\bfalse\b/g,"False");return s.length>max?s.slice(0,max)+` … (${s.length.toLocaleString()} chars)`:s};
+const md=t=>t.split(/\n\n+/).map(p=>"<p>"+esc(p).replace(/`([^`]+)`/g,"<code>$1</code>")+"</p>").join("");
+const PYT={"number":"int","number[]":"List[int]","number[][]":"List[List[int]]","string":"str","string[]":"List[str]","string[][]":"List[List[str]]","boolean":"bool","boolean[]":"List[bool]","TreeNode":"Optional[TreeNode]"};
+function starter(d){
+  const ret=d.cmp==="float"?"float":PYT[d.ret];
+  const tree=d.params.some(p=>p[1]==="TreeNode")?"# TreeNode is provided: TreeNode(val, left=None, right=None)\n":"";
+  return tree+`class Solution:\n    def ${d.fn}(self, ${d.params.map(([n,t])=>`${n}: ${PYT[t]}`).join(", ")}) -> ${ret}:\n        \n`;
+}
+function openP(id){
+  const meta=P.find(p=>p[0]===id);if(!meta||!SV.has(id))return;
+  lastFocus=document.activeElement;cur=null;
+  $("prt").textContent=`${id}. ${meta[1]}`;
+  $("prl").className="lv "+meta[3];$("prl").textContent=LV[meta[3]];
+  $("prx").href=`https://leetcode.com/problems/${meta[5]}/`;
+  $("prd").innerHTML='<p class="muted">Loading problem…</p>';ed.value="";hl();
+  out.innerHTML=`<p class="muted">Write your solution, then Run the examples or Submit against all tests.</p>`;
+  pr.classList.add("on");document.body.style.overflow="hidden";
+  if(location.hash!=="#p-"+id)location.hash="p-"+id;
+  boot();
+  getProblem(id).then(d=>{
+    if(!d)throw new Error("problem not found");
+    cur={id,d,meta};
+    const ex=d.tests.slice(0,d.ex).map((t,i)=>`<div class="ex"><b>Example ${i+1}</b>\n${esc(d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j],300)).join(", "))}\n<b>Output:</b> ${esc(fmt(t[1],300))}</div>`).join("");
+    $("prd").innerHTML=md(d.text)+ex+`<p class="muted">${d.tests.length} tests in total. ${d.cmp==="sorted"?"Order of the returned list does not matter.":d.cmp==="float"?"Answers within 1e-5 are accepted.":""}</p>`;
+    ed.value=store.get("dpPy:"+id)||starter(d);hl();ed.focus();const k=ed.value.indexOf("\n        \n");ed.setSelectionRange(k<0?0:k+9,k<0?0:k+9);
+  }).catch(err=>{$("prd").innerHTML=`<p class="bad">Couldn't load the problem (${esc(err.message)}). Reload the page and try again.</p>`});
+}
+function closeP(){if(active)cancel();pr.classList.remove("on");document.body.style.overflow="";cur=null;if(location.hash.startsWith("#p-"))location.hash="list";if(lastFocus)lastFocus.focus()}
+$("prc").addEventListener("click",closeP);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pr.classList.contains("on"))closeP()});
+window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#p-(\d+)$/);if(m){if(!cur||cur.id!==+m[1])openP(+m[1])}else if(pr.classList.contains("on"))closeP()});
+
+
+/* syntax highlighting: a <pre> under a transparent textarea, kept in step on every edit and scroll */
+const hlEl=$("hl");
+const KW=new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
+const CONST=new Set(["self","True","False","None","cls"]);
+const BI=new Set("abs all any bin bool chr dict divmod enumerate filter float frozenset getattr hasattr hash hex int isinstance len list map max min next object ord pow print range repr reversed round set slice sorted str sum super tuple type zip deque defaultdict Counter OrderedDict heapq heappush heappop heapify heapreplace nlargest nsmallest bisect bisect_left bisect_right insort cache lru_cache inf math List Optional Dict Tuple Set TreeNode gcd comb factorial isqrt sqrt accumulate product permutations combinations reduce".split(" "));
+const TOK=/(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(@[A-Za-z_][\w.]*)|(\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?\b)|([A-Za-z_]\w*)/g;
+function syncScroll(){hlEl.scrollTop=ed.scrollTop;hlEl.scrollLeft=ed.scrollLeft}
+function hl(){
+  const s=ed.value;let o="",last=0,prev="",m;TOK.lastIndex=0;
+  while((m=TOK.exec(s))){
+    o+=esc(s.slice(last,m.index));const w=m[0];let c="";
+    if(m[1])c="tc";else if(m[2])c="ts";else if(m[3])c="td";else if(m[4])c="tn";
+    else if(m[5])c=(prev==="def"||prev==="class")?"tf":CONST.has(w)?"tv":KW.has(w)?"tk":BI.has(w)?"tb":"";
+    prev=m[5]?w:"";
+    o+=c?`<span class="${c}">${esc(w)}</span>`:esc(w);last=TOK.lastIndex;
+  }
+  hlEl.innerHTML=o+esc(s.slice(last))+"\n ";syncScroll();
+}
+ed.addEventListener("input",hl);
+ed.addEventListener("scroll",syncScroll);
+ed.addEventListener("input",()=>{if(cur)store.set("dpPy:"+cur.id,ed.value)});
+/* editor keys: indents snap to 4-space stops; Tab/Shift+Tab indent and dedent selected lines; Backspace in leading spaces removes one indent level */
+const IND=4;
+function rep(a,b,t){ed.focus();ed.setSelectionRange(a,b);if(!document.execCommand("insertText",false,t)){ed.setRangeText(t,a,b,"end");ed.dispatchEvent(new Event("input"))}}
+function shiftLines(dir){
+  const v=ed.value,a=ed.selectionStart,b=ed.selectionEnd;
+  const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",b>a&&v[b-1]==="\n"?b-1:b);if(le<0)le=v.length;
+  const lines=v.slice(ls,le).split("\n");let da=0,db=0;
+  const out=lines.map((l,i)=>{const lead=l.match(/^ */)[0].length;
+    const d=dir>0?(l.trim()||lines.length===1?IND-lead%IND:0):-(lead?((lead-1)%IND)+1:0);
+    if(i===0)da=a===ls&&a!==b?0:Math.max(d,-(a-ls));db+=d;return d>0?" ".repeat(d)+l:l.slice(-d)});
+  rep(ls,le,out.join("\n"));
+  ed.setSelectionRange(Math.max(ls,a+da),Math.max(ls,b+db));hl();
+}
+ed.addEventListener("keydown",e=>{
+  const a=ed.selectionStart,b=ed.selectionEnd,v=ed.value,ls=v.lastIndexOf("\n",a-1)+1,before=v.slice(ls,a);
+  if(e.key==="Tab"&&(e.ctrlKey||e.altKey||e.metaKey))return;
+  if(e.key==="Tab"){e.preventDefault();
+    if(e.shiftKey||v.slice(a,b).includes("\n"))shiftLines(e.shiftKey?-1:1);
+    else rep(a,b," ".repeat(IND-before.length%IND));}
+  else if(e.key==="Backspace"&&a===b&&a>ls&&/^ +$/.test(before)){e.preventDefault();rep(a-(((before.length-1)%IND)+1),a,"")}
+  else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
+  else if(e.key==="Enter"&&!e.shiftKey){const line=before,ind=line.match(/^ */)[0]+(/:\s*(#.*)?$/.test(line)?" ".repeat(IND):"");e.preventDefault();rep(a,b,"\n"+ind)}
+});
+function ins(t){const a=ed.selectionStart,b=ed.selectionEnd;ed.value=ed.value.slice(0,a)+t+ed.value.slice(b);ed.selectionStart=ed.selectionEnd=a+t.length;ed.dispatchEvent(new Event("input"));return true}
+$("brst").addEventListener("click",()=>{if(!cur)return;ed.value=starter(cur.d);hl();store.del("dpPy:"+cur.id);ed.focus()});
+$("brun").addEventListener("click",()=>judge(false));
+$("bsub").addEventListener("click",()=>judge(true));
+
+/* Python runs in a worker with Pyodide; the worker stays warm between runs and is restarted after a time-out. */
+const PYODIDE="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const PRELUDE=`
+import sys, io, json, time, math, traceback, string, re, random, operator
+import collections, heapq, bisect, itertools, functools
+from typing import *
+from collections import *
+from functools import *
+from itertools import *
+from heapq import *
+from bisect import *
+from math import inf, gcd, comb, factorial, isqrt, sqrt, log2, ceil, floor
+sys.setrecursionlimit(3000)
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val; self.left = left; self.right = right
+    def __repr__(self): return f"TreeNode({self.val})"
+def _tree(a):
+    if not a or a[0] is None: return None
+    r = TreeNode(a[0]); q = deque([r]); i = 1
+    while q and i < len(a):
+        n = q.popleft()
+        if i < len(a) and a[i] is not None: n.left = TreeNode(a[i]); q.append(n.left)
+        i += 1
+        if i < len(a) and a[i] is not None: n.right = TreeNode(a[i]); q.append(n.right)
+        i += 1
+    return r
+_BASE = dict(globals())
+def _load(code, fn):
+    global _make
+    ns = dict(_BASE)
+    try:
+        exec(compile(code, "solution.py", "exec"), ns)
+    except SyntaxError as e:
+        return f"SyntaxError on line {e.lineno}: {e.msg}" + (f"\\n    {e.text.rstrip()}" if e.text else "")
+    except BaseException:
+        return _tb()
+    S = ns.get("Solution")
+    if isinstance(S, type) and callable(getattr(S, fn, None)):
+        _make = lambda: getattr(S(), fn)
+    elif callable(ns.get(fn)):
+        _make = lambda: ns[fn]
+    else:
+        return f"No method named {fn} was found. Keep class Solution and the method name from the starter code."
+    return ""
+def _tb():
+    et, ev, tb = sys.exc_info()
+    fr = [f for f in traceback.extract_tb(tb) if f.filename == "solution.py"]
+    where = f" (line {fr[-1].lineno})" if fr else ""
+    if et is RecursionError: return "RecursionError: maximum recursion depth exceeded" + where + ". Try an iterative approach or a smaller recursion depth."
+    return f"{et.__name__}: {ev}{where}"
+def _run(args_json, types_json):
+    args = json.loads(args_json); types = json.loads(types_json)
+    args = [_tree(a) if t == "TreeNode" else a for a, t in zip(args, types)]
+    buf = io.StringIO(); old = sys.stdout; sys.stdout = buf
+    err = None; out = None; t0 = time.perf_counter()
+    try:
+        out = _make()(*args)
+    except BaseException:
+        err = _tb()
+    finally:
+        sys.stdout = old
+    ms = (time.perf_counter() - t0) * 1000
+    if isinstance(out, (set, frozenset, tuple)): out = list(out)
+    try: o = json.dumps(out)
+    except Exception: o = json.dumps(repr(out))
+    return json.dumps({"err": err, "ms": ms, "logs": buf.getvalue()[-3000:]})[:-1] + ', "o": ' + o + "}"
+`;
+const WORKER=`importScripts(${JSON.stringify(PYODIDE+"pyodide.js")});
+let py=null;
+loadPyodide({indexURL:${JSON.stringify(PYODIDE)}}).then(p=>{py=p;py.runPython(${JSON.stringify(PRELUDE)});self.postMessage({ready:true})})
+ .catch(e=>self.postMessage({loadError:String(e&&e.message||e)}));
+self.onmessage=e=>{const {id,code,fn,types,cases}=e.data;
+ const load=py.globals.get("_load"),run=py.globals.get("_run");
+ const msg=load(code,fn);if(msg){self.postMessage({id,fatal:msg});return}
+ self.postMessage({id,start:true});
+ const tj=JSON.stringify(types);
+ for(let i=0;i<cases.length;i++){const r=JSON.parse(run(JSON.stringify(cases[i]),tj));r.id=id;r.i=i;self.postMessage(r);if(e.data.stopOnFail&&r.err)break}
+ self.postMessage({id,end:true})};`;
+let readyWaiters=[];
+function setStatus(t){const s=$("pys");if(s)s.textContent=t}
+function boot(){
+  if(worker)return;
+  wstate="loading";setStatus("Loading Python… (about 10 MB the first time, then cached)");
+  try{worker=new Worker(URL.createObjectURL(new Blob([WORKER],{type:"text/javascript"})))}
+  catch(e){wstate="error";setStatus("Python could not start in this browser: "+e.message);return}
+  worker.onmessage=e=>{const m=e.data;
+    if(m.ready){wstate="ready";setStatus("Python 3.12 ready");const w=readyWaiters;readyWaiters=[];w.forEach(f=>f());return}
+    if(m.loadError){wstate="error";setStatus("Python failed to load: "+m.loadError);readyWaiters.forEach(f=>f("Python failed to load ("+m.loadError+"). Check your connection and reload."));readyWaiters=[];return}
+    if(active&&m.id===active.id)active.on(m)};
+  worker.onerror=e=>{e.preventDefault();if(wstate!=="ready"){wstate="error";setStatus("Python failed to load");readyWaiters.forEach(f=>f("Python failed to load. Check your connection and reload."));readyWaiters=[]}};
+}
+const whenReady=()=>new Promise(res=>{boot();if(wstate==="ready")res();else if(wstate==="error")res("Python failed to load. Reload the page to try again.");else readyWaiters.push(res)});
+function cancel(){if(active){clearTimeout(active.timer);active=null}if(worker&&wstate==="ready"){/* a running worker can't be interrupted: restart it */}busy(false)}
+function restart(){if(worker)worker.terminate();worker=null;wstate="none";boot()}
+function busy(on){$("brun").disabled=$("bsub").disabled=on}
+function same(d,o,e){
+  if(d.cmp==="float")return typeof o==="number"&&Math.abs(o-e)<=1e-5;
+  if(d.cmp==="sorted"){if(!Array.isArray(o))return false;const k=x=>JSON.stringify(x);return k(o.map(k).sort())===k(e.map(k).sort())}
+  return JSON.stringify(o)===JSON.stringify(e);
+}
+async function judge(all){
+  if(!cur||active)return;
+  const c=cur,{d}=c,tests=all?d.tests:d.tests.slice(0,d.ex);
+  busy(true);
+  if(wstate!=="ready")out.innerHTML='<p class="verdict muted">Starting Python…</p><p class="muted">The first run downloads Python (about 10 MB); later runs start instantly.</p>';
+  const err=await whenReady();
+  if(err){busy(false);out.innerHTML=`<p class="verdict bad">Error</p><p>${esc(err)}</p>`;return}
+  if(cur!==c){busy(false);return}
+  out.innerHTML=`<p class="verdict muted">Running ${tests.length} test${tests.length>1?"s":""}…</p>`;
+  const id=++runId,res=[],LIMIT=all?20000:10000;
+  const finish=m=>{clearTimeout(active&&active.timer);active=null;busy(false);if(cur===c)report(all,tests,res,m)};
+  active={id,timer:0,on:m=>{
+    if(m.fatal)return finish({fatal:m.fatal});
+    if(m.start){active.timer=setTimeout(()=>{active=null;restart();busy(false);if(cur===c)report(all,tests,res,{tle:true})},LIMIT);return}
+    if(m.end)return finish({});
+    const r={...m,pass:!m.err&&same(d,m.o,tests[m.i][1])};res.push(r);
+    if(all&&!r.pass)finish({})
+  }};
+  worker.postMessage({id,code:ed.value,fn:d.fn,types:d.params.map(p=>p[1]),cases:tests.map(t=>t[0]),stopOnFail:all});
+}
+function caseHTML(t,r,d,i){
+  const inp=d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j])).join("\n");
+  return `<div class="case"><span class="${r?r.pass?"ok":"bad":"muted"}">${r?r.pass?"✓ Passed":"✗ Failed":"— Not run"}</span> <span class="k">Test ${i+1}${r?` · ${r.ms.toFixed(1)} ms`:""}</span>
+<pre><span class="k">Input</span>\n${esc(inp)}</pre>${r?`<pre><span class="k">Expected</span>\n${esc(fmt(t[1]))}</pre><pre><span class="k">Your output</span>\n${esc(r.err?r.err:fmt(r.o))}</pre>`:""}${r&&r.logs?`<pre><span class="k">Printed output</span>\n${esc(r.logs.slice(-2000))}</pre>`:""}</div>`;
+}
+function report(all,tests,res,m){
+  const {d,id}=cur||{};if(!d)return;
+  if(m.fatal){out.innerHTML=`<p class="verdict bad">Error</p><pre class="case">${esc(m.fatal)}</pre>`;return}
+  const passed=res.filter(r=>r.pass).length;
+  if(m.tle){const i=res.length;out.innerHTML=`<p class="verdict bad">Time limit exceeded</p><p>Passed ${passed} of ${tests.length} before test ${i+1} ran too long (limit ${all?20:10}s for the whole run). Look for an infinite loop or a slower-than-needed approach.</p>`+(i<tests.length?caseHTML(tests[i],null,d,i):"");return}
+  const ms=res.reduce((a,r)=>a+r.ms,0);
+  if(all){
+    if(passed===tests.length){out.innerHTML=`<p class="verdict ok">Accepted</p><p>All ${tests.length} tests passed in ${ms.toFixed(0)} ms total. Marked as done.</p>`;setDone(String(id),true)}
+    else{const i=res.findIndex(r=>!r.pass);out.innerHTML=`<p class="verdict bad">Wrong answer</p><p>Passed ${passed} of ${tests.length} tests. First failure:</p>`+caseHTML(tests[i],res[i],d,i)}
+  }else{
+    out.innerHTML=`<p class="verdict ${passed===tests.length?"ok":"bad"}">${passed} / ${tests.length} examples passed</p>`+tests.map((t,i)=>caseHTML(t,res[i],d,i)).join("")+(passed===tests.length?'<p class="muted">Now Submit to run every test.</p>':"");
+  }
+}
+render();
+{const m=location.hash.match(/^#p-(\d+)$/);if(m)openP(+m[1])}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Problems by Pattern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a precise study reference, calm and exact.
+IDEA: an engineering datasheet / parts index: every problem is a part filed under its pattern.
+PICTURE: the pattern index itself, a bar per pattern split by difficulty, each bar a jump link.
+COLOUR and TYPE: cobalt title strip, white sheet, pale cobalt zones; Space Grotesk headings, Inter body.
+LAYOUT: strip, index of bars, sticky filter bar, then one table per pattern.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e7eaf6);--mute:light-dark(#545b70,#9aa3bf);
+--zone:light-dark(#eef2ff,#121831);--line:light-dark(#d9def0,#232b4a);--co:#1240e0;--coText:light-dark(#1240e0,#8ea6ff);
+--e:light-dark(#0b8a6a,#3fd0a6);--m:light-dark(#b07800,#f0b93a);--h:light-dark(#c8322f,#ff7a76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0;text-wrap:balance}
+a{color:var(--coText)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--co);color:#fff;padding-block:clamp(28px,4vw,48px)}
+.strip h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
+.strip p{margin:12px 0 0;max-width:68ch;color:#dfe6ff}
+.strip a{color:#fff}
+.index{background:var(--zone)}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:4px 40px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;align-items:center;gap:12px;padding:7px 6px;border-radius:6px;text-decoration:none;color:var(--ink);min-height:44px}
+.bar:hover,.bar:focus-visible{background:var(--bg);outline:none}
+.bar .n{font-size:14px}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.track{display:flex;height:14px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%}
+.ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:16px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--k)}
+.tools{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:0}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+input[type=search]{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 240px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button,.btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff}
+.btn{border:1px solid var(--line);border-radius:8px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--co)}
+:focus-visible{outline:2px solid var(--coText);outline-offset:2px}
+.stat{font-size:14px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
+section.cat{border-top:1px solid var(--line);padding-block:8px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px 0}
+details>summary::-webkit-details-marker{display:none}
+summary h2{font-size:24px;line-height:1.15}
+summary h2::before{content:"+";display:inline-block;width:1em;color:var(--coText)}
+details[open] summary h2::before{content:"−"}
+summary .idea{color:var(--mute);font-size:15px;flex:1 1 300px}
+summary .cnt{font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-bottom:16px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{color:var(--mute);width:4.5em}
+td.ck{width:36px}
+td.t a{text-decoration:none;color:var(--ink)}
+td.t a:hover{color:var(--coText);text-decoration:underline}
+tr.done td.t a{color:var(--mute);text-decoration:line-through}
+.star{color:var(--coText);font-size:12px;font-weight:600;margin-left:8px;white-space:nowrap}
+.lv{font-size:13px;font-weight:600;white-space:nowrap}
+.lv.E{color:var(--e)}.lv.M{color:var(--m)}.lv.H{color:var(--h)}
+.empty{color:var(--mute);padding:40px 0}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+@media(max-width:600px){table{font-size:14px}td.id{width:3.5em}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.6em}.stat{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+.solve{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer;white-space:nowrap}
+.solve:hover{filter:brightness(1.12)}
+td.go{width:5.5em;text-align:right}
+.ext{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}
+#pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#pr.on{display:flex}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(3vw,16px);background:var(--co);color:#fff}
+.prh h2{font-size:22px;flex:1 1 260px}
+.prh a{color:#fff;font-size:14px}
+.prh .x{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #ffffff66;background:transparent;color:#fff;cursor:pointer}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:0}
+.desc{overflow:auto;padding:20px max(3vw,16px);border-right:1px solid var(--line)}
+.desc p{margin:0 0 14px;max-width:70ch}
+.desc code,.ex code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
+.ex{background:var(--zone);border-radius:8px;padding:12px 14px;margin:0 0 12px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ex b{font-family:Inter,sans-serif;font-weight:600}
+.work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:8px;background:var(--zone);overflow:hidden}
+.edw:focus-within{outline:2px solid var(--coText);outline-offset:2px}
+#ed,#hl{position:absolute;inset:0;margin:0;width:100%;height:100%;font:14px/1.55 ui-monospace,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
+#ed::selection{background:color-mix(in srgb,var(--co) 32%,transparent);color:transparent}
+#ed:focus,#ed:focus-visible{outline:none}
+#hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
+.tk{color:light-dark(#7a2fd0,#c79bff);font-weight:600}.ts{color:light-dark(#0b7a3e,#7fdc9a)}.tn{color:light-dark(#b45309,#f6b26b)}
+.tc{color:light-dark(#6b7280,#8a93ad);font-style:italic}.tb{color:light-dark(#0e7490,#67d4e8)}.tf{color:light-dark(#1240e0,#8ea6ff);font-weight:600}
+.td{color:light-dark(#b0306a,#ff8ac0)}.tv{color:light-dark(#c2410c,#ffa07a)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 .hint{font-size:13px;color:var(--mute);margin-left:auto}
+.run{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff}
+.run:disabled{opacity:.55;cursor:progress}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;min-height:140px}
+.verdict{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;font-weight:600;margin:0 0 8px}
+.ok{color:var(--e)}.bad{color:var(--h)}
+.case{border-top:1px solid var(--line);padding:8px 0}
+.case pre{margin:4px 0 0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--mute);font-size:13px}
+.muted{color:var(--mute)}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.desc{border-right:0;border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+.crumb{margin:0 0 6px;font-size:14px}.crumb a{color:inherit;opacity:.8}
+
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px}
+.topic{display:block;border:1px solid var(--line);border-radius:12px;padding:24px 26px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.topic:hover,.topic:focus-visible{border-color:var(--co);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--co) 25%,transparent)}
+.topic h2{font-size:28px}
+.topic .stats{color:var(--mute);margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.topic ul{columns:2;column-gap:24px;margin:0;padding:0;list-style:none;font-size:14px}
+.topic li{break-inside:avoid;padding:2px 0}
+.topic .go{display:inline-block;margin-top:18px;color:var(--coText);font-weight:600}
+.dots{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-bottom:16px}
+.dots i{display:block;height:100%}
+@media(max-width:560px){.topic ul{columns:1}}
+</style>
+</head>
+<body>
+<header class="band strip"><div class="wrap">
+<h1>LeetCode problems, sorted by pattern</h1>
+<p>Pick a topic. Each one files every problem under the technique that solves it, marks the classics to do first, and lets you solve most of them right in the page in Python.</p>
+</div></header>
+<main class="band index"><div class="wrap topics">
+<a class="topic" href="dp.html"><h2>Dynamic programming</h2><p class="stats">687 problems · 23 patterns · 677 solvable here</p><div class="dots" aria-label="14 easy, 333 medium, 340 hard"><i class="ie" style="width:2.04%"></i><i class="im" style="width:48.47%"></i><i class="ih" style="width:49.49%"></i></div><p>Break a problem into overlapping subproblems and build the answer from smaller ones.</p><ul><li>1D linear DP</li><li>Subarray / Kadane</li><li>Grid / matrix DP</li><li>0/1 knapsack &amp; subset sum</li><li>Unbounded knapsack / coin change</li><li>Longest increasing / single-sequence subsequence</li><li>Two-string / two-sequence DP</li><li>Palindromes</li><li>Interval DP</li><li>Partition / split into pieces</li><li>Stock buy &amp; sell</li><li>State machine DP</li><li>Bitmask DP</li><li>Digit DP</li><li>Tree DP</li><li>Game theory</li><li>Counting &amp; combinatorics</li><li>Probability &amp; expected value</li><li>Graph &amp; shortest-path DP</li><li>Scheduling &amp; intervals</li><li>Math &amp; number theory</li><li>String DP (one string)</li><li>Prefix / suffix, greedy &amp; monotonic stack</li></ul><span class="go">Open dynamic programming →</span></a>
+<a class="topic" href="graph.html"><h2>Graphs</h2><p class="stats">216 problems · 20 patterns · 210 solvable here</p><div class="dots" aria-label="6 easy, 109 medium, 101 hard"><i class="ie" style="width:2.78%"></i><i class="im" style="width:50.46%"></i><i class="ih" style="width:46.76%"></i></div><p>Nodes and edges: traverse, find shortest paths, order dependencies, connect components.</p><ul><li>Flood fill &amp; grid components</li><li>Traversal &amp; reachability</li><li>BFS shortest paths</li><li>0-1 BFS</li><li>Dijkstra &amp; weighted shortest paths</li><li>Bellman-Ford &amp; step-limited paths</li><li>All-pairs shortest paths</li><li>Topological sort &amp; DAG DP</li><li>Union-Find</li><li>Minimum spanning tree</li><li>Bipartite graphs &amp; colouring</li><li>Cycles &amp; functional graphs</li><li>Eulerian paths</li><li>Bridges, articulation points &amp; SCCs</li><li>Trees as graphs</li><li>Bitmask state search</li><li>Games on graphs</li><li>Degrees &amp; counting</li><li>Matching &amp; assignment</li><li>Modelling as a graph</li></ul><span class="go">Open graphs →</span></a>
+</div></main>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</body>
+</html>
