@@ -1,0 +1,109 @@
+"""Build the site: index.html (homepage), dp.html and graph.html, all from template.html."""
+import json, re, os, html
+import categories, gcategories
+
+def slug(t):
+    s = t.lower().replace("'", "")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+def rows_from(path):
+    out = []
+    for line in open(path, encoding="utf-8"):
+        if line.strip():
+            i, t, a, d = line.rstrip("\n").split("|")
+            out.append((int(i), t, d))
+    return out
+
+SITES = {
+    "dp": dict(
+        file="dp.html", mod=categories, rows=rows_from("problems.txt"), dir="practice", solv="solvable.json",
+        title="DP Problems by Pattern", name="Dynamic programming", noun="dynamic programming",
+        list_url="https://leetcode.com/problem-list/dynamic-programming/", list_name="Dynamic Programming list",
+        note="Categories are my own grouping by solution technique; many problems mix two patterns and sit under the main one. "
+             "Problems numbered roughly 3300 and above are newer, and their placement is a best guess from title and constraints. "
+             "Problem links are built from titles, so an odd one may need a search on LeetCode. The in-page problems are my own "
+             "write-ups, with my own tests checked against reference solutions; their input limits are often smaller than LeetCode's."),
+    "graph": dict(
+        file="graph.html", mod=gcategories, rows=rows_from("graph_problems.txt") + list(gcategories.EXTRA), dir="gpractice",
+        solv="gsolvable.json", title="Graph Problems by Pattern", name="Graphs", noun="graph",
+        list_url="https://leetcode.com/problem-list/graph/", list_name="Graph Theory list",
+        note="Categories are my own grouping by solution technique; many problems mix two patterns and sit under the main one. "
+             "LeetCode does not tag classic grid problems such as Number of Islands as Graph Theory, so 26 of them were added to "
+             "Flood fill and BFS. Problems numbered roughly 3300 and above are newer, and their placement is a best guess from the "
+             "title. The in-page problems are my own write-ups, with my own tests checked against reference solutions; their input "
+             "limits are often smaller than LeetCode's."),
+}
+
+TEMPLATE = open("template.html", encoding="utf-8").read()
+summary = {}
+for key, s in SITES.items():
+    CATS, CLASSICS = s["mod"].CATS, s["mod"].CLASSICS
+    cat_of = {i: k for k, v in CATS.items() for i in v[2]}
+    probs = [[i, t, 0, d, cat_of[i], slug(t), 1 if i in CLASSICS else 0] for i, t, d in sorted(s["rows"])]
+    cats = [[k, v[0], v[1]] for k, v in CATS.items()]
+    solv = sorted(int(k) for k in json.load(open(s["solv"]))) if os.path.exists(s["solv"]) else []
+    n, nc, ns = len(probs), len(cats), len(solv)
+    intro = (f'Every problem on LeetCode\'s <a href="{s["list_url"]}">{s["list_name"]}</a>, filed under the technique that solves it. '
+             'Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button '
+             f'({ns} of {n}) can be solved right here in Python, judged against hidden tests. '
+             'Tick problems off as you go: progress and your code are saved in this browser.')
+    h = (TEMPLATE.replace("__TITLE__", s["title"])
+         .replace("__H1__", f'{n} {s["noun"]} problems, sorted into {nc} patterns')
+         .replace("__INTRO__", intro).replace("__NOTE__", s["note"]).replace("__DIR__", s["dir"])
+         .replace("/*DATA*/", "const P=" + json.dumps(probs, ensure_ascii=False) + ";const C=" + json.dumps(cats, ensure_ascii=False)
+                  + ";const S=" + json.dumps(solv) + ";"))
+    open(s["file"], "w", encoding="utf-8").write(h)
+    summary[key] = (n, nc, ns, cats, probs)
+    print(f"{s['file']}: {n} problems, {nc} patterns, {ns} solvable")
+
+# ---------- homepage ----------
+style = TEMPLATE[TEMPLATE.index("<style>"):TEMPLATE.index("</style>") + len("</style>")]
+style = style.replace("</style>", """
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px}
+.topic{display:block;border:1px solid var(--line);border-radius:12px;padding:24px 26px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.topic:hover,.topic:focus-visible{border-color:var(--co);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--co) 25%,transparent)}
+.topic h2{font-size:28px}
+.topic .stats{color:var(--mute);margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.topic ul{columns:2;column-gap:24px;margin:0;padding:0;list-style:none;font-size:14px}
+.topic li{break-inside:avoid;padding:2px 0}
+.topic .go{display:inline-block;margin-top:18px;color:var(--coText);font-weight:600}
+.dots{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-bottom:16px}
+.dots i{display:block;height:100%}
+@media(max-width:560px){.topic ul{columns:1}}
+</style>""")
+
+def card(key, href, blurb):
+    n, nc, ns, cats, probs = summary[key]
+    cnt = {d: sum(1 for p in probs if p[3] == d) for d in "EMH"}
+    bar = "".join(f'<i class="i{d.lower()}" style="width:{100 * cnt[d] / n:.2f}%"></i>' for d in "EMH")
+    items = "".join(f"<li>{html.escape(c[1])}</li>" for c in cats)
+    return (f'<a class="topic" href="{href}"><h2>{SITES[key]["name"]}</h2>'
+            f'<p class="stats">{n} problems · {nc} patterns · {ns} solvable here</p>'
+            f'<div class="dots" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
+            f'<p>{blurb}</p><ul>{items}</ul><span class="go">Open {SITES[key]["name"].lower()} →</span></a>')
+
+home = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Problems by Pattern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+{style}
+</head>
+<body>
+<header class="band strip"><div class="wrap">
+<h1>LeetCode problems, sorted by pattern</h1>
+<p>Pick a topic. Each one files every problem under the technique that solves it, marks the classics to do first, and lets you solve most of them right in the page in Python.</p>
+</div></header>
+<main class="band index"><div class="wrap topics">
+{card("dp", "dp.html", "Break a problem into overlapping subproblems and build the answer from smaller ones.")}
+{card("graph", "graph.html", "Nodes and edges: traverse, find shortest paths, order dependencies, connect components.")}
+</div></main>
+<script>try{{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+</body>
+</html>
+"""
+open("index.html", "w", encoding="utf-8").write(home)
+print("index.html: homepage")

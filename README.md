@@ -1,0 +1,78 @@
+# LeetCode Problems by Pattern
+
+A small site with a homepage and two topic pages:
+
+- **Dynamic programming** (`dp.html`): LeetCode's 687 DP problems in 23 patterns.
+- **Graphs** (`graph.html`): LeetCode's Graph Theory problems plus 26 classic grid problems, 216 in all, in 20 patterns (flood fill, BFS, Dijkstra, topological sort, Union-Find, MST, Eulerian paths and more).
+
+Most problems can be solved right in the page in Python, judged against hidden tests. The rest are LeetCode Premium-only or have many valid answers, so they're listed without tests. Progress ticks are shared between the two pages.
+
+## View the site
+
+Extract the zip, open a terminal in the extracted folder, and start a local web server:
+
+```powershell
+python -m http.server 8765
+```
+
+Then open http://localhost:8765 in a browser.
+
+Opening the pages directly from disk won't load the problems: the browser blocks the page from reading the `practice/` files. Python code runs in the browser through Pyodide, which downloads from a CDN the first time, so you need an internet connection.
+
+## What's in the folder
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The homepage (built by `build.py`). |
+| `dp.html`, `graph.html` | The two topic pages (built from `template.html`). |
+| `practice/<PATTERN>.json`, `gpractice/<PATTERN>.json` | Problem statements and hidden tests for the DP and graph pages, one file per pattern, loaded when needed. |
+| `template.html` | The page source: layout, styles, editor, syntax highlighting and Python judge. |
+| `problems.txt`, `graph_problems.txt` | The problem lists: `id|title|acceptance|difficulty`. |
+| `categories.py`, `gcategories.py` | The patterns and which problems belong to each (`gcategories.py` also holds the 26 added grid classics). |
+| `pk.py` | Toolkit for writing problems (`P`, `check`, `dump` and input helpers). |
+| `problems/core.py`, `b01.py` … `b37.py` | DP problem batches: reference solution, brute-force cross-check and tests for each problem. |
+| `problems/g01.py` … `g15.py` | Graph problem batches. |
+| `out/*.json` | Output of each batch. |
+| `merge.py` | Re-validates batch output. `python merge.py` writes `practice/` and `solvable.json`; `python merge.py graph` writes `gpractice/` and `gsolvable.json`. |
+| `build.py` | Writes `index.html`, `dp.html` and `graph.html`. |
+| `specs.md`, `gspecs.md` | Restated statements for the newest DP and graph problems, read from LeetCode. |
+| `AGENT_BRIEF.md`, `GRAPH_BRIEF.md`, `batches.json` | The briefs and batch plan used to write problems in parallel. |
+
+## Rebuild after changes
+
+Run these from the folder (Git Bash, or any shell with `PYTHONPATH` set):
+
+```bash
+PYTHONPATH=. python problems/b26.py   # rerun a batch you changed; writes out/b26.json
+python merge.py                       # DP: validates and writes practice/*.json + solvable.json
+python merge.py graph                 # graphs: validates out/g*.json, writes gpractice/*.json + gsolvable.json
+python build.py                       # writes index.html, dp.html, graph.html
+```
+
+Edit `template.html` (topic pages) or `build.py` (homepage), not the built HTML, then run `python build.py`.
+
+## Add a problem
+
+Follow `AGENT_BRIEF.md`. In short, in a batch file under `problems/`:
+
+```python
+from pk import *
+
+def solve(nums): ...            # reference solution
+def brute(nums): ...            # brute force for small inputs
+check(solve, brute, lambda: [arr(ri(1, 8), 0, 9)])
+
+P(198, "rob", [["nums", "number[]"]], "number",
+"""Statement in your own words...
+
+Constraints: 1 ≤ nums.length ≤ 1000, 0 ≤ nums[i] ≤ 400.""", solve,
+ [[[2, 7, 9, 3, 1]], [[5]]] + [[arr(ri(1, 1000), 0, 400)] for _ in range(6)])
+
+dump(__file__)
+```
+
+`P` enforces these rules: at least 6 tests, a Constraints line, integers below 2⁵³, the reference finishing within 1 s over all tests, and under 40 KB of tests per problem. Set `PK_WARN=1` to turn the time and size failures into warnings while you work.
+
+## Judging
+
+Answers are compared in one of three ways: exact JSON equality (`eq`), ignoring the order of the outer list (`sorted`), or within 1e-5 (`float`). Trees are passed in as LeetCode-style level-order lists and arrive as `TreeNode` objects. Your code is saved in the browser's localStorage for each problem.

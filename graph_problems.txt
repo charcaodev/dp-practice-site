@@ -1,0 +1,190 @@
+133|Clone Graph|66.6|M
+207|Course Schedule|52.6|M
+210|Course Schedule II|56.6|M
+261|Graph Valid Tree|50.2|M
+269|Alien Dictionary|37.4|H
+277|Find the Celebrity|49.1|M
+310|Minimum Height Trees|43.0|M
+323|Number of Connected Components in an Undirected Graph|65.2|M
+329|Longest Increasing Path in a Matrix|57.3|H
+332|Reconstruct Itinerary|45.3|H
+399|Evaluate Division|64.8|M
+444|Sequence Reconstruction|31.3|M
+499|The Maze III|52.8|H
+505|The Maze II|55.3|M
+547|Number of Provinces|71.3|M
+631|Design Excel Sum Formula|39.3|H
+684|Redundant Connection|68.5|M
+685|Redundant Connection II|36.9|H
+743|Network Delay Time|62.0|M
+753|Cracking the Safe|59.0|H
+765|Couples Holding Hands|60.0|H
+785|Is Graph Bipartite?|60.2|M
+787|Cheapest Flights Within K Stops|42.9|M
+797|All Paths From Source to Target|83.9|M
+802|Find Eventual Safe States|71.8|M
+834|Sum of Distances in Tree|66.0|H
+841|Keys and Rooms|76.5|M
+847|Shortest Path Visiting All Nodes|66.7|H
+851|Loud and Rich|64.4|M
+882|Reachable Nodes In Subdivided Graph|53.2|H
+886|Possible Bipartition|53.3|M
+913|Cat and Mouse|36.7|H
+924|Minimize Malware Spread|43.6|H
+928|Minimize Malware Spread II|46.5|H
+947|Most Stones Removed with Same Row or Column|63.6|M
+990|Satisfiability of Equality Equations|52.4|M
+997|Find the Town Judge|51.3|E
+1042|Flower Planting With No Adjacent|54.5|M
+1059|All Paths from Source Lead to Destination|37.4|M
+1129|Shortest Path with Alternating Colors|48.5|M
+1135|Connecting Cities With Minimum Cost|63.8|M
+1136|Parallel Courses|62.5|M
+1153|String Transforms Into Another String|34.6|H
+1168|Optimize Water Distribution in a Village|65.7|H
+1192|Critical Connections in a Network|60.9|H
+1203|Sort Items by Groups Respecting Dependencies|71.0|H
+1245|Tree Diameter|61.3|M
+1298|Maximum Candies You Can Get from Boxes|66.9|H
+1311|Get Watched Videos by Your Friends|54.7|M
+1319|Number of Operations to Make Network Connected|67.5|M
+1334|Find the City With the Smallest Number of Neighbors at a Threshold Distance|74.1|M
+1361|Validate Binary Tree Nodes|44.3|M
+1368|Minimum Cost to Make at Least One Valid Path in a Grid|71.3|H
+1377|Frog Position After T Seconds|38.9|H
+1462|Course Schedule IV|60.8|M
+1466|Reorder Routes to Make All Paths Lead to the City Zero|66.3|M
+1489|Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree|66.9|H
+1494|Parallel Courses II|31.8|H
+1514|Path with Maximum Probability|65.9|M
+1548|The Most Similar Path in a Graph|59.0|H
+1557|Minimum Number of Vertices to Reach All Nodes|81.8|M
+1579|Remove Max Number of Edges to Keep Graph Fully Traversable|70.1|H
+1584|Min Cost to Connect All Points|72.1|M
+1591|Strange Printer II|61.3|H
+1615|Maximal Network Rank|66.2|M
+1632|Rank Transform of a Matrix|42.8|H
+1697|Checking Existence of Edge Length Limited Paths|63.8|H
+1719|Number Of Ways To Reconstruct A Tree|46.7|H
+1724|Checking Existence of Edge Length Limited Paths II|50.6|H
+1728|Cat and Mouse II|40.5|H
+1761|Minimum Degree of a Connected Trio in a Graph|45.0|H
+1782|Count Pairs Of Nodes|43.9|H
+1786|Number of Restricted Paths From First to Last Node|42.1|M
+1791|Find Center of Star Graph|86.6|E
+1810|Minimum Path Cost in a Hidden Grid|59.3|M
+1820|Maximum Number of Accepted Invitations|52.9|M
+1857|Largest Color Value in a Directed Graph|57.1|H
+1916|Count Ways to Build Rooms in an Ant Colony|52.7|H
+1928|Minimum Cost to Reach Destination in Time|43.0|H
+1971|Find if Path Exists in Graph|56.1|E
+1976|Number of Ways to Arrive at Destination|37.9|M
+2039|The Time When the Network Becomes Idle|56.5|M
+2045|Second Minimum Time to Reach Destination|62.4|H
+2050|Parallel Courses III|66.8|H
+2065|Maximum Path Quality of a Graph|63.4|H
+2076|Process Restricted Friend Requests|77.1|H
+2077|Paths in Maze That Lead to Same Room|56.7|M
+2092|Find All People With Secret|48.3|H
+2093|Minimum Cost to Reach City With Discounts|62.3|M
+2097|Valid Arrangement of Pairs|66.8|H
+2101|Detonate the Maximum Bombs|50.6|M
+2115|Find All Possible Recipes from Given Supplies|57.3|M
+2123|Minimum Operations to Remove Adjacent Ones in Matrix|43.0|H
+2127|Maximum Employees to Be Invited to a Meeting|61.7|H
+2192|All Ancestors of a Node in a Directed Acyclic Graph|62.4|M
+2203|Minimum Weighted Subgraph With the Required Paths|44.3|H
+2204|Distance to a Cycle in Undirected Graph|73.7|H
+2242|Maximum Score of a Node Sequence|40.8|H
+2246|Longest Path With Different Adjacent Characters|54.0|H
+2247|Maximum Cost of Trip With K Highways|50.2|H
+2285|Maximum Total Importance of Roads|69.2|M
+2290|Minimum Obstacle Removal to Reach Corner|71.3|H
+2297|Jump Game VIII|46.0|M
+2307|Check for Contradictions in Equations|44.0|H
+2316|Count Unreachable Pairs of Nodes in an Undirected Graph|50.4|M
+2328|Number of Increasing Paths in a Grid|57.2|H
+2359|Find Closest Node to Given Two Nodes|53.2|M
+2360|Longest Cycle in a Graph|51.4|H
+2368|Reachable Nodes With Restrictions|61.0|M
+2371|Minimize Maximum Value in a Grid|69.8|H
+2374|Node With Highest Edge Score|49.8|M
+2392|Build a Matrix With Conditions|79.4|H
+2421|Number of Good Paths|56.8|H
+2467|Most Profitable Path in a Tree|67.3|M
+2473|Minimum Cost to Buy Apples|67.4|M
+2477|Minimum Fuel Cost to Report to the Capital|65.4|M
+2479|Maximum XOR of Two Non-Overlapping Subtrees|52.3|H
+2492|Minimum Score of a Path Between Two Cities|66.3|M
+2493|Divide Nodes Into the Maximum Number of Groups|66.8|H
+2497|Maximum Star Sum of a Graph|43.1|M
+2508|Add Edges to Make Degrees of All Nodes Even|37.7|H
+2577|Minimum Time to Visit a Cell In a Grid|56.1|H
+2603|Collect Coins in a Tree|34.3|H
+2608|Shortest Cycle in a Graph|40.9|H
+2642|Design Graph With Shortest Path Calculator|65.9|H
+2646|Minimize the Total Price of the Trips|48.4|H
+2662|Minimum Cost of a Path With Special Roads|42.8|M
+2685|Count the Number of Complete Components|80.2|M
+2699|Modify Graph Edge Weights|54.8|H
+2714|Find Shortest Path with K Hops|68.8|H
+2737|Find the Closest Marked Node|65.7|M
+2858|Minimum Edge Reversals So Every Node Is Reachable|60.4|H
+2876|Count Visited Nodes in a Directed Graph|31.6|H
+2924|Find Champion II|70.3|M
+2959|Number of Possible Sets of Closing Branches|51.6|H
+2976|Minimum Cost to Convert String I|63.0|M
+2977|Minimum Cost to Convert String II|59.1|H
+3015|Count the Number of Houses at a Certain Distance I|58.5|M
+3017|Count the Number of Houses at a Certain Distance II|24.0|H
+3108|Minimum Cost Walk in Weighted Graph|68.0|H
+3112|Minimum Time to Visit Disappearing Nodes|38.6|M
+3123|Find Edges in Shortest Paths|47.1|H
+3203|Find Minimum Diameter After Merging Two Trees|56.8|H
+3241|Time Taken to Mark All Nodes|29.9|H
+3243|Shortest Distance After Road Addition Queries I|61.7|M
+3244|Shortest Distance After Road Addition Queries II|27.1|H
+3286|Find a Safe Walk Through a Grid|55.6|M
+3310|Remove Methods From Project|69.9|M
+3311|Construct 2D Grid Matching Graph Layout|29.9|H
+3341|Find Minimum Time to Reach Last Room I|55.3|M
+3342|Find Minimum Time to Reach Last Room II|67.2|M
+3377|Digit Operations to Make Two Integers Equal|31.8|M
+3383|Minimum Runes to Add to Cast Spell|45.2|H
+3385|Minimum Time to Break Locks II|45.8|H
+3387|Maximize Amount After Two Days of Conversions|61.1|M
+3419|Minimize the Maximum Edge Weight of Graph|45.4|M
+3435|Frequencies of Shortest Supersequences|23.1|H
+3481|Apply Substitutions|78.0|M
+3493|Properties Graph|49.2|M
+3528|Unit Conversion I|53.0|M
+3530|Maximum Profit from Valid Topological Order in DAG|30.3|H
+3532|Path Existence Queries in a Graph I|70.1|M
+3534|Path Existence Queries in a Graph II|63.7|H
+3535|Unit Conversion II|59.2|M
+3543|Maximum Weighted K-Edge Path|20.4|M
+3547|Maximum Sum of Edge Values in a Graph|35.6|H
+3594|Minimum Time to Transport All Individuals|29.0|H
+3600|Maximize Spanning Tree Stability with Upgrades|65.6|H
+3604|Minimum Time to Reach Destination in Directed Graph|46.0|M
+3607|Power Grid Maintenance|55.9|M
+3608|Minimum Time for K Connected Components|45.5|M
+3613|Minimize Maximum Component Cost|43.6|M
+3615|Longest Palindromic Path in Graph|23.1|H
+3620|Network Recovery Pathways|50.5|H
+3650|Minimum Cost Path with Edge Reversals|61.5|M
+3656|Determine if a Simple Graph Exists|46.4|M
+3710|Maximum Partition Factor|32.1|H
+3787|Find Diameter Endpoints of a Tree|65.1|M
+3807|Minimum Cost to Repair Edges to Traverse a Graph|55.6|M
+3812|Minimum Edge Toggles on a Tree|66.3|H
+3887|Incremental Even-Weighted Cycle Queries|49.3|H
+3898|Find the Degree of Each Vertex|92.0|E
+3910|Count Connected Subgraphs with Even Node Sum|59.2|H
+3924|Minimum Threshold Path With Limited Heavy Edges|39.7|H
+3928|Minimum Cost to Buy Apples II|32.1|H
+3970|Shortest Path With At Most K Consecutive Identical Characters|63.2|M
+3977|Minimum Time to Reach Target With Limited Power|40.6|H
+4003|Minimum Cost Path with Alternating Directions III|59.3|H
+4004|Minimum Moves to Balance Circular Array II|61.0|H
+4046|Minimum Cost Path With At Most K Turns|51.7|H
