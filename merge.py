@@ -1,10 +1,14 @@
-"""Merge out/*.json into practice/<CAT>.json, re-validating everything."""
+"""Merge out/*.json into practice/ (DP), gpractice/ (graph, out/g*) or tpractice/ (tree, out/t*), re-validating everything."""
 import json, glob, os, re, shutil, sys
-GRAPH = len(sys.argv) > 1 and sys.argv[1] == "graph"
-if GRAPH: from gcategories import CATS
+MODE = sys.argv[1] if len(sys.argv) > 1 else "dp"   # dp | graph | tree
+assert MODE in ("dp", "graph", "tree"), "usage: python merge.py [graph|tree]"
+GRAPH = MODE == "graph"
+if MODE == "graph": from gcategories import CATS
+elif MODE == "tree": from tcategories import CATS
 else: from categories import CATS
-PDIR, SOLV = ("gpractice", "gsolvable.json") if GRAPH else ("practice", "solvable.json")
-FILES = sorted(glob.glob("out/g*.json")) if GRAPH else sorted(f for f in glob.glob("out/*.json") if not os.path.basename(f).startswith("g"))
+PDIR, SOLV = {"dp": ("practice", "solvable.json"), "graph": ("gpractice", "gsolvable.json"), "tree": ("tpractice", "tsolvable.json")}[MODE]
+FILES = (sorted(glob.glob(f"out/{MODE[0]}*.json")) if MODE != "dp"
+         else sorted(f for f in glob.glob("out/*.json") if os.path.basename(f)[0] not in "gt"))
 
 TYPES = {"number", "number[]", "number[][]", "string", "string[]", "string[][]", "boolean", "boolean[]", "TreeNode"}
 ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -17,7 +21,7 @@ for f in FILES:
     for k, v in d.items():
         pid = int(k)
         why = None
-        if pid not in cat_of: why = "id not in the DP list"
+        if pid not in cat_of: why = f"id not in the {MODE} list"
         elif pid in allp: why = f"duplicate (also in {src[pid]})"
         elif not ID.match(v["fn"]): why = "bad function name"
         elif any(p[1] not in TYPES or not ID.match(p[0]) or p[0] in KW for p in v["params"]): why = "bad parameter"
@@ -29,10 +33,10 @@ for f in FILES:
         if why: bad.append((pid, f, why)); continue
         allp[pid] = v; src[pid] = os.path.basename(f)
 
-if GRAPH:   # problems already written for the DP page are reused as they are
-    for f in glob.glob("practice/*.json"):
+if MODE != "dp":   # problems already written for earlier pages are reused as they are
+    for f in glob.glob("practice/*.json") + (glob.glob("gpractice/*.json") if MODE == "tree" else []):
         for k, v in json.load(open(f, encoding="utf-8")).items():
-            if int(k) in cat_of and int(k) not in allp: allp[int(k)] = v; src[int(k)] = "DP page"
+            if int(k) in cat_of and int(k) not in allp: allp[int(k)] = v; src[int(k)] = f"reused from {os.path.dirname(f)}"
 shutil.rmtree(PDIR, ignore_errors=True); os.makedirs(PDIR)
 by = {}
 for pid, v in allp.items(): by.setdefault(cat_of[pid], {})[pid] = v

@@ -216,7 +216,7 @@ const md=t=>t.split(/\n\n+/).map(p=>"<p>"+esc(p).replace(/`([^`]+)`/g,"<code>$1<
 const PYT={"number":"int","number[]":"List[int]","number[][]":"List[List[int]]","string":"str","string[]":"List[str]","string[][]":"List[List[str]]","boolean":"bool","boolean[]":"List[bool]","TreeNode":"Optional[TreeNode]"};
 function starter(d){
   const ret=d.cmp==="float"?"float":PYT[d.ret];
-  const tree=d.params.some(p=>p[1]==="TreeNode")?"# TreeNode is provided: TreeNode(val, left=None, right=None)\n":"";
+  const tree=(d.ret==="TreeNode"||d.params.some(p=>p[1]==="TreeNode"))?"# TreeNode is provided: TreeNode(val, left=None, right=None)\n":"";
   return tree+`class Solution:\n    def ${d.fn}(self, ${d.params.map(([n,t])=>`${n}: ${PYT[t]}`).join(", ")}) -> ${ret}:\n        \n`;
 }
 function openP(id){
@@ -344,7 +344,15 @@ def _tb():
     where = f" (line {fr[-1].lineno})" if fr else ""
     if et is RecursionError: return "RecursionError: maximum recursion depth exceeded" + where + ". Try an iterative approach or a smaller recursion depth."
     return f"{et.__name__}: {ev}{where}"
-def _run(args_json, types_json):
+def _tlist(root):
+    out, q = [], deque([root])
+    while q:
+        n = q.popleft()
+        if n is None: out.append(None); continue
+        out.append(n.val); q.append(n.left); q.append(n.right)
+    while out and out[-1] is None: out.pop()
+    return out
+def _run(args_json, types_json, ret=""):
     args = json.loads(args_json); types = json.loads(types_json)
     args = [_tree(a) if t == "TreeNode" else a for a, t in zip(args, types)]
     buf = io.StringIO(); old = sys.stdout; sys.stdout = buf
@@ -356,6 +364,9 @@ def _run(args_json, types_json):
     finally:
         sys.stdout = old
     ms = (time.perf_counter() - t0) * 1000
+    if ret == "TreeNode" and err is None and (out is None or isinstance(out, TreeNode)):
+        try: out = _tlist(out)
+        except BaseException: err = "Could not read the returned tree (is there a cycle?)"
     if isinstance(out, (set, frozenset, tuple)): out = list(out)
     try: o = json.dumps(out)
     except Exception: o = json.dumps(repr(out))
@@ -365,12 +376,12 @@ const WORKER=`importScripts(${JSON.stringify(PYODIDE+"pyodide.js")});
 let py=null;
 loadPyodide({indexURL:${JSON.stringify(PYODIDE)}}).then(p=>{py=p;py.runPython(${JSON.stringify(PRELUDE)});self.postMessage({ready:true})})
  .catch(e=>self.postMessage({loadError:String(e&&e.message||e)}));
-self.onmessage=e=>{const {id,code,fn,types,cases}=e.data;
+self.onmessage=e=>{const {id,code,fn,types,ret,cases}=e.data;
  const load=py.globals.get("_load"),run=py.globals.get("_run");
  const msg=load(code,fn);if(msg){self.postMessage({id,fatal:msg});return}
  self.postMessage({id,start:true});
  const tj=JSON.stringify(types);
- for(let i=0;i<cases.length;i++){const r=JSON.parse(run(JSON.stringify(cases[i]),tj));r.id=id;r.i=i;self.postMessage(r);if(e.data.stopOnFail&&r.err)break}
+ for(let i=0;i<cases.length;i++){const r=JSON.parse(run(JSON.stringify(cases[i]),tj,ret||""));r.id=id;r.i=i;self.postMessage(r);if(e.data.stopOnFail&&r.err)break}
  self.postMessage({id,end:true})};`;
 let readyWaiters=[];
 function setStatus(t){const s=$("pys");if(s)s.textContent=t}
@@ -412,7 +423,7 @@ async function judge(all){
     const r={...m,pass:!m.err&&same(d,m.o,tests[m.i][1])};res.push(r);
     if(all&&!r.pass)finish({})
   }};
-  worker.postMessage({id,code:ed.value,fn:d.fn,types:d.params.map(p=>p[1]),cases:tests.map(t=>t[0]),stopOnFail:all});
+  worker.postMessage({id,code:ed.value,fn:d.fn,types:d.params.map(p=>p[1]),ret:d.ret,cases:tests.map(t=>t[0]),stopOnFail:all});
 }
 function caseHTML(t,r,d,i){
   const inp=d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j])).join("\n");
