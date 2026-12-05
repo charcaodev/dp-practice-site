@@ -50,6 +50,9 @@ def P(pid, fn, params, ret, text, ref, cases, cmp="eq", ex=3):
         exp = ref(*json.loads(json.dumps(a)))
         if isinstance(exp, tuple): exp = list(exp)
         exp = json.loads(json.dumps(exp))
+        if ret == "TreeNode":
+            assert exp is None or (isinstance(exp, list) and (not exp or exp[-1] is not None)), \
+                f"{pid}: a TreeNode answer must be a level-order list with no trailing None (use tlist)"
         assert _ints_ok(a) and _ints_ok(exp), f"{pid}: values must be JSON with |ints| < 2^53"
         tests.append([a, exp])
     dt = time.perf_counter() - t0
@@ -98,3 +101,38 @@ def rtree(n, lo, hi):
         if slots == 0: break
     while out and out[-1] is None: out.pop()
     return out
+
+# ---------- TreeNode objects (for references that return a tree) ----------
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val; self.left = left; self.right = right
+def troot(a):
+    """level-order list -> TreeNode root (same rules as the in-page judge)"""
+    if not a or a[0] is None: return None
+    r = TreeNode(a[0]); q = deque([r]); i = 1
+    while q and i < len(a):
+        n = q.popleft()
+        if i < len(a) and a[i] is not None: n.left = TreeNode(a[i]); q.append(n.left)
+        i += 1
+        if i < len(a) and a[i] is not None: n.right = TreeNode(a[i]); q.append(n.right)
+        i += 1
+    return r
+def tlist(root):
+    """TreeNode root -> LeetCode level-order list (None for gaps, trailing Nones removed). Return this when ret is TreeNode."""
+    out, q = [], deque([root])
+    while q:
+        n = q.popleft()
+        if n is None: out.append(None); continue
+        out.append(n.val); q.append(n.left); q.append(n.right)
+    while out and out[-1] is None: out.pop()
+    return out
+def rbst(n, lo, hi):
+    """random BST (level-order list) from n distinct values in [lo, hi], inserted in random order"""
+    vals = R.sample(range(lo, hi + 1), n); root = None
+    def ins(t, v):
+        if t is None: return TreeNode(v)
+        if v < t.val: t.left = ins(t.left, v)
+        else: t.right = ins(t.right, v)
+        return t
+    for v in vals: root = ins(root, v)
+    return tlist(root)

@@ -1,6 +1,6 @@
-"""Build the site: index.html (homepage), dp.html and graph.html, all from template.html."""
+"""Build the site: index.html (homepage), dp.html, graph.html and tree.html, all from template.html."""
 import json, re, os, html
-import categories, gcategories
+import categories, gcategories, tcategories
 
 def slug(t):
     s = t.lower().replace("'", "")
@@ -32,6 +32,15 @@ SITES = {
              "Flood fill and BFS. Problems numbered roughly 3300 and above are newer, and their placement is a best guess from the "
              "title. The in-page problems are my own write-ups, with my own tests checked against reference solutions; their input "
              "limits are often smaller than LeetCode's."),
+    "tree": dict(
+        file="tree.html", mod=tcategories, rows=rows_from("tree_problems.txt"), dir="tpractice",
+        solv="tsolvable.json", title="Tree Problems by Pattern", name="Trees", noun="tree",
+        list_url="https://leetcode.com/problem-list/tree/", list_name="Tree list",
+        note="Categories are my own grouping by solution technique; many problems mix two patterns and sit under the main one. "
+             "Three problems that need a segment tree, Fenwick tree or balanced BST (3515, 3526, 3841) are left out. "
+             "Problems numbered roughly 3300 and above are newer, and their placement is a best guess from the title. "
+             "Problems shared with the DP and graph pages reuse the same write-ups. The in-page problems are my own write-ups, "
+             "with my own tests checked against reference solutions; their input limits are often smaller than LeetCode's."),
 }
 
 TEMPLATE = open("template.html", encoding="utf-8").read()
@@ -100,6 +109,7 @@ home = f"""<!DOCTYPE html>
 <main class="band index"><div class="wrap topics">
 {card("dp", "dp.html", "Break a problem into overlapping subproblems and build the answer from smaller ones.")}
 {card("graph", "graph.html", "Nodes and edges: traverse, find shortest paths, order dependencies, connect components.")}
+{card("tree", "tree.html", "Binary trees, BSTs and rooted trees: traversals, postorder aggregates, construction, LCA, tree DP.")}
 </div></main>
 <script>try{{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </body>
