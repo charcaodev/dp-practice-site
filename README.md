@@ -1,11 +1,12 @@
 # LeetCode Problems by Pattern
 
-A small site with a homepage and two topic pages:
+A small site with a homepage and three topic pages:
 
 - **Dynamic programming** (`dp.html`): LeetCode's 687 DP problems in 23 patterns.
 - **Graphs** (`graph.html`): LeetCode's Graph Theory problems plus 26 classic grid problems, 216 in all, in 20 patterns (flood fill, BFS, Dijkstra, topological sort, Union-Find, MST, Eulerian paths and more).
+- **Trees** (`tree.html`): LeetCode's Tree problems, 269 in all, in 19 patterns (traversals, level order, top-down and postorder DFS, tree DP, rerooting, LCA, BSTs, construction, serialization and more). Three that need a segment tree or balanced BST are left out.
 
-Most problems can be solved right in the page in Python, judged against hidden tests. The rest are LeetCode Premium-only or have many valid answers, so they're listed without tests. Progress ticks are shared between the two pages.
+Most problems can be solved right in the page in Python, judged against hidden tests. The rest are LeetCode Premium-only or have many valid answers, so they're listed without tests. Progress ticks are shared between the pages.
 
 ## View the site
 
@@ -24,19 +25,20 @@ Opening the pages directly from disk won't load the problems: the browser blocks
 | Path | What it is |
 | --- | --- |
 | `index.html` | The homepage (built by `build.py`). |
-| `dp.html`, `graph.html` | The two topic pages (built from `template.html`). |
-| `practice/<PATTERN>.json`, `gpractice/<PATTERN>.json` | Problem statements and hidden tests for the DP and graph pages, one file per pattern, loaded when needed. |
+| `dp.html`, `graph.html`, `tree.html` | The topic pages (built from `template.html`). |
+| `practice/`, `gpractice/`, `tpractice/<PATTERN>.json` | Problem statements and hidden tests for the DP, graph and tree pages, one file per pattern, loaded when needed. |
 | `template.html` | The page source: layout, styles, editor, syntax highlighting and Python judge. |
-| `problems.txt`, `graph_problems.txt` | The problem lists: `id|title|acceptance|difficulty`. |
-| `categories.py`, `gcategories.py` | The patterns and which problems belong to each (`gcategories.py` also holds the 26 added grid classics). |
-| `pk.py` | Toolkit for writing problems (`P`, `check`, `dump` and input helpers). |
+| `problems.txt`, `graph_problems.txt`, `tree_problems.txt` | The problem lists: `id|title|acceptance|difficulty`. |
+| `categories.py`, `gcategories.py`, `tcategories.py` | The patterns and which problems belong to each (`gcategories.py` also holds the 26 added grid classics). |
+| `pk.py` | Toolkit for writing problems (`P`, `check`, `dump`, input helpers, and `troot`/`tlist`/`rbst` for trees). |
 | `problems/core.py`, `b01.py` … `b37.py` | DP problem batches: reference solution, brute-force cross-check and tests for each problem. |
 | `problems/g01.py` … `g15.py` | Graph problem batches. |
+| `problems/t01.py` … `t12.py` | Tree problem batches. |
 | `out/*.json` | Output of each batch. |
-| `merge.py` | Re-validates batch output. `python merge.py` writes `practice/` and `solvable.json`; `python merge.py graph` writes `gpractice/` and `gsolvable.json`. |
-| `build.py` | Writes `index.html`, `dp.html` and `graph.html`. |
+| `merge.py` | Re-validates batch output. `python merge.py` writes `practice/` and `solvable.json`; `python merge.py graph` writes `gpractice/` and `gsolvable.json`; `python merge.py tree` writes `tpractice/` and `tsolvable.json`. Graph and tree pages reuse problems already written for earlier pages. |
+| `build.py` | Writes `index.html`, `dp.html`, `graph.html` and `tree.html`. |
 | `specs.md`, `gspecs.md` | Restated statements for the newest DP and graph problems, read from LeetCode. |
-| `AGENT_BRIEF.md`, `GRAPH_BRIEF.md`, `batches.json` | The briefs and batch plan used to write problems in parallel. |
+| `AGENT_BRIEF.md`, `GRAPH_BRIEF.md`, `TREE_BRIEF.md`, `batches.json` | The briefs and batch plan used to write problems in parallel. |
 
 ## Rebuild after changes
 
@@ -46,7 +48,8 @@ Run these from the folder (Git Bash, or any shell with `PYTHONPATH` set):
 PYTHONPATH=. python problems/b26.py   # rerun a batch you changed; writes out/b26.json
 python merge.py                       # DP: validates and writes practice/*.json + solvable.json
 python merge.py graph                 # graphs: validates out/g*.json, writes gpractice/*.json + gsolvable.json
-python build.py                       # writes index.html, dp.html, graph.html
+python merge.py tree                  # trees: validates out/t*.json, writes tpractice/*.json + tsolvable.json
+python build.py                       # writes index.html, dp.html, graph.html, tree.html
 ```
 
 Edit `template.html` (topic pages) or `build.py` (homepage), not the built HTML, then run `python build.py`.
@@ -75,4 +78,4 @@ dump(__file__)
 
 ## Judging
 
-Answers are compared in one of three ways: exact JSON equality (`eq`), ignoring the order of the outer list (`sorted`), or within 1e-5 (`float`). Trees are passed in as LeetCode-style level-order lists and arrive as `TreeNode` objects. Your code is saved in the browser's localStorage for each problem.
+Answers are compared in one of three ways: exact JSON equality (`eq`), ignoring the order of the outer list (`sorted`), or within 1e-5 (`float`). Trees are passed in as LeetCode-style level-order lists and arrive as `TreeNode` objects; a returned `TreeNode` is turned back into a level-order list before comparing. Your code is saved in the browser's localStorage for each problem.

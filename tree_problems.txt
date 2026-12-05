@@ -1,0 +1,269 @@
+94|Binary Tree Inorder Traversal|80.9|E
+95|Unique Binary Search Trees II|63.8|M
+96|Unique Binary Search Trees|64.5|M
+98|Validate Binary Search Tree|36.7|M
+99|Recover Binary Search Tree|61.5|M
+100|Same Tree|68.3|E
+101|Symmetric Tree|62.4|E
+102|Binary Tree Level Order Traversal|73.8|M
+103|Binary Tree Zigzag Level Order Traversal|64.8|M
+104|Maximum Depth of Binary Tree|78.8|E
+105|Construct Binary Tree from Preorder and Inorder Traversal|69.9|M
+106|Construct Binary Tree from Inorder and Postorder Traversal|70.0|M
+107|Binary Tree Level Order Traversal II|69.5|M
+108|Convert Sorted Array to Binary Search Tree|76.4|E
+109|Convert Sorted List to Binary Search Tree|67.8|M
+110|Balanced Binary Tree|59.6|E
+111|Minimum Depth of Binary Tree|54.2|E
+112|Path Sum|56.1|E
+113|Path Sum II|63.3|M
+114|Flatten Binary Tree to Linked List|71.8|M
+116|Populating Next Right Pointers in Each Node|68.0|M
+117|Populating Next Right Pointers in Each Node II|58.6|M
+124|Binary Tree Maximum Path Sum|43.0|H
+129|Sum Root to Leaf Numbers|70.6|M
+144|Binary Tree Preorder Traversal|77.0|E
+145|Binary Tree Postorder Traversal|79.3|E
+156|Binary Tree Upside Down|65.7|M
+173|Binary Search Tree Iterator|77.2|M
+199|Binary Tree Right Side View|71.6|M
+222|Count Complete Tree Nodes|71.8|M
+226|Invert Binary Tree|80.6|E
+230|Kth Smallest Element in a BST|77.5|M
+235|Lowest Common Ancestor of a Binary Search Tree|71.7|M
+236|Lowest Common Ancestor of a Binary Tree|70.4|M
+250|Count Univalue Subtrees|57.7|M
+255|Verify Preorder Sequence in Binary Search Tree|51.9|M
+257|Binary Tree Paths|69.7|E
+270|Closest Binary Search Tree Value|49.1|E
+272|Closest Binary Search Tree Value II|61.4|H
+285|Inorder Successor in BST|51.3|M
+297|Serialize and Deserialize Binary Tree|61.4|H
+298|Binary Tree Longest Consecutive Sequence|54.9|M
+314|Binary Tree Vertical Order Traversal|57.9|M
+331|Verify Preorder Serialization of a Binary Tree|48.2|M
+333|Largest BST Subtree|46.0|M
+337|House Robber III|56.6|M
+341|Flatten Nested List Iterator|66.0|M
+366|Find Leaves of Binary Tree|81.4|M
+404|Sum of Left Leaves|63.3|E
+426|Convert Binary Search Tree to Sorted Doubly Linked List|65.6|M
+427|Construct Quad Tree|78.9|M
+428|Serialize and Deserialize N-ary Tree|69.1|H
+429|N-ary Tree Level Order Traversal|71.8|M
+431|Encode N-ary Tree to Binary Tree|80.8|H
+437|Path Sum III|46.8|M
+449|Serialize and Deserialize BST|60.3|M
+450|Delete Node in a BST|55.8|M
+501|Find Mode in Binary Search Tree|59.6|E
+508|Most Frequent Subtree Sum|70.0|M
+510|Inorder Successor in BST II|61.1|M
+513|Find Bottom Left Tree Value|72.8|M
+515|Find Largest Value in Each Tree Row|66.5|M
+530|Minimum Absolute Difference in BST|59.9|E
+536|Construct Binary Tree from String|58.7|M
+538|Convert BST to Greater Tree|72.1|M
+543|Diameter of Binary Tree|66.5|E
+545|Boundary of Binary Tree|48.3|M
+549|Binary Tree Longest Consecutive Sequence II|50.1|M
+558|Logical OR of Two Binary Grids Represented as Quad-Trees|54.3|M
+559|Maximum Depth of N-ary Tree|73.9|E
+563|Binary Tree Tilt|66.9|E
+572|Subtree of Another Tree|52.5|E
+582|Kill Process|70.7|M
+589|N-ary Tree Preorder Traversal|77.1|E
+590|N-ary Tree Postorder Traversal|81.3|E
+606|Construct String from Binary Tree|71.0|M
+617|Merge Two Binary Trees|79.2|E
+623|Add One Row to Tree|64.2|M
+637|Average of Levels in Binary Tree|75.3|E
+652|Find Duplicate Subtrees|61.0|M
+653|Two Sum IV - Input is a BST|63.9|E
+654|Maximum Binary Tree|85.9|M
+655|Print Binary Tree|67.3|M
+662|Maximum Width of Binary Tree|46.3|M
+663|Equal Tree Partition|42.2|M
+666|Path Sum IV|63.2|M
+669|Trim a Binary Search Tree|66.9|M
+671|Second Minimum Node In a Binary Tree|46.6|E
+687|Longest Univalue Path|44.7|M
+690|Employee Importance|70.0|M
+700|Search in a Binary Search Tree|83.3|E
+701|Insert into a Binary Search Tree|73.7|M
+703|Kth Largest Element in a Stream|61.8|E
+742|Closest Leaf in a Binary Tree|47.5|M
+776|Split BST|82.1|M
+783|Minimum Distance Between BST Nodes|62.1|E
+814|Binary Tree Pruning|72.6|M
+834|Sum of Distances in Tree|66.0|H
+863|All Nodes Distance K in Binary Tree|68.3|M
+865|Smallest Subtree with all the Deepest Nodes|77.8|M
+872|Leaf-Similar Trees|70.4|E
+889|Construct Binary Tree from Preorder and Postorder Traversal|78.1|M
+894|All Possible Full Binary Trees|82.8|M
+897|Increasing Order Search Tree|79.2|E
+919|Complete Binary Tree Inserter|65.4|M
+938|Range Sum of BST|87.7|E
+951|Flip Equivalent Binary Trees|69.5|M
+958|Check Completeness of a Binary Tree|59.7|M
+965|Univalued Binary Tree|73.5|E
+968|Binary Tree Cameras|48.4|H
+971|Flip Binary Tree To Match Preorder Traversal|52.3|M
+979|Distribute Coins in Binary Tree|77.4|M
+987|Vertical Order Traversal of a Binary Tree|55.0|H
+988|Smallest String Starting From Leaf|61.5|M
+993|Cousins in Binary Tree|60.0|E
+998|Maximum Binary Tree II|71.3|M
+1008|Construct Binary Search Tree from Preorder Traversal|84.7|M
+1022|Sum of Root To Leaf Binary Numbers|76.7|E
+1026|Maximum Difference Between Node and Ancestor|78.3|M
+1028|Recover a Tree From Preorder Traversal|83.2|H
+1038|Binary Search Tree to Greater Sum Tree|88.4|M
+1080|Insufficient Nodes in Root to Leaf Paths|56.2|M
+1104|Path In Zigzag Labelled Binary Tree|75.9|M
+1110|Delete Nodes And Return Forest|72.5|M
+1120|Maximum Average Subtree|67.0|M
+1123|Lowest Common Ancestor of Deepest Leaves|79.6|M
+1145|Binary Tree Coloring Game|53.2|M
+1161|Maximum Level Sum of a Binary Tree|70.1|M
+1214|Two Sum BSTs|68.2|M
+1245|Tree Diameter|61.3|M
+1257|Smallest Common Region|68.9|M
+1261|Find Elements in a Contaminated Binary Tree|84.2|M
+1273|Delete Tree Nodes|61.7|M
+1302|Deepest Leaves Sum|86.7|M
+1305|All Elements in Two Binary Search Trees|80.5|M
+1315|Sum of Nodes with Even-Valued Grandparent|86.0|M
+1325|Delete Leaves With a Given Value|77.2|M
+1339|Maximum Product of Splitted Binary Tree|55.8|M
+1361|Validate Binary Tree Nodes|44.3|M
+1367|Linked List in Binary Tree|52.1|M
+1372|Longest ZigZag Path in a Binary Tree|67.5|M
+1373|Maximum Sum BST in Binary Tree|49.3|H
+1376|Time Needed to Inform All Employees|60.7|M
+1377|Frog Position After T Seconds|38.9|H
+1379|Find a Corresponding Node of a Binary Tree in a Clone of That Tree|85.9|E
+1382|Balance a Binary Search Tree|86.3|M
+1430|Check If a String Is a Valid Sequence from Root to Leaves Path in a Binary Tree|47.6|M
+1443|Minimum Time to Collect All Apples in a Tree|64.0|M
+1448|Count Good Nodes in Binary Tree|74.1|M
+1457|Pseudo-Palindromic Paths in a Binary Tree|68.4|M
+1469|Find All The Lonely Nodes|84.1|E
+1483|Kth Ancestor of a Tree Node|40.1|H
+1485|Clone Binary Tree With Random Pointer|81.1|M
+1490|Clone N-ary Tree|83.1|M
+1506|Find Root of N-Ary Tree|78.6|M
+1516|Move Sub-Tree of N-Ary Tree|59.9|H
+1519|Number of Nodes in the Sub-Tree With the Same Label|55.8|M
+1522|Diameter of N-Ary Tree|75.5|M
+1530|Number of Good Leaf Nodes Pairs|71.8|M
+1569|Number of Ways to Reorder Array to Get Same BST|66.1|H
+1586|Binary Search Tree Iterator II|63.3|M
+1597|Build Binary Expression Tree From Infix Expression|62.8|H
+1600|Throne Inheritance|68.7|M
+1602|Find Nearest Right Node in Binary Tree|75.0|M
+1609|Even Odd Tree|67.4|M
+1612|Check If Two Expression Trees are Equivalent|71.4|M
+1617|Count Subtrees With Max Distance Between Cities|67.9|H
+1628|Design an Expression Tree With Evaluate Function|82.5|M
+1644|Lowest Common Ancestor of a Binary Tree II|70.1|M
+1650|Lowest Common Ancestor of a Binary Tree III|83.0|M
+1660|Correct a Binary Tree|75.1|M
+1666|Change the Root of a Binary Tree|74.3|M
+1676|Lowest Common Ancestor of a Binary Tree IV|79.8|M
+1719|Number Of Ways To Reconstruct A Tree|46.7|H
+1740|Find Distance in a Binary Tree|74.9|M
+1766|Tree of Coprimes|45.5|H
+1902|Depth of BST Given Insertion Order|42.7|M
+1916|Count Ways to Build Rooms in an Ant Colony|52.7|H
+1932|Merge BSTs to Create Single BST|40.3|H
+1973|Count Nodes Equal to Sum of Descendants|77.0|M
+1993|Operations on Tree|46.4|M
+2003|Smallest Missing Genetic Value in Each Subtree|48.8|H
+2005|Subtree Removal Game with Fibonacci Tree|55.3|H
+2049|Count Nodes With the Highest Score|53.1|M
+2096|Step-By-Step Directions From a Binary Tree Node to Another|56.5|M
+2196|Create Binary Tree From Descriptions|83.9|M
+2236|Root Equals Sum of Children|85.2|E
+2246|Longest Path With Different Adjacent Characters|54.0|H
+2265|Count Nodes Equal to Average of Subtree|88.7|M
+2277|Closest Node to Path in Tree|62.3|H
+2313|Minimum Flips in Binary Tree to Get Result|56.7|H
+2322|Minimum Score After Removals on a Tree|75.9|H
+2331|Evaluate Boolean Binary Tree|82.4|E
+2368|Reachable Nodes With Restrictions|61.0|M
+2378|Choose Edges to Maximize Score in a Tree|57.3|M
+2385|Amount of Time for Binary Tree to Be Infected|66.2|M
+2415|Reverse Odd Levels of Binary Tree|86.6|M
+2421|Number of Good Paths|56.8|H
+2440|Create Components With Same Value|54.5|H
+2445|Number of Nodes With Value One|66.0|M
+2458|Height of Binary Tree After Subtree Removal Queries|55.0|H
+2467|Most Profitable Path in a Tree|67.3|M
+2471|Minimum Number of Operations to Sort a Binary Tree by Level|74.2|M
+2476|Closest Nodes Queries in a Binary Search Tree|45.2|M
+2477|Minimum Fuel Cost to Report to the Capital|65.4|M
+2479|Maximum XOR of Two Non-Overlapping Subtrees|52.3|H
+2509|Cycle Length Queries in a Tree|61.3|H
+2538|Difference Between Maximum and Minimum Price Sum|34.8|H
+2581|Count Number of Possible Root Nodes|49.6|H
+2583|Kth Largest Sum in a Binary Tree|58.9|M
+2603|Collect Coins in a Tree|34.3|H
+2641|Cousins in Binary Tree II|76.1|M
+2646|Minimize the Total Price of the Trips|48.4|H
+2673|Make Costs of Paths Equal in a Binary Tree|55.5|M
+2689|Extract Kth Character From The Rope Tree|73.4|E
+2764|Is Array a Preorder of Some ‌Binary Tree|67.8|M
+2773|Height of Special Binary Tree|75.0|M
+2791|Count Paths That Can Form a Palindrome in a Tree|52.8|H
+2792|Count Nodes That Are Great Enough|57.2|H
+2846|Minimum Edge Weight Equilibrium Queries in a Tree|47.0|H
+2867|Count Valid Paths in a Tree|36.8|H
+2872|Maximum Number of K-Divisible Components|73.7|H
+2920|Maximum Points After Collecting Coins From All Nodes|37.3|H
+2925|Maximum Score After Applying Operations on a Tree|47.2|M
+2973|Find Number of Coins to Place in Tree Nodes|37.8|H
+3004|Maximum Subtree of the Same Color|59.4|M
+3067|Count Pairs of Connectable Servers in a Weighted Tree Network|56.4|M
+3068|Find the Maximum Sum of Node Values|69.1|H
+3157|Find the Level of Tree with Minimum Sum|69.4|M
+3203|Find Minimum Diameter After Merging Two Trees|56.8|H
+3241|Time Taken to Mark All Nodes|29.9|H
+3249|Count the Number of Good Nodes|55.4|M
+3313|Find the Last Marked Nodes in Tree|57.5|H
+3319|K-th Largest Perfect Subtree Size in Binary Tree|62.2|M
+3327|Check if DFS Strings Are Palindromes|21.5|H
+3331|Find Subtree Sizes After Changes|71.3|M
+3367|Maximize Sum of Weights after Edge Removals|34.5|H
+3372|Maximize the Number of Target Nodes After Connecting Trees I|69.0|M
+3373|Maximize the Number of Target Nodes After Connecting Trees II|72.6|H
+3425|Longest Special Path|23.7|H
+3486|Longest Special Path II|20.4|H
+3544|Subtree Inversion Sum|42.1|H
+3553|Minimum Weighted Subgraph With the Required Paths II|48.7|H
+3558|Number of Ways to Assign Edge Weights I|63.6|M
+3559|Number of Ways to Assign Edge Weights II|71.7|H
+3562|Maximum Profit from Trading Stocks with Discounts|55.9|H
+3575|Maximum Good Subtree Score|44.5|H
+3585|Find Weighted Median Node in Tree|27.3|H
+3590|Kth Smallest Path XOR Sum|30.7|H
+3593|Minimum Increments to Equalize Leaf Paths|41.2|M
+3715|Sum of Perfect Square Ancestors|41.9|H
+3772|Maximum Subgraph Score in a Tree|65.9|H
+3786|Total Sum of Interaction Cost in Tree Groups|51.1|H
+3787|Find Diameter Endpoints of a Tree|65.0|M
+3812|Minimum Edge Toggles on a Tree|66.3|H
+3820|Pythagorean Distance Nodes in a Tree|56.6|M
+3831|Median of a Binary Search Tree Level|85.4|M
+3879|Maximum Distinct Path Sum in a Binary Tree|49.5|M
+3902|Zigzag Level Sum of Binary Tree|67.2|M
+3939|Count Non Adjacent Subsets in a Rooted Tree|52.2|H
+3949|Subtree Inversion Sum II|64.1|H
+3965|Finish Time of Tasks I|60.5|M
+3967|Finish Time of Tasks II|20.1|H
+3973|Distinct Gate Paths to LCA|52.3|H
+3997|Count Dominant Nodes in a Binary Tree|71.6|M
+4015|Weighted Sum of a Tree|42.1|M
+4018|Total Sum of Interaction Cost in Tree Groups II|65.6|H
+4100|Minimum Cost Path With Even XOR Parity|50.5|H
+4108|Minimum Cost to Make Red Nodes Connected|59.1|M
