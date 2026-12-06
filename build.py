@@ -52,7 +52,7 @@ for key, s in SITES.items():
     cats = [[k, v[0], v[1]] for k, v in CATS.items()]
     solv = sorted(int(k) for k in json.load(open(s["solv"]))) if os.path.exists(s["solv"]) else []
     n, nc, ns = len(probs), len(cats), len(solv)
-    intro = (f'Every problem on LeetCode\'s <a href="{s["list_url"]}">{s["list_name"]}</a>, filed under the technique that solves it. '
+    intro = (f'Every problem on LeetCode\'s <a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>, filed under the technique that solves it. '
              'Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button '
              f'({ns} of {n}) can be solved right here in Python, judged against hidden tests. '
              'Tick problems off as you go: progress and your code are saved in this browser.')
