@@ -124,7 +124,7 @@ td.go{width:5.5em;text-align:right}
 <header class="band strip"><div class="wrap">
 <p class="crumb"><a href="index.html">← All topics</a></p>
 <h1>216 graph problems, sorted into 20 patterns</h1>
-<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/graph/">Graph Theory list</a>, filed under the technique that solves it. Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button (210 of 216) can be solved right here in Python, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
+<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/graph/" target="_blank" rel="noopener noreferrer">Graph Theory list</a>, filed under the technique that solves it. Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button (210 of 216) can be solved right here in Python, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
 </div></header>
 
 <section class="band index" aria-label="Pattern index"><div class="wrap">
@@ -149,7 +149,7 @@ td.go{width:5.5em;text-align:right}
 </main>
 
 <div id="pr" role="dialog" aria-modal="true" aria-labelledby="prt">
-<div class="prh"><h2 id="prt"></h2><span id="prl" class="lv"></span><a id="prx" href="#">Open on LeetCode ↗</a><button class="x" id="prc">Close (Esc)</button></div>
+<div class="prh"><h2 id="prt"></h2><span id="prl" class="lv"></span><a id="prx" href="#" target="_blank" rel="noopener noreferrer">Open on LeetCode ↗</a><button class="x" id="prc">Close (Esc)</button></div>
 <div class="prb">
 <div class="desc" id="prd"></div>
 <div class="work">
@@ -186,7 +186,7 @@ function render(){
     shown+=rows.length;
     const d=by[k].filter(p=>done[p[0]]).length;
     return `<section class="cat" id="c-${k}"><details open><summary><h2>${esc(name)}</h2><span class="idea">${esc(idea)}</span><span class="cnt">${rows.length} shown · ${d}/${by[k].length} done</span></summary>
-<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Level</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/">${esc(p[1])}</a>${p[6]?'<span class="star">★ classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" aria-label="Open ${esc(p[1])} on LeetCode">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
+<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Level</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer">${esc(p[1])}</a>${p[6]?'<span class="star">★ classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(p[1])} on LeetCode (opens in a new tab)">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
   list.innerHTML=html||'<p class="empty">No problems match. Clear the search or filters.</p>';
   document.getElementById("st").textContent=`${shown} of ${P.length} shown · ${stat()} done`;
 }
