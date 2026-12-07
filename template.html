@@ -244,7 +244,7 @@ function openP(id){
     cur={id,d,meta};
     const ex=d.tests.slice(0,d.ex).map((t,i)=>`<div class="ex"><b>Example ${i+1}</b>\n${esc(d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j],300)).join(", "))}\n<b>Output:</b> ${esc(fmt(t[1],300))}</div>`).join("");
     $("prd").innerHTML=md(d.text)+ex+`<p class="muted">${d.tests.length} tests in total. ${d.cmp==="sorted"?"Order of the returned list does not matter.":d.cmp==="float"?"Answers within 1e-5 are accepted.":""}</p>`;
-    ed.value=store.get("dpPy:"+id)||starter(d);hl();ed.focus();const k=ed.value.indexOf("\n        \n");ed.setSelectionRange(k<0?0:k+9,k<0?0:k+9);
+    ed.value=store.get("dpPy:"+id)||starter(d);hl();ed.focus();const k=ed.value.indexOf("\n        \n");ed.setSelectionRange(k<0?0:k+9,k<0?0:k+9);histReset();
   }).catch(err=>{$("prd").innerHTML=`<p class="bad">Couldn't load the problem (${esc(err.message)}). Reload the page and try again.</p>`});
 }
 /* draggable bar between description and editor: drag to resize, drag far left (or double-click / Enter) to hide the description; remembered per browser */
@@ -297,7 +297,25 @@ ed.addEventListener("scroll",syncScroll);
 ed.addEventListener("input",()=>{if(cur)store.set("dpPy:"+cur.id,ed.value)});
 /* editor keys: indents snap to 4-space stops; Tab/Shift+Tab indent and dedent selected lines; Backspace in leading spaces removes one indent level */
 const IND=4;
-function rep(a,b,t){ed.focus();ed.setSelectionRange(a,b);if(!document.execCommand("insertText",false,t)){ed.setRangeText(t,a,b,"end");ed.dispatchEvent(new Event("input"))}}
+function rep(a,b,t){ed.focus();ed.setSelectionRange(a,b);histForced=true;try{if(!document.execCommand("insertText",false,t)){ed.setRangeText(t,a,b,"end");ed.dispatchEvent(new Event("input"))}}finally{histForced=false}}
+/* undo history: the browser's own undo goes back one keystroke at a time once the editor rewrites text itself, so the editor keeps
+   its own. Typing is grouped into words (a word and the space after it are one step), a run of deletes is one step, and each
+   bracket, indent or Enter action is a step of its own. Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z or Ctrl+Y redoes. */
+let hist=[],hi=-1,lastKind="",lastT=0,pendKind="other",histForced=false;
+const snap=()=>({v:ed.value,a:ed.selectionStart,b:ed.selectionEnd});
+function histReset(){hist=[snap()];hi=0;lastKind=""}
+function undoRedo(d){const j=hi+d;if(j<0||j>=hist.length)return;hi=j;const s=hist[j];ed.value=s.v;ed.setSelectionRange(s.a,s.b);lastKind="";hl();if(cur)store.set("dpPy:"+cur.id,ed.value)}
+ed.addEventListener("beforeinput",e=>{const t=e.inputType||"";
+  if(t==="historyUndo"||t==="historyRedo"){e.preventDefault();undoRedo(t==="historyUndo"?-1:1);return}
+  pendKind=histForced?"edit":t==="insertText"?(/\s/.test(e.data||"")?"space":"type"):t.startsWith("delete")?"del":"other";
+  if(hist[hi]&&(ed.selectionStart!==hist[hi].a||ed.selectionEnd!==hist[hi].b))lastKind=""});
+ed.addEventListener("input",()=>{const kind=pendKind,now=Date.now(),s=snap();pendKind="other";
+  if(!hist.length){histReset();return}
+  if(hist[hi].v===s.v){hist[hi]=s;return}
+  hist.length=hi+1;
+  const merge=hi>0&&now-lastT<1500&&((kind==="type"&&lastKind==="type")||(kind==="space"&&lastKind==="type")||(kind==="del"&&lastKind==="del"));
+  if(merge)hist[hi]=s;else{hist.push(s);hi++;if(hist.length>500){hist.shift();hi--}}
+  lastKind=kind;lastT=now});
 function shiftLines(dir){
   const v=ed.value,a=ed.selectionStart,b=ed.selectionEnd;
   const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",b>a&&v[b-1]==="\n"?b-1:b);if(le<0)le=v.length;
@@ -313,7 +331,10 @@ function shiftLines(dir){
 const OPEN={"(":")","[":"]","{":"}"},CLOSE=new Set([")","]","}"]);
 ed.addEventListener("keydown",e=>{
   const a=ed.selectionStart,b=ed.selectionEnd,v=ed.value,ls=v.lastIndexOf("\n",a-1)+1,before=v.slice(ls,a);
-  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}return}
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey){const k=e.key.toLowerCase();
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
+    else if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k==="z"||(k==="y"&&e.ctrlKey))){e.preventDefault();undoRedo(k==="z"&&!e.shiftKey?-1:1)}
+    return}
   if(OPEN[e.key]){
     if(a!==b){e.preventDefault();rep(a,b,e.key+v.slice(a,b)+OPEN[e.key]);ed.setSelectionRange(a+1,b+1);return}
     if(a===v.length||/[\s)\]},:;]/.test(v[a])){e.preventDefault();rep(a,b,e.key+OPEN[e.key]);ed.setSelectionRange(a+1,a+1);return}
@@ -331,7 +352,8 @@ ed.addEventListener("keydown",e=>{
   else if(e.key==="Enter"&&!e.shiftKey){const line=before,ind=line.match(/^ */)[0]+(/:\s*(#.*)?$/.test(line)?" ".repeat(IND):"");e.preventDefault();rep(a,b,"\n"+ind)}
 });
 function ins(t){const a=ed.selectionStart,b=ed.selectionEnd;ed.value=ed.value.slice(0,a)+t+ed.value.slice(b);ed.selectionStart=ed.selectionEnd=a+t.length;ed.dispatchEvent(new Event("input"));return true}
-$("brst").addEventListener("click",()=>{if(!cur)return;ed.value=starter(cur.d);hl();store.del("dpPy:"+cur.id);ed.focus()});
+$("brst").addEventListener("click",()=>{if(!cur)return;const before=snap();ed.value=starter(cur.d);hl();store.del("dpPy:"+cur.id);ed.focus();
+  if(before.v!==ed.value){hist.length=hi+1;hist.push(snap());hi++;lastKind=""}});
 $("brun").addEventListener("click",()=>judge(false));
 $("bsub").addEventListener("click",()=>judge(true));
 
