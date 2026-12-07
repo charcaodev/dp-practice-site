@@ -87,8 +87,14 @@ td.go{width:5.5em;text-align:right}
 .prh h2{font-size:22px;flex:1 1 260px}
 .prh a{color:#fff;font-size:14px}
 .prh .x{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #ffffff66;background:transparent;color:#fff;cursor:pointer}
-.prb{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:0}
-.desc{overflow:auto;padding:20px max(3vw,16px);border-right:1px solid var(--line)}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
+.desc{overflow:auto;padding:20px max(3vw,16px)}
+.prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
+.split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.45}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--coText),var(--coText));background-size:3px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--coText);opacity:1}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
 .desc p{margin:0 0 14px;max-width:70ch}
 .desc code,.ex code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
 .ex{background:var(--zone);border-radius:8px;padding:12px 14px;margin:0 0 12px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -118,7 +124,7 @@ td.go{width:5.5em;text-align:right}
 .case pre{margin:4px 0 0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .case .k{color:var(--mute);font-size:13px}
 .muted{color:var(--mute)}
-@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.desc{border-right:0;border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
 .crumb{margin:0 0 6px;font-size:14px}.crumb a{color:inherit;opacity:.8}
 </style>
 </head>
@@ -154,6 +160,7 @@ td.go{width:5.5em;text-align:right}
 <div class="prh"><h2 id="prt"></h2><span id="prl" class="lv"></span><a id="prx" href="#" target="_blank" rel="noopener noreferrer">Open on LeetCode ↗</a><button class="x" id="prc">Close (Esc)</button></div>
 <div class="prb">
 <div class="desc" id="prd"></div>
+<div class="split" id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="prd" aria-label="Resize the problem description" aria-valuemin="0" aria-valuemax="75" title="Drag to resize · double-click to hide or show the description"></div>
 <div class="work">
 <div class="edw"><pre id="ln" aria-hidden="true"></pre><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your solution in Python"></textarea></div>
 <div class="bar2"><button class="run" id="brun">Run examples</button><button class="run pri" id="bsub">Submit</button><button class="run" id="brst">Reset code</button><span class="hint"><span id="pys"></span> · Ctrl+Enter runs · Tab indents · print() shows below</span></div>
@@ -240,6 +247,25 @@ function openP(id){
     ed.value=store.get("dpPy:"+id)||starter(d);hl();ed.focus();const k=ed.value.indexOf("\n        \n");ed.setSelectionRange(k<0?0:k+9,k<0?0:k+9);
   }).catch(err=>{$("prd").innerHTML=`<p class="bad">Couldn't load the problem (${esc(err.message)}). Reload the page and try again.</p>`});
 }
+/* draggable bar between description and editor: drag to resize, drag far left (or double-click / Enter) to hide the description; remembered per browser */
+const prb=document.querySelector(".prb"),sp=$("split"),SPMAX=75,SPDEF=41.667;
+let split=SPDEF,lastSplit=SPDEF;{const s=parseFloat(store.get("dpSplit"));if(s>=0&&s<=SPMAX)split=s}
+function applySplit(v,save){v=Math.max(0,Math.min(SPMAX,v));if(v<8)v=0;split=v;if(v>0)lastSplit=v;
+  prb.style.setProperty("--split",v+"%");prb.classList.toggle("min",v===0);
+  sp.setAttribute("aria-valuenow",Math.round(v));sp.setAttribute("aria-valuetext",v===0?"Description hidden":Math.round(v)+"% description");
+  if(save)store.set("dpSplit",String(v))}
+applySplit(split,false);
+const toggleSplit=()=>applySplit(split===0?lastSplit:0,true);
+sp.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add("drag");document.body.classList.add("resizing");
+  const r=prb.getBoundingClientRect(),move=m=>{const px=m.clientX-r.left;applySplit(px<140?0:px/r.width*100,false)},
+  up=()=>{sp.removeEventListener("pointermove",move);sp.removeEventListener("pointerup",up);sp.removeEventListener("pointercancel",up);
+    sp.classList.remove("drag");document.body.classList.remove("resizing");applySplit(split,true)};
+  sp.addEventListener("pointermove",move);sp.addEventListener("pointerup",up);sp.addEventListener("pointercancel",up)});
+sp.addEventListener("dblclick",toggleSplit);
+sp.addEventListener("keydown",e=>{const k=e.key;
+  if(k==="ArrowLeft"||k==="ArrowRight"){e.preventDefault();applySplit(k==="ArrowLeft"?split-5:Math.max(split+5,split===0?10:0),true)}
+  else if(k==="Home"||k==="End"){e.preventDefault();applySplit(k==="Home"?0:SPMAX,true)}
+  else if(k==="Enter"||k===" "){e.preventDefault();toggleSplit()}});
 function closeP(){if(active)cancel();pr.classList.remove("on");document.body.style.overflow="";cur=null;if(location.hash.startsWith("#p-"))location.hash="list";if(lastFocus)lastFocus.focus()}
 $("prc").addEventListener("click",closeP);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pr.classList.contains("on"))closeP()});
