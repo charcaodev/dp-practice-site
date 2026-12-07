@@ -64,7 +64,7 @@ for key, s in SITES.items():
     n, nc, ns = len(probs), len(cats), len(solv)
     intro = (f'Every problem on LeetCode\'s <a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>, filed under the technique that solves it. '
              'Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button '
-             f'({ns} of {n}) can be solved right here in Python, judged against hidden tests. '
+             f'({ns} of {n}) can be solved right here in Python or JavaScript, judged against hidden tests. '
              'Tick problems off as you go: progress and your code are saved in this browser.')
     h = (TEMPLATE.replace("__TITLE__", s["title"])
          .replace("__H1__", f'{n} {s["noun"]} problems, sorted into {nc} patterns')
@@ -114,7 +114,7 @@ home = f"""<!DOCTYPE html>
 <body>
 <header class="band strip"><div class="wrap">
 <h1>LeetCode problems, sorted by pattern</h1>
-<p>Pick a topic. Each one files every problem under the technique that solves it, marks the classics to do first, and lets you solve most of them right in the page in Python.</p>
+<p>Pick a topic. Each one files every problem under the technique that solves it, marks the classics to do first, and lets you solve most of them right in the page in Python or JavaScript.</p>
 </div></header>
 <main class="band index"><div class="wrap topics">
 {card("dp", "dp.html", "Break a problem into overlapping subproblems and build the answer from smaller ones.")}
