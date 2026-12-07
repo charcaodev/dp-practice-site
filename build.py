@@ -1,6 +1,6 @@
-"""Build the site: index.html (homepage), dp.html, graph.html and tree.html, all from template.html."""
+"""Build the site: index.html (homepage), dp.html, graph.html, tree.html and backtracking.html, all from template.html."""
 import json, re, os, html
-import categories, gcategories, tcategories
+import categories, gcategories, tcategories, bkcategories
 
 def slug(t):
     s = t.lower().replace("'", "")
@@ -41,6 +41,16 @@ SITES = {
              "Problems numbered roughly 3300 and above are newer, and their placement is a best guess from the title. "
              "Problems shared with the DP and graph pages reuse the same write-ups. The in-page problems are my own write-ups, "
              "with my own tests checked against reference solutions; their input limits are often smaller than LeetCode's."),
+    "backtracking": dict(
+        file="backtracking.html", mod=bkcategories, rows=rows_from("backtracking_problems.txt"), dir="bkpractice",
+        solv="bksolvable.json", title="Backtracking Problems by Pattern", name="Backtracking", noun="backtracking",
+        list_url="https://leetcode.com/problem-list/backtracking/", list_name="Backtracking list",
+        note="Categories are my own grouping by solution technique; many problems mix two patterns and sit under the main one. "
+             "Within subsets, combinations and permutations, watch three switches: whether an item may be reused, whether the "
+             "input has duplicates to skip, and whether the size is fixed. Problems numbered roughly 3300 and above are newer, "
+             "and their placement is a best guess from the title. Problems shared with the DP, graph and tree pages reuse the "
+             "same write-ups. The in-page problems are my own write-ups, with my own tests checked against reference solutions; "
+             "their input limits are often smaller than LeetCode's."),
 }
 
 TEMPLATE = open("template.html", encoding="utf-8").read()
@@ -110,6 +120,7 @@ home = f"""<!DOCTYPE html>
 {card("dp", "dp.html", "Break a problem into overlapping subproblems and build the answer from smaller ones.")}
 {card("graph", "graph.html", "Nodes and edges: traverse, find shortest paths, order dependencies, connect components.")}
 {card("tree", "tree.html", "Binary trees, BSTs and rooted trees: traversals, postorder aggregates, construction, LCA, tree DP.")}
+{card("backtracking", "backtracking.html", "Try a choice, recurse, undo: subsets, combinations, permutations, partitions, puzzles and path search.")}
 </div></main>
 <script>try{{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </body>

@@ -1,0 +1,114 @@
+17|Letter Combinations of a Phone Number|67.2|M
+22|Generate Parentheses|79.8|M
+37|Sudoku Solver|65.6|H
+39|Combination Sum|77.4|M
+40|Combination Sum II|60.5|M
+46|Permutations|82.5|M
+47|Permutations II|64.6|M
+51|N-Queens|76.9|H
+52|N-Queens II|79.7|H
+77|Combinations|75.5|M
+78|Subsets|83.0|M
+79|Word Search|48.5|M
+89|Gray Code|66.7|M
+90|Subsets II|62.3|M
+93|Restore IP Addresses|57.6|M
+95|Unique Binary Search Trees II|63.8|M
+113|Path Sum II|63.3|M
+126|Word Ladder II|28.3|H
+131|Palindrome Partitioning|74.9|M
+140|Word Break II|56.6|H
+212|Word Search II|39.2|H
+216|Combination Sum III|74.0|M
+254|Factor Combinations|50.6|M
+257|Binary Tree Paths|69.7|E
+267|Palindrome Permutation II|42.4|M
+282|Expression Add Operators|44.1|H
+291|Word Pattern II|49.2|M
+294|Flip Game II|52.4|M
+301|Remove Invalid Parentheses|52.6|H
+306|Additive Number|34.9|M
+320|Generalized Abbreviation|61.0|M
+351|Android Unlock Patterns|54.3|M
+357|Count Numbers with Unique Digits|56.6|M
+401|Binary Watch|66.5|E
+411|Minimum Unique Word Abbreviation|40.7|H
+425|Word Squares|54.8|H
+465|Optimal Account Balancing|51.0|H
+473|Matchsticks to Square|42.6|M
+489|Robot Room Cleaner|78.1|H
+491|Non-decreasing Subsequences|63.3|M
+494|Target Sum|53.2|M
+526|Beautiful Arrangement|65.1|M
+638|Shopping Offers|52.9|M
+679|24 Game|59.8|H
+681|Next Closest Time|47.1|M
+691|Stickers to Spell Word|51.5|H
+698|Partition to K Equal Sum Subsets|39.0|M
+756|Pyramid Transition Matrix|60.6|M
+773|Sliding Puzzle|74.7|H
+784|Letter Case Permutation|76.2|M
+797|All Paths From Source to Target|83.9|M
+816|Ambiguous Coordinates|56.6|M
+842|Split Array into Fibonacci Sequence|40.9|M
+949|Largest Time for Given Digits|36.3|M
+967|Numbers With Same Consecutive Differences|59.4|M
+980|Unique Paths III|83.1|H
+988|Smallest String Starting From Leaf|61.5|M
+996|Number of Squareful Arrays|52.1|H
+1066|Campus Bikes II|55.9|M
+1079|Letter Tile Possibilities|83.5|M
+1087|Brace Expansion|66.9|M
+1088|Confusing Number II|47.2|H
+1096|Brace Expansion II|79.4|H
+1215|Stepping Numbers|48.7|M
+1219|Path with Maximum Gold|68.7|M
+1238|Circular Permutation in Binary Representation|73.4|M
+1239|Maximum Length of a Concatenated String with Unique Characters|55.0|M
+1240|Tiling a Rectangle with the Fewest Squares|55.6|H
+1255|Maximum Score Words Formed by Letters|81.5|H
+1258|Synonymous Sentences|57.7|M
+1286|Iterator for Combination|72.8|M
+1307|Verbal Arithmetic Puzzle|33.9|H
+1415|The k-th Lexicographical String of All Happy Strings of Length n|87.0|M
+1467|Probability of a Two Boxes Having The Same Number of Distinct Balls|61.8|H
+1593|Split a String Into the Max Number of Unique Substrings|68.8|M
+1601|Maximum Number of Achievable Transfer Requests|64.9|H
+1655|Distribute Repeating Integers|41.3|H
+1718|Construct the Lexicographically Largest Valid Sequence|72.7|M
+1723|Find Minimum Time to Finish All Jobs|47.0|H
+1774|Closest Dessert Cost|49.2|M
+1799|Maximize Score After N Operations|57.9|H
+1849|Splitting a String Into Descending Consecutive Values|37.9|M
+1863|Sum of All Subset XOR Totals|90.1|E
+1947|Maximum Compatibility Score Sum|65.4|M
+1980|Find Unique Binary String|81.2|M
+1986|Minimum Number of Work Sessions to Finish the Tasks|35.7|M
+2002|Maximum Product of the Length of Two Palindromic Subsequences|62.9|M
+2014|Longest Subsequence Repeated k Times|70.7|H
+2044|Count Number of Maximum Bitwise-OR Subsets|89.4|M
+2048|Next Greater Numerically Balanced Number|63.0|M
+2056|Number of Valid Move Combinations On Chessboard|48.2|H
+2065|Maximum Path Quality of a Graph|63.4|H
+2151|Maximum Good People Based on Statements|53.4|H
+2152|Minimum Number of Lines to Cover Points|43.1|M
+2178|Maximum Split of Positive Even Integers|60.0|M
+2212|Maximum Points in an Archery Competition|52.7|M
+2305|Fair Distribution of Cookies|70.1|M
+2375|Construct Smallest Number From DI String|85.5|M
+2397|Maximum Rows Covered by Columns|58.6|M
+2597|The Number of Beautiful Subsets|50.6|M
+2664|The Knight's Tour|72.3|M
+2698|Find the Punishment Number of an Integer|81.5|M
+2708|Maximum Strength of a Group|25.5|M
+2767|Partition String Into Minimum Beautiful Substrings|54.5|M
+2850|Minimum Moves to Spread Stones Over Grid|46.4|M
+2992|Number of Self-Divisible Permutations|71.9|M
+3211|Generate Binary Strings Without Adjacent Zeros|88.7|M
+3348|Smallest Divisible Digit Product II|44.9|H
+3376|Minimum Time to Break Locks I|33.0|M
+3437|Permutations III|85.8|M
+3646|Next Special Palindrome Number|28.2|H
+3669|Balanced K-Factor Decomposition|40.4|M
+3799|Word Squares II|54.0|M
+3955|Valid Binary Strings With Cost Limit|78.6|M
