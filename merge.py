@@ -1,16 +1,18 @@
 """Merge out/*.json into practice/ (DP, out/b<n>* and core), gpractice/ (graph, out/g*), tpractice/ (tree, out/t*)
-or bkpractice/ (backtracking, out/bk*), re-validating everything."""
+bkpractice/ (backtracking, out/bk*) or pspractice/ (prefix sums, out/ps*), re-validating everything."""
 import json, glob, os, re, shutil, sys
-MODE = sys.argv[1] if len(sys.argv) > 1 else "dp"   # dp | graph | tree | backtracking
-assert MODE in ("dp", "graph", "tree", "backtracking"), "usage: python merge.py [graph|tree|backtracking]"
+MODE = sys.argv[1] if len(sys.argv) > 1 else "dp"   # dp | graph | tree | backtracking | prefix
+assert MODE in ("dp", "graph", "tree", "backtracking", "prefix"), "usage: python merge.py [graph|tree|backtracking|prefix]"
 GRAPH = MODE == "graph"
 if MODE == "graph": from gcategories import CATS
 elif MODE == "tree": from tcategories import CATS
 elif MODE == "backtracking": from bkcategories import CATS
+elif MODE == "prefix": from pscategories import CATS
 else: from categories import CATS
 PDIR, SOLV = {"dp": ("practice", "solvable.json"), "graph": ("gpractice", "gsolvable.json"),
-              "tree": ("tpractice", "tsolvable.json"), "backtracking": ("bkpractice", "bksolvable.json")}[MODE]
-PREFIX = {"graph": r"g\d", "tree": r"t\d", "backtracking": r"bk\d", "dp": r"(b\d|core)"}[MODE]
+              "tree": ("tpractice", "tsolvable.json"), "backtracking": ("bkpractice", "bksolvable.json"),
+              "prefix": ("pspractice", "pssolvable.json")}[MODE]
+PREFIX = {"graph": r"g\d", "tree": r"t\d", "backtracking": r"bk\d", "prefix": r"ps\d", "dp": r"(b\d|core)"}[MODE]
 FILES = sorted(f for f in glob.glob("out/*.json") if re.match(PREFIX, os.path.basename(f)))
 
 TYPES = {"number", "number[]", "number[][]", "string", "string[]", "string[][]", "boolean", "boolean[]", "TreeNode"}
@@ -37,7 +39,8 @@ for f in FILES:
         allp[pid] = v; src[pid] = os.path.basename(f)
 
 if MODE != "dp":   # problems already written for earlier pages are reused as they are
-    earlier = {"graph": ["practice"], "tree": ["practice", "gpractice"], "backtracking": ["practice", "gpractice", "tpractice"]}[MODE]
+    earlier = {"graph": ["practice"], "tree": ["practice", "gpractice"], "backtracking": ["practice", "gpractice", "tpractice"],
+              "prefix": ["practice", "gpractice", "tpractice", "bkpractice"]}[MODE]
     for f in [g for d in earlier for g in sorted(glob.glob(f"{d}/*.json"))]:
         for k, v in json.load(open(f, encoding="utf-8")).items():
             if int(k) in cat_of and int(k) not in allp: allp[int(k)] = v; src[int(k)] = f"reused from {os.path.dirname(f)}"
