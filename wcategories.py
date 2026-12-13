@@ -1,0 +1,60 @@
+# Two-pointer and sliding-window patterns, ordered as levels from basic to advanced: code -> (name, idea, [problem ids]).
+# Every id in window_problems.txt appears exactly once. Problems LeetCode also tags Dynamic Programming are left out:
+# they live on the DP page. build.py numbers the patterns as levels and lists each level Easy -> Medium -> Hard.
+
+EXTRA = []
+
+CATS = {
+ "PAL": ("Reverse and compare from both ends", "Start one pointer at each end and walk them toward the middle, swapping or comparing as they meet.",
+   [125, 151, 186, 189, 246, 344, 345, 541, 557, 581, 680, 832, 917, 1332, 1616, 1750, 1813, 2000, 2108, 2193, 2330,
+    2422, 2697, 3239, 3240, 3643, 3750, 3775, 3794, 3823, 3865, 3884, 4030]),
+ "INPL": ("In-place read and write pointers", "A fast read pointer scans every item while a slow write pointer marks where the next kept item goes.",
+   [26, 27, 80, 82, 283, 443, 481, 723, 1089, 1861, 2460, 3936, 3940]),
+ "RUNS": ("Runs of equal elements", "From the start of a group, move a second pointer to the end of the run of equal items, then handle the whole run at once.",
+   [696, 809, 925, 1156, 1839, 2511, 2760, 2981, 2982]),
+ "OPP": ("Pair sums on a sorted array", "In sorted order, move the left pointer up when the pair is too small and the right pointer down when it is too big.",
+   [11, 167, 170, 272, 277, 360, 532, 633, 653, 658, 881, 977, 1099, 1214, 1237, 1346, 1471, 1498, 1679, 1782, 1885,
+    2105, 2441, 2465, 2491, 2562, 2563, 2824, 3194, 3649, 3667, 3867]),
+ "MERGE": ("Two sequences in step", "Keep one pointer in each sequence and advance the one that is behind, as in merging sorted lists or checking a subsequence.",
+   [88, 148, 161, 165, 244, 251, 253, 321, 349, 350, 408, 475, 522, 524, 777, 844, 986, 1023, 1055, 1229, 1385, 1455,
+    1570, 1634, 1754, 1764, 1768, 1826, 1855, 1868, 1961, 2109, 2332, 2337, 2406, 2486, 2540, 2570, 2825, 3132, 3460,
+    3983, 4001]),
+ "PART": ("Partition and Dutch flag", "Grow regions from the edges (less than, equal, greater than) and swap each item into its region in one pass.",
+   [75, 86, 905, 922, 2149, 2161, 2938]),
+ "FAST": ("Fast and slow pointers", "Move one pointer faster or further ahead than the other to find a cycle, the middle, or the k-th node from the end.",
+   [19, 61, 141, 142, 143, 160, 202, 234, 287, 457, 876, 1650, 1721, 2095, 2130, 2674]),
+ "GREEDY": ("Sort, then match or sweep greedily", "Sort items or intervals, then pair from the ends or sweep left to right, making the locally best choice at each step.",
+   [455, 763, 826, 870, 942, 948, 1793, 1877, 1963, 1989, 2122, 2300, 2410, 2462, 2555, 2576, 2592, 2747, 2838, 2856,
+    3191, 3356, 3362, 3413, 3633, 3635, 3645, 3730, 4014]),
+ "KSUM": ("Fix one, two pointers on the rest", "Sort, fix the first element of the tuple, and run a pair-sum two-pointer scan on the rest (3Sum, 4Sum, triangles).",
+   [15, 16, 18, 259, 611, 923, 1577, 2367]),
+ "PERM": ("Next permutation and lexicographic scans", "Scan from the right for the first place the order can improve, swap there, then reverse or rebuild the suffix.",
+   [31, 556, 969, 1842, 1850, 3722, 3734, 3752, 3991]),
+ "FIX": ("Fixed-size window", "Slide a window of length k: add the item that enters, remove the one that leaves, and update the answer.",
+   [30, 187, 219, 438, 567, 643, 995, 1052, 1100, 1151, 1176, 1297, 1343, 1423, 1456, 1652, 1703, 1852, 1876, 1984,
+    2067, 2090, 2107, 2134, 2156, 2200, 2269, 2379, 2461, 2524, 2653, 2841, 2953, 3206, 3208, 3254, 3255, 3318, 3364,
+    3439, 3652, 3679]),
+ "VAR": ("Longest valid window", "Extend the right end every step and move the left end only until the window is valid again; record the longest.",
+   [3, 159, 340, 395, 424, 594, 825, 904, 1004, 1040, 1208, 1610, 1658, 1695, 1838, 2009, 2024, 2106, 2260, 2271,
+    2401, 2516, 2730, 2779, 2781, 2831, 2932, 2958, 3090, 3323, 3346, 3347, 3411, 3634, 3641, 3851, 4032, 4067]),
+ "MINW": ("Shortest covering window", "Grow the window until it covers what is needed, then shrink from the left while it still does; record the shortest.",
+   [76, 209, 632, 1234, 2875, 2904, 3095, 3097, 3795]),
+ "ATMOST": ("Counting subarrays and the at-most-k trick", "For each right end, every left end from the left pointer onward is valid; exactly k = at most k minus at most k - 1.",
+   [713, 795, 930, 992, 1248, 1358, 2302, 2444, 2537, 2743, 2799, 2962, 3258, 3261, 3297, 3298, 3305, 3306, 3325,
+    3329, 3859]),
+ "MONOQ": ("Window with a deque, heap or sorted set", "Keep the window's items in a monotonic deque, two heaps or a sorted set to read its max, min or median quickly.",
+   [220, 239, 295, 480, 683, 862, 1438, 1499, 2398, 2762, 3013, 3321, 3420, 3422, 3589, 3672]),
+ "STRM": ("String matching and rolling hashes", "Compare a pattern against a text with two pointers, a rolling hash, KMP or Z-function, sliding the match position along.",
+   [28, 1016, 1044, 1163, 1960, 3006, 3008, 3023, 3037, 3400, 3403, 3406, 3455, 4043, 4044]),
+ "BSRCH": ("Binary search on the answer with two pointers", "Guess the answer with binary search and check each guess with a linear two-pointer or window scan.",
+   [719, 786, 1508, 1712, 1898, 1918, 1956, 2071, 2234, 2528, 2604, 2968, 3134, 3814, 4026]),
+ "ADV": ("Two pointers inside other techniques", "Two pointers or a window as one step in binary search, string hashing, greedy proofs, bit tricks or harder constructions.",
+   [821, 962, 1265, 1574, 1697, 1763, 2014, 2046, 2396, 2411, 2503, 2565, 2868, 2903, 2905, 2935, 2970, 2972, 3069,
+    3086, 3445, 3555, 3584, 3694, 3766, 3768, 3845, 3896, 3969, 3972, 3992, 3998, 3999, 4033, 4042, 4109]),
+}
+
+# Well-known problems worth doing first in each level
+CLASSICS = {125, 344, 680, 189, 26, 27, 283, 80, 443, 696, 925, 167, 11, 977, 881, 88, 986, 844, 349, 75, 86, 905,
+            141, 142, 876, 19, 287, 455, 870, 948, 15, 16, 18, 611, 643, 438, 567, 1456, 3, 424, 904, 1004, 340,
+            76, 209, 632, 713, 992, 930, 1248, 239, 480, 1438, 862, 719, 763, 31,
+            28, 1044, 556, 786, 962, 1574}

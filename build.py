@@ -1,6 +1,6 @@
 """Build the site: index.html (homepage), dp.html, graph.html, tree.html, backtracking.html and prefix.html, all from template.html."""
 import json, re, os, html
-import categories, gcategories, tcategories, bkcategories, pscategories
+import categories, gcategories, tcategories, bkcategories, pscategories, importlib
 import roadmap_page, learn_page
 
 def slug(t):
@@ -73,6 +73,28 @@ SITES = {
              "checked against reference solutions; their input limits are often smaller than LeetCode's."),
 }
 
+# The newer topic pages share one shape: problem list, categories module, practice folder and LeetCode tag lists.
+NOTE_NEW = ("Patterns are ordered from basic to advanced and are my own grouping by solution technique; many problems mix two "
+            "patterns and sit under the main one. Problems numbered roughly 3300 and above are newer, and their placement is a "
+            "best guess from the title. Problems shared with other pages reuse the same write-ups. The in-page problems are my "
+            "own write-ups, with my own tests checked against reference solutions; their input limits are often smaller than LeetCode's.")
+for key, file, mod, pdir, title, name, noun, tags in [
+    ("window", "window.html", "wcategories", "wpractice", "Two Pointer and Sliding Window Problems by Pattern", "Two pointers & sliding window", "two pointer and sliding window",
+     [("two-pointers", "Two Pointers"), ("sliding-window", "Sliding Window")]),
+    ("bsearch", "binary-search.html", "bscategories", "bspractice", "Binary Search Problems by Pattern", "Binary search", "binary search", [("binary-search", "Binary Search")]),
+    ("stack", "stack.html", "skcategories", "skpractice", "Stack Problems by Pattern", "Stacks", "stack", [("stack", "Stack"), ("monotonic-stack", "Monotonic Stack")]),
+    ("heap", "heap.html", "hpcategories", "hppractice", "Heap Problems by Pattern", "Heaps", "heap", [("heap-priority-queue", "Heap (Priority Queue)")]),
+    ("linked", "linked-list.html", "llcategories", "llpractice", "Linked List Problems by Pattern", "Linked lists", "linked list", [("linked-list", "Linked List")]),
+    ("trie", "trie.html", "trcategories", "trpractice", "Trie Problems by Pattern", "Tries", "trie", [("trie", "Trie")]),
+    ("bits", "bits.html", "bmcategories", "bmpractice", "Bit Manipulation Problems by Pattern", "Bit manipulation", "bit manipulation", [("bit-manipulation", "Bit Manipulation")]),
+    ("greedy", "greedy.html", "gycategories", "gypractice", "Greedy Problems by Pattern", "Greedy", "greedy", [("greedy", "Greedy")]),
+]:
+    links = " and ".join(f'<a href="https://leetcode.com/problem-list/{t}/" target="_blank" rel="noopener noreferrer">{n}</a>' for t, n in tags)
+    SITES[key] = dict(file=file, mod=importlib.import_module(mod), rows=rows_from(f"{key}_problems.txt"), dir=pdir,
+                      solv=f"{pdir[:-8]}solvable.json", title=title, name=name, noun=noun,
+                      lead_html=f"Every problem on LeetCode's {links} list{'s' if len(tags) > 1 else ''} that isn't also tagged Dynamic Programming (those are on the DP page)",
+                      note=NOTE_NEW)
+
 def tabs(key, s, current):
     links = [(s["file"], "Problems"), (f"{key}-roadmap.html", "Roadmap")]
     if "learn" in s:
@@ -92,8 +114,8 @@ for key, s in SITES.items():
     cats = [[k, (f"Level {n} · " if s.get("levels") else "") + v[0], v[1]] for n, (k, v) in enumerate(CATS.items(), 1)]
     solv = sorted(int(k) for k in json.load(open(s["solv"]))) if os.path.exists(s["solv"]) else []
     n, nc, ns = len(probs), len(cats), len(solv)
-    link = f'<a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>'
-    lead = s["lead"].replace(s["list_name"], link) if "lead" in s else f"Every problem on LeetCode's {link}"
+    link = f'<a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>' if "list_url" in s else ""
+    lead = s["lead_html"] if "lead_html" in s else s["lead"].replace(s["list_name"], link) if "lead" in s else f"Every problem on LeetCode's {link}"
     intro = (f'{lead}, filed under the technique that solves it. '
              'Problems labelled <b>Classic</b> are the ones to do first in each pattern. Problems with a <b>Solve</b> button '
              f'({ns} of {n}) can be solved right here in Python or JavaScript, judged against hidden tests. '
@@ -172,6 +194,14 @@ home = f"""<!DOCTYPE html>
 {card("tree", "tree.html", "Binary trees, BSTs and rooted trees: traversals, postorder aggregates, construction, LCA, tree DP.")}
 {card("backtracking", "backtracking.html", "Try a choice, recurse, undo: subsets, combinations, permutations, partitions, puzzles and path search.")}
 {card("prefix", "prefix.html", "Precompute running totals so any range costs O(1): from running sums through 2-D grids and difference arrays to hash-map counting.")}
+{card("window", "window.html", "Move two indices instead of nesting loops: pairs from both ends, fast and slow pointers, and windows that grow and shrink.")}
+{card("bsearch", "binary-search.html", "Halve the search space each step: sorted arrays, rotated arrays, and binary search on the answer with a feasibility check.")}
+{card("stack", "stack.html", "Last in, first out: matching brackets, evaluating expressions, and monotonic stacks for next-greater and span problems.")}
+{card("heap", "heap.html", "Always reach the smallest or largest item in O(log n): top k, merging sorted inputs, running medians, scheduling and Dijkstra.")}
+{card("linked", "linked-list.html", "Rewire next pointers: dummy heads, reversal, fast and slow pointers, merging, and designs like the LRU cache.")}
+{card("trie", "trie.html", "Store strings by shared prefix: prefix lookups, wildcard search, word search on grids, and binary tries for maximum XOR.")}
+{card("bits", "bits.html", "Work on the binary form directly: counting bits, XOR tricks, masks as sets, and building answers bit by bit.")}
+{card("greedy", "greedy.html", "Make the locally best choice and prove it holds: sorting and matching, intervals, exchange arguments and heap-driven choices.")}
 </div></main>
 {THEME_JS}
 </body>

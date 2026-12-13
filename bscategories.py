@@ -1,0 +1,55 @@
+# Binary-search patterns, ordered as levels from basic to advanced: code -> (name, idea, [problem ids]).
+# Every id in bsearch_problems.txt appears exactly once. Problems LeetCode also tags Dynamic Programming are left out:
+# they live on the DP page. build.py numbers the patterns as levels and lists each level Easy -> Medium -> Hard.
+
+EXTRA = []
+
+CATS = {
+ "SEARCH": ("Classic search for a target", "Keep lo and hi around the answer, look at the middle, and throw away the half that cannot hold the target.",
+   [704, 374, 278, 702, 270, 1533]),
+ "BOUND": ("Lower and upper bound", "Find the first index where a[i] >= x (or > x); counts, insert points and nearest values all follow from that index.",
+   [35, 34, 744, 1150, 2089, 2529, 658, 475, 436, 1385, 1608, 1170, 2300, 1268, 1818, 1889, 2070, 2250, 2251, 2476,
+    2601, 2936, 3759, 3766, 3814, 3896, 4053, 4056, 4057]),
+ "ROT": ("Rotated sorted arrays", "One half around mid is always sorted; check whether the target lies in that half to decide where to go.",
+   [33, 81, 153, 154]),
+ "PEAK": ("Peaks and slopes", "Compare a[mid] with a[mid + 1]: walk toward the rising side and a peak (or the minimum of a convex cost) must lie there.",
+   [162, 852, 1095, 1901, 2448]),
+ "INDEX": ("Search on an index property", "Compare a[i] with i, or count values <= mid, to tell whether the missing or odd element is left or right of mid.",
+   [268, 540, 1539, 1060, 1064, 275, 287, 222, 4031]),
+ "MATRIX": ("Search in a 2-D matrix", "Treat a sorted matrix as one flat array, or start at a corner and drop a row or column at each step.",
+   [74, 240, 1351, 1337, 1428, 1198, 302]),
+ "MATH": ("Integer and formula search", "Search the integers for the largest n whose formula value stays within the limit, such as n * n <= x.",
+   [69, 367, 441, 633, 1237, 2358, 1954, 400, 754, 793, 483, 1739, 3145, 3155, 3344, 3932, 4022]),
+ "PAIR": ("Sort, then find a partner", "After sorting, binary search or two pointers find, for each element, the partners that meet the pair condition.",
+   [167, 1099, 2824, 349, 350, 1213, 2540, 1346, 888, 532, 259, 611, 2563, 1498, 825, 826, 1214, 1855, 1885, 2354,
+    2576, 2856, 1782, 4055]),
+ "WIN": ("Prefix sums and sliding windows", "With non-negative values prefix sums only grow, so binary search or a two-pointer window finds each subarray boundary.",
+   [209, 713, 528, 497, 862, 1004, 1208, 2024, 1838, 1658, 1712, 1894, 2055, 2389, 1292, 1574, 2009, 2106, 2271, 2302,
+    2398, 2555, 2602, 2779, 2819, 2831, 2838, 2968, 2970, 2972, 3152, 3261, 3323, 3346, 3347, 3413, 3634, 3748, 3771,
+    4051, 4064]),
+ "TIME": ("Sorted lists per key", "Keep a sorted list of timestamps or positions for each key, and answer each query with one binary search in that list.",
+   [981, 1146, 911, 362, 1348, 1055, 2080, 1157, 3006, 3008, 3488, 3508, 3709]),
+ "ANS": ("Binary search on the answer", "If a value x works then every larger x works too, so binary search x and test it with a greedy feasibility check.",
+   [875, 1283, 1482, 2187, 2594, 1870, 1891, 2226, 1300, 1618, 644, 1648, 1802, 1898, 1956, 2071, 2137, 2141, 2333,
+    2557, 2604, 2702, 2790, 2861, 3048, 3049, 3143, 3296, 3350, 3356, 3453, 3520, 3639, 3824, 4008, 1044, 1923, 2981,
+    2982, 3934]),
+ "MINMAX": ("Minimise the maximum, maximise the minimum", "Guess the bound, then greedily check whether the items can be split or placed so that no part breaks it.",
+   [1011, 1231, 1552, 2064, 1760, 774, 2498, 2517, 2528, 3281, 3357, 3398, 3399, 3449, 3464, 3605]),
+ "GRAPH": ("Answer search with a graph check", "Binary search a weight or time limit and test it with BFS, DFS or union-find on the edges allowed under that limit.",
+   [778, 1102, 1631, 1970, 2258, 2812, 3419, 3600, 3608, 3613, 3710, 3807, 3924]),
+ "KTH": ("K-th smallest by counting", "Binary search the value v and count how many candidates are <= v; the k-th smallest is the first v whose count reaches k.",
+   [378, 668, 719, 786, 878, 1201, 2513, 3733, 1439, 1918, 2040, 2387, 1508, 3116, 3134, 3312, 3911, 4]),
+ "LIS": ("Longest increasing subsequence", "Keep tails[len] = smallest possible last value of an increasing run of that length; each new value replaces its lower bound.",
+   [1713, 1964, 2111, 3231, 3288, 3825]),
+ "ORD": ("Sorted containers and indexed trees", "Keep the values seen so far in a sorted set, Fenwick tree or segment tree and binary search it for counts, neighbours or the first fit.",
+   [729, 731, 732, 352, 363, 1488, 315, 327, 493, 1649, 2031, 2179, 2426, 2659, 2519, 1847, 1851, 2736, 2940, 2817,
+    2286, 2454, 3109, 3161, 3369, 3479, 3762]),
+ "MISC": ("Binary search inside something bigger", "Binary search is one step of a larger method: bit tricks, stacks, string matching, greedy or simulation.",
+   [456, 710, 1521, 1562, 1793, 1862, 1966, 2223, 2234, 2332, 2411, 2554, 2565, 2589, 2941, 2967, 3113, 3171, 3209,
+    2424, 3454, 3455, 3477, 3501, 3532, 3633, 3635, 3636, 3656, 3722, 3735, 3920, 3971, 3985, 4012]),
+}
+
+CLASSICS = {704, 374, 278, 35, 34, 744, 2300, 658, 33, 81, 153, 154, 162, 852, 1095, 1901, 268, 540, 1539, 275, 287,
+            74, 240, 1351, 69, 367, 441, 167, 611, 349, 2563, 209, 528, 1004, 862, 981, 1146, 911, 875, 1011, 1283, 1482,
+            2187, 1231, 1552, 2064, 774, 778, 1631, 1970, 378, 668, 719, 4, 1964, 1713, 2111, 315, 493, 327, 729, 456,
+            1862}

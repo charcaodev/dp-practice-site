@@ -1,0 +1,391 @@
+3|Longest Substring Without Repeating Characters|40.2|M
+11|Container With Most Water|61.2|M
+15|3Sum|40.3|M
+16|3Sum Closest|48.0|M
+18|4Sum|42.2|M
+19|Remove Nth Node From End of List|53.2|M
+26|Remove Duplicates from Sorted Array|64.2|E
+27|Remove Element|62.9|E
+28|Find the Index of the First Occurrence in a String|47.7|E
+30|Substring with Concatenation of All Words|35.8|H
+31|Next Permutation|46.6|M
+61|Rotate List|43.7|M
+75|Sort Colors|70.4|M
+76|Minimum Window Substring|48.9|H
+80|Remove Duplicates from Sorted Array II|65.6|M
+82|Remove Duplicates from Sorted List II|53.0|M
+86|Partition List|62.6|M
+88|Merge Sorted Array|56.1|E
+125|Valid Palindrome|54.8|E
+141|Linked List Cycle|55.4|E
+142|Linked List Cycle II|59.7|M
+143|Reorder List|66.8|M
+148|Sort List|65.8|M
+151|Reverse Words in a String|58.4|M
+159|Longest Substring with At Most Two Distinct Characters|57.2|M
+160|Intersection of Two Linked Lists|65.1|E
+161|One Edit Distance|34.6|M
+165|Compare Version Numbers|47.3|M
+167|Two Sum II - Input Array Is Sorted|66.2|M
+170|Two Sum III - Data structure design|39.3|E
+186|Reverse Words in a String II|56.9|M
+187|Repeated DNA Sequences|54.4|M
+189|Rotate Array|45.9|M
+202|Happy Number|60.6|E
+209|Minimum Size Subarray Sum|53.5|M
+219|Contains Duplicate II|52.2|E
+220|Contains Duplicate III|25.6|H
+234|Palindrome Linked List|59.1|E
+239|Sliding Window Maximum|49.5|H
+244|Shortest Word Distance II|63.2|M
+246|Strobogrammatic Number|47.5|E
+251|Flatten 2D Vector|50.6|M
+253|Meeting Rooms II|52.9|M
+259|3Sum Smaller|51.4|M
+272|Closest Binary Search Tree Value II|61.5|H
+277|Find the Celebrity|49.1|M
+283|Move Zeroes|64.6|E
+287|Find the Duplicate Number|65.1|M
+295|Find Median from Data Stream|55.3|H
+321|Create Maximum Number|38.1|H
+340|Longest Substring with At Most K Distinct Characters|50.2|M
+344|Reverse String|81.6|E
+345|Reverse Vowels of a String|62.9|E
+349|Intersection of Two Arrays|78.6|E
+350|Intersection of Two Arrays II|60.6|E
+360|Sort Transformed Array|58.4|M
+395|Longest Substring with At Least K Repeating Characters|47.0|M
+408|Valid Word Abbreviation|37.0|E
+424|Longest Repeating Character Replacement|61.1|M
+438|Find All Anagrams in a String|54.9|M
+443|String Compression|61.2|M
+455|Assign Cookies|55.7|E
+457|Circular Array Loop|39.1|M
+475|Heaters|43.1|M
+480|Sliding Window Median|39.4|H
+481|Magical String|57.0|M
+522|Longest Uncommon Subsequence II|46.2|M
+524|Longest Word in Dictionary through Deleting|53.3|M
+532|K-diff Pairs in an Array|46.6|M
+541|Reverse String II|55.0|E
+556|Next Greater Element III|35.8|M
+557|Reverse Words in a String III|84.3|E
+567|Permutation in String|50.1|M
+581|Shortest Unsorted Continuous Subarray|38.8|M
+594|Longest Harmonious Subsequence|65.3|E
+611|Valid Triangle Number|57.4|M
+632|Smallest Range Covering Elements from K Lists|70.5|H
+633|Sum of Square Numbers|37.2|M
+643|Maximum Average Subarray I|49.7|E
+653|Two Sum IV - Input is a BST|63.9|E
+658|Find K Closest Elements|50.3|M
+680|Valid Palindrome II|45.1|E
+683|K Empty Slots|38.1|H
+696|Count Binary Substrings|70.7|E
+713|Subarray Product Less Than K|55.0|M
+719|Find K-th Smallest Pair Distance|47.1|H
+723|Candy Crush|77.6|M
+763|Partition Labels|82.1|M
+777|Swap Adjacent in LR String|38.6|M
+786|K-th Smallest Prime Fraction|69.5|M
+795|Number of Subarrays with Bounded Maximum|55.6|M
+809|Expressive Words|47.2|M
+821|Shortest Distance to a Character|73.2|E
+825|Friends Of Appropriate Ages|50.1|M
+826|Most Profit Assigning Work|56.5|M
+832|Flipping an Image|84.1|E
+844|Backspace String Compare|50.4|E
+862|Shortest Subarray with Sum at Least K|33.5|H
+870|Advantage Shuffle|55.3|M
+876|Middle of the Linked List|82.6|E
+881|Boats to Save People|62.8|M
+904|Fruit Into Baskets|53.0|M
+905|Sort Array By Parity|76.8|E
+917|Reverse Only Letters|69.4|E
+922|Sort Array By Parity II|71.4|E
+923|3Sum With Multiplicity|46.7|M
+925|Long Pressed Name|33.3|E
+930|Binary Subarrays With Sum|70.2|M
+942|DI String Match|81.5|E
+948|Bag of Tokens|60.0|M
+962|Maximum Width Ramp|56.0|M
+969|Pancake Sorting|72.0|M
+977|Squares of a Sorted Array|74.3|E
+986|Interval List Intersections|73.3|M
+992|Subarrays with K Different Integers|69.3|H
+995|Minimum Number of K Consecutive Bit Flips|62.5|H
+1004|Max Consecutive Ones III|68.7|M
+1016|Binary String With Substrings Representing 1 To N|58.9|M
+1023|Camelcase Matching|66.3|M
+1040|Moving Stones Until Consecutive II|59.9|M
+1044|Longest Duplicate Substring|31.7|H
+1052|Grumpy Bookstore Owner|64.2|M
+1055|Shortest Way to Form String|61.9|M
+1089|Duplicate Zeros|54.3|E
+1099|Two Sum Less Than K|62.2|E
+1100|Find K-Length Substrings With No Repeated Characters|76.5|M
+1151|Minimum Swaps to Group All 1's Together|61.3|M
+1156|Swap For Longest Repeated Character Substring|45.3|M
+1163|Last Substring in Lexicographical Order|35.4|H
+1176|Diet Plan Performance|56.3|E
+1208|Get Equal Substrings Within Budget|60.4|M
+1214|Two Sum BSTs|68.2|M
+1229|Meeting Scheduler|55.2|M
+1234|Replace the Substring for Balanced String|41.9|M
+1237|Find Positive Integer Solution for a Given Equation|70.3|M
+1248|Count Number of Nice Subarrays|75.9|M
+1265|Print Immutable Linked List in Reverse|94.1|M
+1297|Maximum Number of Occurrences of a Substring|55.1|M
+1332|Remove Palindromic Subsequences|77.4|E
+1343|Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold|74.9|M
+1346|Check If N and Its Double Exist|42.2|E
+1358|Number of Substrings Containing All Three Characters|74.5|M
+1385|Find the Distance Value Between Two Arrays|78.7|E
+1423|Maximum Points You Can Obtain from Cards|58.7|M
+1438|Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit|58.3|M
+1455|Check If a Word Occurs As a Prefix of Any Word in a Sentence|68.9|E
+1456|Maximum Number of Vowels in a Substring of Given Length|63.3|M
+1471|The k Strongest Values in an Array|63.1|M
+1498|Number of Subsequences That Satisfy the Given Sum Condition|48.9|M
+1499|Max Value of Equation|45.4|H
+1508|Range Sum of Sorted Subarray Sums|63.0|M
+1570|Dot Product of Two Sparse Vectors|89.9|M
+1574|Shortest Subarray to be Removed to Make Array Sorted|51.3|M
+1577|Number of Ways Where Square of Number Is Equal to Product of Two Numbers|44.2|M
+1610|Maximum Number of Visible Points|38.7|H
+1616|Split Two Strings to Make Palindrome|33.1|M
+1634|Add Two Polynomials Represented as Linked Lists|61.1|M
+1650|Lowest Common Ancestor of a Binary Tree III|83.0|M
+1652|Defuse the Bomb|79.5|E
+1658|Minimum Operations to Reduce X to Zero|45.1|M
+1679|Max Number of K-Sum Pairs|57.5|M
+1695|Maximum Erasure Value|64.6|M
+1697|Checking Existence of Edge Length Limited Paths|63.8|H
+1703|Minimum Adjacent Swaps for K Consecutive Ones|42.9|H
+1712|Ways to Split Array Into Three Subarrays|34.8|M
+1721|Swapping Nodes in a Linked List|70.0|M
+1750|Minimum Length of String After Deleting Similar Ends|56.3|M
+1754|Largest Merge Of Two Strings|55.0|M
+1763|Longest Nice Substring|65.0|E
+1764|Form Array by Concatenating Subarrays of Another Array|55.3|M
+1768|Merge Strings Alternately|82.1|E
+1782|Count Pairs Of Nodes|43.9|H
+1793|Maximum Score of a Good Subarray|64.2|H
+1813|Sentence Similarity III|48.4|M
+1826|Faulty Sensor|50.4|E
+1838|Frequency of the Most Frequent Element|45.3|M
+1839|Longest Substring Of All Vowels in Order|52.7|M
+1842|Next Palindrome Using Same Digits|54.4|H
+1850|Minimum Adjacent Swaps to Reach the Kth Smallest Number|71.9|M
+1852|Distinct Numbers in Each Subarray|77.3|M
+1855|Maximum Distance Between a Pair of Values|61.1|M
+1861|Rotating the Box|82.4|M
+1868|Product of Two Run-Length Encoded Arrays|59.6|M
+1876|Substrings of Size Three with Distinct Characters|77.3|E
+1877|Minimize Maximum Pair Sum in Array|83.2|M
+1885|Count Pairs in Two Arrays|60.3|M
+1898|Maximum Number of Removable Characters|48.3|M
+1918|Kth Smallest Subarray Sum|53.4|M
+1956|Minimum Time For K Virus Variants to Spread|49.9|H
+1960|Maximum Product of the Length of Two Palindromic Substrings|32.8|H
+1961|Check If String Is a Prefix of Array|53.1|E
+1963|Minimum Number of Swaps to Make the String Balanced|78.1|M
+1984|Minimum Difference Between Highest and Lowest of K Scores|66.5|E
+1989|Maximum Number of People That Can Be Caught in Tag|49.6|M
+2000|Reverse Prefix of Word|86.6|E
+2009|Minimum Number of Operations to Make Array Continuous|51.7|H
+2014|Longest Subsequence Repeated k Times|70.7|H
+2024|Maximize the Confusion of an Exam|70.7|M
+2046|Sort Linked List Already Sorted Using Absolute Values|66.8|M
+2067|Number of Equal Count Substrings|45.1|M
+2071|Maximum Number of Tasks You Can Assign|49.9|H
+2090|K Radius Subarray Averages|46.7|M
+2095|Delete the Middle Node of a Linked List|60.9|M
+2105|Watering Plants II|49.3|M
+2106|Maximum Fruits Harvested After at Most K Steps|61.0|H
+2107|Number of Unique Flavors After Sharing K Candies|62.0|M
+2108|Find First Palindromic String in the Array|84.1|E
+2109|Adding Spaces to a String|71.9|M
+2122|Recover the Original Array|42.3|H
+2130|Maximum Twin Sum of a Linked List|83.3|M
+2134|Minimum Swaps to Group All 1's Together II|65.8|M
+2149|Rearrange Array Elements by Sign|84.9|M
+2156|Find Substring With Given Hash Value|27.6|H
+2161|Partition Array According to Given Pivot|90.7|M
+2193|Minimum Number of Moves to Make Palindrome|53.2|H
+2200|Find All K-Distant Indices in an Array|77.2|E
+2234|Maximum Total Beauty of the Gardens|30.8|H
+2260|Minimum Consecutive Cards to Pick Up|54.2|M
+2269|Find the K-Beauty of a Number|64.1|E
+2271|Maximum White Tiles Covered by a Carpet|37.1|M
+2300|Successful Pairs of Spells and Potions|50.0|M
+2302|Count Subarrays With Score Less Than K|62.2|H
+2330|Valid Palindrome IV|75.5|M
+2332|The Latest Time to Catch a Bus|30.4|M
+2337|Move Pieces to Obtain a String|56.5|M
+2367|Number of Arithmetic Triplets|85.7|E
+2379|Minimum Recolors to Get K Consecutive Black Blocks|69.2|E
+2396|Strictly Palindromic Number|90.5|M
+2398|Maximum Number of Robots Within Budget|39.5|H
+2401|Longest Nice Subarray|64.9|M
+2406|Divide Intervals Into Minimum Number of Groups|63.4|M
+2410|Maximum Matching of Players With Trainers|75.6|M
+2411|Smallest Subarrays With Maximum Bitwise OR|61.9|M
+2422|Merge Operations to Turn Array Into a Palindrome|68.9|M
+2441|Largest Positive Integer That Exists With Its Negative|74.5|E
+2444|Count Subarrays With Fixed Bounds|69.2|H
+2460|Apply Operations to an Array|74.8|E
+2461|Maximum Sum of Distinct Subarrays With Length K|43.7|M
+2462|Total Cost to Hire K Workers|44.1|M
+2465|Number of Distinct Averages|59.3|E
+2486|Append Characters to String to Make Subsequence|73.2|M
+2491|Divide Players Into Teams of Equal Skill|68.9|M
+2503|Maximum Number of Points From Grid Queries|59.2|H
+2511|Maximum Enemy Forts That Can Be Captured|42.2|E
+2516|Take K of Each Character From Left and Right|51.5|M
+2524|Maximum Frequency Score of a Subarray|35.9|H
+2528|Maximize the Minimum Powered City|61.2|H
+2537|Count the Number of Good Subarrays|65.7|M
+2540|Minimum Common Value|60.7|E
+2555|Maximize Win From Two Segments|38.8|M
+2562|Find the Array Concatenation Value|72.4|E
+2563|Count the Number of Fair Pairs|52.5|M
+2565|Subsequence With the Minimum Score|34.1|H
+2570|Merge Two 2D Arrays by Summing Values|81.6|E
+2576|Find the Maximum Number of Marked Indices|42.0|M
+2592|Maximize Greatness of an Array|61.1|M
+2604|Minimum Time to Eat All Grains|41.2|H
+2653|Sliding Subarray Beauty|38.1|M
+2674|Split a Circular Linked List|78.1|M
+2697|Lexicographically Smallest Palindrome|76.3|E
+2730|Find the Longest Semi-Repetitive Substring|35.2|M
+2743|Count Substrings Without Repeating Character|75.8|M
+2747|Count Zero Request Servers|58.6|M
+2760|Longest Even Odd Subarray With Threshold|32.1|E
+2762|Continuous Subarrays|57.5|M
+2779|Maximum Beauty of an Array After Applying Operation|58.4|M
+2781|Length of the Longest Valid Substring|38.6|H
+2799|Count Complete Subarrays in an Array|75.9|M
+2824|Count Pairs Whose Sum is Less than Target|87.8|E
+2825|Make String a Subsequence Using Cyclic Increments|65.7|M
+2831|Find the Longest Equal Subarray|38.5|M
+2838|Maximum Coins Heroes Can Collect|68.8|M
+2841|Maximum Sum of Almost Unique Subarray|41.8|M
+2856|Minimum Array Length After Pair Removals|28.5|M
+2868|The Wording Game|54.1|H
+2875|Minimum Size Subarray in Infinite Array|32.6|M
+2903|Find Indices With Index and Value Difference I|60.2|E
+2904|Shortest and Lexicographically Smallest Beautiful String|60.0|M
+2905|Find Indices With Index and Value Difference II|33.1|M
+2932|Maximum Strong Pair XOR I|76.1|E
+2935|Maximum Strong Pair XOR II|33.5|H
+2938|Separate Black and White Balls|63.9|M
+2953|Count Complete Substrings|31.5|H
+2958|Length of Longest Subarray With at Most K Frequency|60.6|M
+2962|Count Subarrays Where Max Element Appears at Least K Times|62.3|M
+2968|Apply Operations to Maximize Frequency Score|39.5|H
+2970|Count the Number of Incremovable Subarrays I|57.5|E
+2972|Count the Number of Incremovable Subarrays II|40.4|H
+2981|Find Longest Special Substring That Occurs Thrice I|61.6|M
+2982|Find Longest Special Substring That Occurs Thrice II|39.3|M
+3006|Find Beautiful Indices in the Given Array I|41.7|M
+3008|Find Beautiful Indices in the Given Array II|29.0|H
+3013|Divide an Array Into Subarrays With Minimum Cost II|54.5|H
+3023|Find Pattern in Infinite Stream I|58.3|M
+3037|Find Pattern in Infinite Stream II|68.1|H
+3069|Distribute Elements Into Two Arrays I|83.7|E
+3086|Minimum Moves to Pick K Ones|21.7|H
+3090|Maximum Length Substring With Two Occurrences|77.8|E
+3095|Shortest Subarray With OR at Least K I|45.1|E
+3097|Shortest Subarray With OR at Least K II|50.2|M
+3132|Find the Integer Added to Array II|33.4|M
+3134|Find the Median of the Uniqueness Array|30.6|H
+3191|Minimum Operations to Make Binary Array Elements Equal to One I|80.3|M
+3194|Minimum Average of Smallest and Largest Elements|85.4|E
+3206|Alternating Groups I|69.4|E
+3208|Alternating Groups II|60.1|M
+3239|Minimum Number of Flips to Make Binary Grid Palindromic I|74.6|M
+3240|Minimum Number of Flips to Make Binary Grid Palindromic II|25.9|M
+3254|Find the Power of K-Size Subarrays I|61.9|M
+3255|Find the Power of K-Size Subarrays II|32.3|M
+3258|Count Substrings That Satisfy K-Constraint I|78.9|E
+3261|Count Substrings That Satisfy K-Constraint II|24.4|H
+3297|Count Substrings That Can Be Rearranged to Contain a String I|43.4|M
+3298|Count Substrings That Can Be Rearranged to Contain a String II|55.6|H
+3305|Count of Substrings Containing Every Vowel and K Consonants I|42.3|M
+3306|Count of Substrings Containing Every Vowel and K Consonants II|40.7|M
+3318|Find X-Sum of All K-Long Subarrays I|75.8|E
+3321|Find X-Sum of All K-Long Subarrays II|41.2|H
+3323|Minimize Connected Groups by Inserting Interval|50.7|M
+3325|Count Substrings With K-Frequency Characters I|56.4|M
+3329|Count Substrings With K-Frequency Characters II|72.0|H
+3346|Maximum Frequency of an Element After Performing Operations I|40.3|M
+3347|Maximum Frequency of an Element After Performing Operations II|53.7|H
+3356|Zero Array Transformation II|43.5|M
+3362|Zero Array Transformation III|54.4|M
+3364|Minimum Positive Sum Subarray |60.2|E
+3400|Maximum Number of Matching Indices After Right Shifts|84.4|M
+3403|Find the Lexicographically Largest String From the Box I|40.7|M
+3406|Find the Lexicographically Largest String From the Box II|48.5|H
+3411|Maximum Subarray With Equal Products|60.6|E
+3413|Maximum Coins From K Consecutive Bags|30.2|M
+3420|Count Non-Decreasing Subarrays After K Operations|64.5|H
+3422|Minimum Operations to Make Subarray Elements Equal|46.6|M
+3439|Reschedule Meetings for Maximum Free Time I|53.9|M
+3445|Maximum Difference Between Even and Odd Frequency II|48.4|H
+3455|Shortest Matching Substring|24.8|H
+3460|Longest Common Prefix After at Most One Removal|68.0|M
+3555|Smallest Subarray to Sort in Every Sliding Window|58.6|M
+3584|Maximum Product of First and Last Elements of a Subsequence|32.1|M
+3589|Count Prime-Gap Balanced Subarrays|24.7|M
+3633|Earliest Finish Time for Land and Water Rides I|72.7|E
+3634|Minimum Removals to Balance Array|47.7|M
+3635|Earliest Finish Time for Land and Water Rides II|64.2|M
+3641|Longest Semi-Repeating Subarray|63.2|M
+3643|Flip Square Submatrix Vertically|79.2|E
+3645|Maximum Total from Optimal Activation Order|33.4|M
+3649|Number of Perfect Pairs|35.1|M
+3652|Best Time to Buy and Sell Stock using Strategy|59.4|M
+3667|Sort Array By Absolute Value|86.3|E
+3672|Sum of Weighted Modes in Subarrays|53.1|M
+3679| Minimum Discards to Balance Inventory|35.7|M
+3694|Distinct Points Reachable After Substring Removal|53.8|M
+3722|Lexicographically Smallest String After Reverse|54.2|M
+3730|Maximum Calories Burnt from Jumps|71.7|M
+3734|Lexicographically Smallest Palindromic Permutation Greater Than Target|55.3|H
+3750|Minimum Number of Flips to Reverse Binary String|75.8|E
+3752|Lexicographically Smallest Negated Permutation that Sums to Target|31.4|M
+3766|Minimum Operations to Make Binary Palindrome|51.2|M
+3768|Minimum Inversion Count in Subarrays of Fixed Length|40.9|H
+3775|Reverse Words With Same Vowel Count|66.4|M
+3794|Reverse String Prefix|88.8|E
+3795|Minimum Subarray Length With Distinct Sum At Least K|31.9|M
+3814|Maximum Capacity Within Budget|20.8|M
+3823|Reverse Letters Then Special Characters in a String|81.7|E
+3845|Maximum Subarray XOR with Bounded Range|32.6|H
+3851|Maximum Requests Without Violating the Limit|62.3|M
+3859|Count Subarrays With K Distinct Integers|21.1|H
+3865|Reverse K Subarrays|87.4|M
+3867|Sum of GCD of Formed Pairs|74.6|M
+3884|First Matching Character From Both Ends|86.6|E
+3896|Minimum Operations to Transform Array into Alternating Prime|53.0|M
+3936|Minimum Swaps to Move Zeros to End|59.7|E
+3940|Limit Occurrences in Sorted Array|72.7|E
+3969|Valid Subarrays With Matching Sum Digits I|46.4|M
+3972|Valid Subarrays With Matching Sum Digits II|27.5|H
+3983|Subsequence After One Replacement|35.1|M
+3991|Sort Array Using Prefix Reversals|73.6|M
+3992|Rearrange String to Avoid Character Pair|78.4|E
+3998|Transform Binary String Using Subsequence Sort|37.5|M
+3999|Minimum Number of String Groups Through Transformations|46.9|H
+4001|Aggregate Two Time Series|57.5|M
+4014|Minimum Total Price After Applying Discounts|71.6|M
+4026|Maximum Gap Between Stations|51.3|M
+4030|Check ASCII Palindromic|59.7|E
+4032|Longest Subarray With at Most K Distinct Prime Factors|55.6|M
+4033|Valid K-Unique Subarrays I|34.5|H
+4042|Valid K-Unique Subarrays II|63.6|H
+4043|Count Rotations With Exactly K Equal Adjacent Pairs|71.3|E
+4044|Count Good Cyclic Rotations|48.8|M
+4067|Longest Subarray With Restricted Pair Sums|37.7|M
+4109|Count Valid Suffix Sorts II|48.1|H
