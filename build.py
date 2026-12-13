@@ -137,7 +137,7 @@ def card(key, href, blurb):
     n, nc, ns, cats, probs = summary[key]
     cnt = {d: sum(1 for p in probs if p[3] == d) for d in "EMH"}
     bar = "".join(f'<i class="i{d.lower()}" style="width:{100 * cnt[d] / n:.2f}%"></i>' for d in "EMH")
-    items = "".join(f"<li>{html.escape(c[1])}</li>" for c in cats)
+    items = "".join(f"<li>{html.escape(SITES[key]['mod'].CATS[c[0]][0])}</li>" for c in cats)
     return (f'<div class="topic"><h2><a class="stretch" href="{href}">{SITES[key]["name"]}</a></h2>'
             f'<p class="stats">{n} problems · {nc} {"levels" if SITES[key].get("levels") else "patterns"} · {ns} solvable here</p>'
             f'<div class="dots" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
