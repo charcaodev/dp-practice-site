@@ -1,6 +1,6 @@
-"""Build the site: index.html (homepage), dp.html, graph.html, tree.html and backtracking.html, all from template.html."""
+"""Build the site: index.html (homepage), dp.html, graph.html, tree.html, backtracking.html and prefix.html, all from template.html."""
 import json, re, os, html
-import categories, gcategories, tcategories, bkcategories
+import categories, gcategories, tcategories, bkcategories, pscategories
 
 def slug(t):
     s = t.lower().replace("'", "")
@@ -51,6 +51,16 @@ SITES = {
              "and their placement is a best guess from the title. Problems shared with the DP, graph and tree pages reuse the "
              "same write-ups. The in-page problems are my own write-ups, with my own tests checked against reference solutions; "
              "their input limits are often smaller than LeetCode's."),
+    "prefix": dict(
+        file="prefix.html", mod=pscategories, rows=rows_from("prefix_problems.txt"), dir="pspractice",
+        solv="pssolvable.json", title="Prefix Sum Problems by Level", name="Prefix sums", noun="prefix sum",
+        list_url="https://leetcode.com/problem-list/prefix-sum/", list_name="Prefix Sum list", levels=True,
+        lead="Every problem on LeetCode's Prefix Sum list that isn't also tagged Dynamic Programming (those are on the DP page)",
+        note="Patterns are ordered as levels, from a single running total up to prefix sums inside bigger techniques; "
+             "within a level, problems run from Easy to Hard. Levels 7 to 10 are the ones that need a hash map. "
+             "Many problems mix two patterns and sit under the main one. Problems numbered roughly 3300 and above are newer, "
+             "and their placement is a best guess from the title. The in-page problems are my own write-ups, with my own tests "
+             "checked against reference solutions; their input limits are often smaller than LeetCode's."),
 }
 
 TEMPLATE = open("template.html", encoding="utf-8").read()
@@ -58,16 +68,19 @@ summary = {}
 for key, s in SITES.items():
     CATS, CLASSICS = s["mod"].CATS, s["mod"].CLASSICS
     cat_of = {i: k for k, v in CATS.items() for i in v[2]}
-    probs = [[i, t, 0, d, cat_of[i], slug(t), 1 if i in CLASSICS else 0] for i, t, d in sorted(s["rows"])]
-    cats = [[k, v[0], v[1]] for k, v in CATS.items()]
+    rows = sorted(s["rows"], key=(lambda r: ("EMH".index(r[2]), r[0])) if s.get("levels") else None)
+    probs = [[i, t, 0, d, cat_of[i], slug(t), 1 if i in CLASSICS else 0] for i, t, d in rows]
+    cats = [[k, (f"Level {n} · " if s.get("levels") else "") + v[0], v[1]] for n, (k, v) in enumerate(CATS.items(), 1)]
     solv = sorted(int(k) for k in json.load(open(s["solv"]))) if os.path.exists(s["solv"]) else []
     n, nc, ns = len(probs), len(cats), len(solv)
-    intro = (f'Every problem on LeetCode\'s <a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>, filed under the technique that solves it. '
+    link = f'<a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>'
+    lead = s["lead"].replace(s["list_name"], link) if "lead" in s else f"Every problem on LeetCode's {link}"
+    intro = (f'{lead}, filed under the technique that solves it. '
              'Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button '
              f'({ns} of {n}) can be solved right here in Python or JavaScript, judged against hidden tests. '
              'Tick problems off as you go: progress and your code are saved in this browser.')
     h = (TEMPLATE.replace("__TITLE__", s["title"])
-         .replace("__H1__", f'{n} {s["noun"]} problems, sorted into {nc} patterns')
+         .replace("__H1__", f'{n} {s["noun"]} problems, sorted into {nc} {"levels" if s.get("levels") else "patterns"}')
          .replace("__INTRO__", intro).replace("__NOTE__", s["note"]).replace("__DIR__", s["dir"])
          .replace("/*DATA*/", "const P=" + json.dumps(probs, ensure_ascii=False) + ";const C=" + json.dumps(cats, ensure_ascii=False)
                   + ";const S=" + json.dumps(solv) + ";"))
@@ -97,7 +110,7 @@ def card(key, href, blurb):
     bar = "".join(f'<i class="i{d.lower()}" style="width:{100 * cnt[d] / n:.2f}%"></i>' for d in "EMH")
     items = "".join(f"<li>{html.escape(c[1])}</li>" for c in cats)
     return (f'<a class="topic" href="{href}"><h2>{SITES[key]["name"]}</h2>'
-            f'<p class="stats">{n} problems · {nc} patterns · {ns} solvable here</p>'
+            f'<p class="stats">{n} problems · {nc} {"levels" if SITES[key].get("levels") else "patterns"} · {ns} solvable here</p>'
             f'<div class="dots" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
             f'<p>{blurb}</p><ul>{items}</ul><span class="go">Open {SITES[key]["name"].lower()} →</span></a>')
 
@@ -121,6 +134,7 @@ home = f"""<!DOCTYPE html>
 {card("graph", "graph.html", "Nodes and edges: traverse, find shortest paths, order dependencies, connect components.")}
 {card("tree", "tree.html", "Binary trees, BSTs and rooted trees: traversals, postorder aggregates, construction, LCA, tree DP.")}
 {card("backtracking", "backtracking.html", "Try a choice, recurse, undo: subsets, combinations, permutations, partitions, puzzles and path search.")}
+{card("prefix", "prefix.html", "Precompute running totals so any range costs O(1): from running sums through 2-D grids and difference arrays to hash-map counting.")}
 </div></main>
 <script>try{{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </body>

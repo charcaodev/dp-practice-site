@@ -1,0 +1,222 @@
+209|Minimum Size Subarray Sum|53.5|M
+238|Product of Array Except Self|69.5|M
+253|Meeting Rooms II|52.9|M
+303|Range Sum Query - Immutable|74.1|E
+304|Range Sum Query 2D - Immutable|59.5|M
+325|Maximum Size Subarray Sum Equals k|51.1|M
+363|Max Sum of Rectangle No Larger Than K|46.5|H
+370|Range Addition|73.2|M
+497|Random Point in Non-overlapping Rectangles|41.5|M
+523|Continuous Subarray Sum|31.8|M
+525|Contiguous Array|52.9|M
+528|Random Pick with Weight|49.4|M
+548|Split Array with Equal Sum|50.0|H
+560|Subarray Sum Equals K|48.5|M
+644|Maximum Average Subarray II|37.9|H
+713|Subarray Product Less Than K|55.0|M
+724|Find Pivot Index|64.4|E
+731|My Calendar II|63.7|M
+732|My Calendar III|72.5|H
+798|Smallest Rotation with Highest Score|55.0|H
+848|Shifting Letters|46.7|M
+862|Shortest Subarray with Sum at Least K|33.5|H
+930|Binary Subarrays With Sum|70.2|M
+974|Subarray Sums Divisible by K|57.0|M
+995|Minimum Number of K Consecutive Bit Flips|62.5|H
+1004|Max Consecutive Ones III|68.7|M
+1074|Number of Submatrices That Sum to Target|74.8|H
+1094|Car Pooling|56.6|M
+1109|Corporate Flight Bookings|69.4|M
+1124|Longest Well-Performing Interval|38.6|M
+1177|Can Make Palindrome from Substring|42.7|M
+1208|Get Equal Substrings Within Budget|60.4|M
+1248|Count Number of Nice Subarrays|75.9|M
+1292|Maximum Side Length of a Square with Sum Less than or Equal to Threshold|65.5|M
+1310|XOR Queries of a Subarray|77.9|M
+1314|Matrix Block Sum|77.2|M
+1352|Product of the Last K Numbers|66.6|M
+1371|Find the Longest Substring Containing Vowels in Even Counts|75.6|M
+1413|Minimum Value to Get Positive Step by Step Sum|65.1|E
+1422|Maximum Score After Splitting a String|65.1|E
+1423|Maximum Points You Can Obtain from Cards|58.7|M
+1442|Count Triplets That Can Form Two Arrays of Equal XOR|84.8|M
+1480|Running Sum of 1d Array|87.2|E
+1508|Range Sum of Sorted Subarray Sums|63.0|M
+1546|Maximum Number of Non-Overlapping Subarrays With Sum Equals Target|49.6|M
+1588|Sum of All Odd Length Subarrays|84.3|E
+1589|Maximum Sum Obtained of Any Permutation|41.9|M
+1590|Make Sum Divisible by P|42.6|M
+1658|Minimum Operations to Reduce X to Zero|45.1|M
+1664|Ways to Make a Fair Array|68.0|M
+1674|Minimum Moves to Make Array Complementary|64.8|M
+1685|Sum of Absolute Differences in a Sorted Array|68.6|M
+1703|Minimum Adjacent Swaps for K Consecutive Ones|42.9|H
+1712|Ways to Split Array Into Three Subarrays|34.8|M
+1732|Find the Highest Altitude|84.6|E
+1737|Change Minimum Characters to Satisfy One of Three Conditions|38.7|M
+1738|Find Kth Largest XOR Coordinate Value|65.0|M
+1744|Can You Eat Your Favorite Candy on Your Favorite Day?|37.0|M
+1769|Minimum Number of Operations to Move All Balls to Each Box|90.2|M
+1788|Maximize the Beauty of the Garden|62.3|H
+1829|Maximum XOR for Each Query|84.6|M
+1838|Frequency of the Most Frequent Element|45.3|M
+1854|Maximum Population Year|65.0|E
+1856|Maximum Subarray Min-Product|41.3|M
+1862|Sum of Floored Pairs|32.0|H
+1878|Get Biggest Three Rhombus Sums in a Grid|71.3|M
+1889|Minimum Space Wasted From Packaging|34.1|H
+1893|Check if All the Integers in a Range Are Covered|51.7|E
+1894|Find the Student that Will Replace the Chalk|53.2|M
+1895|Largest Magic Square|75.0|M
+1906|Minimum Absolute Difference Queries|46.6|M
+1915|Number of Wonderful Substrings|66.6|M
+1930|Unique Length-3 Palindromic Subsequences|73.7|M
+1943|Describe the Painting|53.6|M
+1983|Widest Pair of Indices With Equal Range Sum|53.9|M
+1991|Find the Middle Index in Array|71.0|E
+2015|Average Height of Buildings in Each Segment|58.1|M
+2017|Grid Game|60.9|M
+2021|Brightest Position on Street|60.7|M
+2024|Maximize the Confusion of an Exam|70.7|M
+2025|Maximum Number of Ways to Partition an Array|36.4|H
+2055|Plates Between Candles|47.9|M
+2083|Substrings That Begin and End With the Same Letter|74.0|M
+2106|Maximum Fruits Harvested After at Most K Steps|61.0|H
+2121|Intervals Between Identical Elements|48.5|M
+2132|Stamping the Grid|36.6|H
+2145|Count the Hidden Sequences|56.6|M
+2171|Removing Minimum Number of Magic Beans|45.3|M
+2207|Maximize Number of Subsequences in a String|36.5|M
+2219|Maximum Sum Score of Array|62.5|M
+2234|Maximum Total Beauty of the Gardens|30.8|H
+2237|Count Positions on Street With Required Brightness|62.6|M
+2245|Maximum Trailing Zeros in a Cornered Path|38.8|M
+2251|Number of Flowers in Full Bloom|58.2|H
+2256|Minimum Average Difference|52.3|M
+2270|Number of Ways to Split Array|55.7|M
+2271|Maximum White Tiles Covered by a Carpet|37.1|M
+2281|Sum of Total Strength of Wizards|30.4|H
+2302|Count Subarrays With Score Less Than K|62.2|H
+2381|Shifting Letters II|54.0|M
+2382|Maximum Segment Sum After Removals|50.7|H
+2389|Longest Subsequence With Limited Sum|73.9|E
+2391|Minimum Amount of Time to Collect Garbage|85.0|M
+2398|Maximum Number of Robots Within Budget|39.5|H
+2406|Divide Intervals Into Minimum Number of Groups|63.4|M
+2428|Maximum Sum of an Hourglass|77.6|M
+2438|Range Product Queries of Powers|61.1|M
+2448|Minimum Cost to Make Array Equal|47.1|H
+2483|Minimum Penalty for a Shop|71.2|M
+2485|Find the Pivot Integer|83.7|E
+2488|Count Subarrays With Median K|49.9|H
+2489|Number of Substrings With Fixed Ratio|56.8|M
+2505|Bitwise OR of All Subsequence Sums|63.5|M
+2528|Maximize the Minimum Powered City|61.2|H
+2536|Increment Submatrices by One|73.7|M
+2559|Count Vowel Strings in Ranges|67.9|M
+2574|Left and Right Sum Differences|89.8|E
+2587|Rearrange Array to Maximize Prefix Score|42.5|M
+2588|Count the Number of Beautiful Subarrays|54.9|M
+2602|Minimum Operations to Make All Array Elements Equal|39.1|M
+2615|Sum of Distances|49.9|M
+2640|Find the Score of All Prefixes of an Array|73.4|M
+2680|Maximum OR|41.9|M
+2731|Movement of Robots|27.8|M
+2772|Apply Operations to Make All Array Elements Equal to Zero|33.4|M
+2819|Minimum Relative Loss After Buying Chocolates|48.2|H
+2838|Maximum Coins Heroes Can Collect|68.8|M
+2845|Count of Interesting Subarrays|57.8|M
+2848|Points That Intersect With Cars|73.3|E
+2873|Maximum Value of an Ordered Triplet I|58.1|E
+2874|Maximum Value of an Ordered Triplet II|56.2|M
+2875|Minimum Size Subarray in Infinite Array|32.6|M
+2906|Construct Product Matrix|51.4|M
+2909|Minimum Sum of Mountain Triplets II|54.8|M
+2947|Count Beautiful Substrings I|61.4|M
+2949|Count Beautiful Substrings II|28.2|H
+2950|Number of Divisible Substrings|74.6|M
+2955|Number of Same-End Substrings|60.2|M
+2968|Apply Operations to Maximize Frequency Score|39.5|H
+2971|Find Polygon With the Largest Perimeter|65.4|M
+2983|Palindrome Rearrangement Queries|24.5|H
+3015|Count the Number of Houses at a Certain Distance I|58.5|M
+3017|Count the Number of Houses at a Certain Distance II|24.1|H
+3026|Maximum Good Subarray Sum|23.3|M
+3028|Ant on the Boundary|74.7|E
+3070|Count Submatrices with Top-Left Element and Sum Less Than k|74.7|M
+3086|Minimum Moves to Pick K Ones|21.7|H
+3096|Minimum Levels to Gain More Points|40.6|M
+3152|Special Array II|45.8|M
+3179|Find the N-th Value After K Seconds|53.9|M
+3191|Minimum Operations to Make Binary Array Elements Equal to One I|80.3|M
+3212|Count Submatrices With Equal Frequency of X and Y|69.5|M
+3224|Minimum Array Changes to Make Differences Equal|25.1|M
+3261|Count Substrings That Satisfy K-Constraint II|24.4|H
+3279|Maximum Total Area Occupied by Pistons|41.8|H
+3312|Sorted GCD Pair Queries|58.5|H
+3346|Maximum Frequency of an Element After Performing Operations I|40.3|M
+3347|Maximum Frequency of an Element After Performing Operations II|53.7|H
+3354|Make Array Elements Equal to Zero|68.2|E
+3355|Zero Array Transformation I|54.6|M
+3356|Zero Array Transformation II|43.5|M
+3361|Shift Distance Between Two Strings|53.3|M
+3362|Zero Array Transformation III|54.4|M
+3364|Minimum Positive Sum Subarray|60.2|E
+3381|Maximum Subarray Sum With Length Divisible by K|49.6|M
+3413|Maximum Coins From K Consecutive Bags|30.2|M
+3425|Longest Special Path|23.8|H
+3427|Sum of Variable Length Subarrays|85.2|E
+3432|Count Partitions with Even Sum Difference|85.3|E
+3445|Maximum Difference Between Even and Odd Frequency II|48.4|H
+3480|Maximize Subarrays After Removing One Conflicting Pair|64.1|H
+3486|Longest Special Path II|20.5|H
+3494|Find the Minimum Amount of Time to Brew Potions|62.4|M
+3511|Make a Positive Array|37.1|M
+3540|Minimum Time to Visit All Houses|69.4|M
+3546|Equal Sum Grid Partition I|52.9|M
+3548|Equal Sum Grid Partition II|39.3|H
+3632|Subarrays with XOR at Least K|45.2|H
+3636|Threshold Majority Queries|22.8|H
+3652|Best Time to Buy and Sell Stock using Strategy|59.4|M
+3653|XOR After Range Multiplication Queries I|72.9|M
+3655|XOR After Range Multiplication Queries II|47.6|H
+3656|Determine if a Simple Graph Exists|46.3|M
+3694|Distinct Points Reachable After Substring Removal|53.8|M
+3698|Split Array With Minimum Difference|33.4|M
+3707|Equal Score Substrings|56.5|E
+3709|Design Exam Scores Tracker|44.3|M
+3714|Longest Balanced Substring II|41.7|M
+3719|Longest Balanced Subarray I|65.5|M
+3721|Longest Balanced Subarray II|33.7|H
+3728|Stable Subarrays With Equal Boundary and Interior Sum|26.9|M
+3729|Count Distinct Subarrays Divisible by K in Sorted Array|27.9|H
+3737|Count Subarrays With Majority Element I|75.2|M
+3739|Count Subarrays With Majority Element II|64.8|H
+3748|Count Stable Subarrays|32.3|H
+3755|Find Maximum Balanced XOR Subarray Length|50.8|M
+3756|Concatenate Non-Zero Digits and Multiply by Sum II|42.8|M
+3771|Total Score of Dungeon Runs|30.9|M
+3788|Maximum Score of a Split|51.9|M
+3845|Maximum Subarray XOR with Bounded Range|32.6|H
+3862|Find the Smallest Balanced Index|19.7|M
+3864|Minimum Cost to Partition a Binary String|51.0|H
+3888|Minimum Operations to Make All Grid Elements Equal|34.2|H
+3900|Longest Balanced Substring After One Swap|14.5|M
+3903|Smallest Stable Index I|76.7|E
+3904|Smallest Stable Index II|74.8|M
+3919|Minimum Cost to Move Between Indices|49.5|M
+3933|Largest Local Values in a Matrix II|18.9|M
+3964|Minimum Lights to Illuminate a Road|37.8|M
+3969|Valid Subarrays With Matching Sum Digits I|46.4|M
+3972|Valid Subarrays With Matching Sum Digits II|27.5|H
+3985|Palindromic Subarray Sum|33.8|H
+4008|Minimum Initial Strength to Defeat All Monsters|49.2|M
+4011|Count Subarrays With Even Odd Ratio I|60.6|M
+4012|Count of Unfinished Tasks After Each Shift|42.0|M
+4013|Count Subarrays With Even Odd Ratio II|40.1|H
+4033|Valid K-Unique Subarrays I|34.5|H
+4042|Valid K-Unique Subarrays II|63.6|H
+4044|Count Good Cyclic Rotations|48.8|M
+4051|Count Subarrays with Distant Sums|32.0|H
+4063|Longest Subarray Divisible by K with At Most One Negation I|34.2|M
+4064|Longest Subarray Divisible by K with At Most One Negation II|23.8|H
