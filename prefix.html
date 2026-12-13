@@ -5,135 +5,199 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prefix Sum Problems by Level</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: a precise study reference, calm and exact.
-IDEA: an engineering datasheet / parts index: every problem is a part filed under its pattern.
-PICTURE: the pattern index itself, a bar per pattern split by difficulty, each bar a jump link.
-COLOUR and TYPE: cobalt title strip, white sheet, pale cobalt zones; Space Grotesk headings, Inter body.
-LAYOUT: strip, index of bars, sticky filter bar, then one table per pattern.
+DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
+TYPE: Inter only, tight tracking on display sizes; headline set in a white-to-grey gradient.
+LIST: problems read like an issue list: round status circle, id, title, label pill, signal-bar difficulty.
+LAYOUT: blurred top bar, hero, pattern index panel, sticky filter bar, grouped list panels.
 */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e7eaf6);--mute:light-dark(#545b70,#9aa3bf);
---zone:light-dark(#eef2ff,#121831);--line:light-dark(#d9def0,#232b4a);--co:#1240e0;--coText:light-dark(#1240e0,#8ea6ff);
---e:light-dark(#0b8a6a,#3fd0a6);--m:light-dark(#b07800,#f0b93a);--h:light-dark(#c8322f,#ff7a76)}
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#08090a);--panel:light-dark(#fbfbfc,#0f1011);--raise:light-dark(#f3f3f5,#16171a);
+--hover:light-dark(#f0f0f3,#18191c);--line:light-dark(#e6e6ea,#1f2023);--line2:light-dark(#d6d6dc,#2b2d31);
+--ink:light-dark(#18191b,#f7f8f8);--ink2:light-dark(#3c3f45,#d0d6e0);--mute:light-dark(#6b6f76,#8a8f98);--faint:light-dark(#9a9ea6,#62666d);
+--co:#5e6ad2;--coText:light-dark(#4f5bc4,#8f98ff);--coSoft:light-dark(#5e6ad21a,#5e6ad226);
+--zone:var(--raise);
+--e:light-dark(#2f9e6e,#4cb782);--m:light-dark(#c48a10,#f2c94c);--h:light-dark(#d9534f,#eb5757);
+--r:8px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03";overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.012em}
 a{color:var(--coText)}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.strip{background:var(--co);color:#fff;padding-block:clamp(28px,4vw,48px)}
-.strip h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
-.strip p{margin:12px 0 0;max-width:68ch;color:#dfe6ff}
-.strip a{color:#fff}
-.index{background:var(--zone)}
-.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:4px 40px}
-.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;align-items:center;gap:12px;padding:7px 6px;border-radius:6px;text-decoration:none;color:var(--ink);min-height:44px}
-.bar:hover,.bar:focus-visible{background:var(--bg);outline:none}
-.bar .n{font-size:14px}
-.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
-.track{display:flex;height:14px;border-radius:3px;overflow:hidden}
-.track i{display:block;height:100%}
+::selection{background:color-mix(in srgb,var(--co) 40%,transparent)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
+.top .sep{color:var(--faint)}
+.top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.theme:hover{color:var(--ink);background:var(--hover)}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 70% at 50% -10%,color-mix(in srgb,var(--co) 22%,transparent),transparent 70%)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:18ch;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:20px 0 0;max-width:64ch;color:var(--mute);font-size:16px;line-height:1.65}
+.hero p a{color:var(--ink2);text-decoration-color:var(--line2);text-underline-offset:3px}
+.hero p b{color:var(--ink2);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}}
+
+/* pattern index */
+.index{padding-top:0}
+.index>.wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 14px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:0 28px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.5em;align-items:center;gap:14px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);min-height:38px}
+.bar:hover,.bar:focus-visible{background:var(--hover);color:var(--ink);outline:none}
+.bar .n{font-size:13.5px;line-height:1.35}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--faint)}
+.track{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px}
+.track i[style*="width:0.00%"]{display:none}
 .ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:16px}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--k)}
-.tools{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
-@media(min-width:900px){.tools{position:sticky;top:0}}
-.tools .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-input[type=search]{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 240px}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button,.btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--co);color:#fff}
-.btn{border:1px solid var(--line);border-radius:8px}
-label.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--co)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:12px 10px 0;padding-top:12px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--k)}
+
+/* filter bar */
+.tools{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:56px}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+input[type=search]{font:inherit;font-size:14px;padding:0 12px 0 32px;height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel) no-repeat 11px 50%/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);flex:1 1 240px;max-width:340px}
+input[type=search]::placeholder{color:var(--faint)}
+input[type=search]:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--coSoft)}
+.seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:13px;font-weight:500;height:28px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.btn{height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.btn:hover{background:var(--hover);color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);height:34px;padding:0 10px 0 8px;border:1px dashed var(--line2);border-radius:var(--r);cursor:pointer;user-select:none}
+label.chk:hover{color:var(--ink);background:var(--hover)}
+label.chk:has(input:checked){border-style:solid;border-color:color-mix(in srgb,var(--co) 55%,transparent);background:var(--coSoft);color:var(--ink)}
+.chk input{appearance:none;margin:0;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.chk input:checked{background:var(--co);border-color:var(--co)}
+.chk input:checked::after{content:"";width:8px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
 :focus-visible{outline:2px solid var(--coText);outline-offset:2px}
-.stat{font-size:14px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
-section.cat{border-top:1px solid var(--line);padding-block:8px}
-details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px 0}
+.stat{font-size:13px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){input[type=search],.btn,label.chk{height:44px}.seg button{height:38px}}
+
+/* grouped list */
+main.band{padding-top:20px}
+section.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;overflow:hidden;scroll-margin-top:120px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 18px;background:var(--raise);border-bottom:1px solid transparent}
+details[open]>summary{border-bottom-color:var(--line)}
+details>summary:hover{background:var(--hover)}
 details>summary::-webkit-details-marker{display:none}
-summary h2{font-size:24px;line-height:1.15}
-summary h2::before{content:"+";display:inline-block;width:1em;color:var(--coText)}
-details[open] summary h2::before{content:"−"}
-summary .idea{color:var(--mute);font-size:15px;flex:1 1 300px}
-summary .cnt{font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
-table{width:100%;border-collapse:collapse;margin-bottom:16px}
-th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+summary h2{font-size:15px;line-height:1.35;letter-spacing:-.006em;display:flex;align-items:baseline}
+summary h2::before{content:"";flex:none;width:0;height:0;margin:0 12px 2px 0;border-style:solid;border-width:4.5px 0 4.5px 6px;border-color:transparent transparent transparent var(--mute);transition:transform .15s;align-self:center}
+details[open] summary h2::before{transform:rotate(90deg)}
+summary .idea{color:var(--mute);font-size:13.5px;flex:1 1 300px}
+summary .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+td{padding:0 10px;height:44px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--hover)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.id{color:var(--mute);width:4.5em}
-td.ck{width:36px}
-td.t a{text-decoration:none;color:var(--ink)}
-td.t a:hover{color:var(--coText);text-decoration:underline}
-tr.done td.t a{color:var(--mute);text-decoration:line-through}
-.star{color:var(--coText);font-size:12px;font-weight:600;margin-left:8px;white-space:nowrap}
-.lv{font-size:13px;font-weight:600;white-space:nowrap}
-.lv.E{color:var(--e)}.lv.M{color:var(--m)}.lv.H{color:var(--h)}
-.empty{color:var(--mute);padding:40px 0}
-.note{font-size:14px;color:var(--mute);max-width:75ch}
-@media(max-width:600px){table{font-size:14px}td.id{width:3.5em}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.6em}.stat{margin-left:0;width:100%}}
+td.id{color:var(--faint);width:4.6em;font-size:13px}
+td.ck{width:42px;padding-left:18px}
+td.t a{text-decoration:none;color:var(--ink);font-weight:500}
+td.t a:hover{color:var(--coText)}
+tr.done td.t a{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+td.ck input{appearance:none;margin:0;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-content:center;cursor:pointer;background:transparent}
+td.ck input:hover{border-color:var(--mute)}
+td.ck input:checked{background:var(--co);border-color:var(--co)}
+td.ck input:checked::after{content:"";width:9px;height:9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:1px 8px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:1px}
+.star::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--co)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);--b1:var(--faint);--b2:var(--faint);--b3:var(--faint)}
+.lv::before{content:"";width:14px;height:12px;flex:none;opacity:.95;
+background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 5px no-repeat,linear-gradient(var(--b2),var(--b2)) 5.5px 100%/3px 8.5px no-repeat,linear-gradient(var(--b3),var(--b3)) 11px 100%/3px 12px no-repeat}
+.lv.E{--b1:var(--e);--b2:var(--line2);--b3:var(--line2)}
+.lv.M{--b1:var(--m);--b2:var(--m);--b3:var(--line2)}
+.lv.H{--b1:var(--h);--b2:var(--h);--b3:var(--h)}
+td:has(>.lv){width:8.5em}
+.empty{color:var(--mute);padding:48px 0;text-align:center}
+.note{font-size:13px;color:var(--faint);max-width:75ch;margin-top:28px}
+@media(max-width:600px){td{font-size:13.5px;padding:6px 6px}td.id{width:3.4em}td.ck{padding-left:12px;width:32px}td.go{width:auto;padding-right:12px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em}.stat{margin-left:0;width:100%}.star{display:none}td:has(>.lv){width:auto}.lv{font-size:0;gap:0}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
-.solve{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer;white-space:nowrap}
-.solve:hover{filter:brightness(1.12)}
-td.go{width:5.5em;text-align:right}
-.ext{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}
+.solve{font:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.solve:hover,tr:hover .solve{background:var(--co);border-color:var(--co);color:#fff}
+td.go{width:6.5em;text-align:right;padding-right:18px}
+.ext{font-size:12.5px;color:var(--faint);text-decoration:none;white-space:nowrap}
+.ext:hover{color:var(--ink2)}
+
+/* practice view */
 #pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
 #pr.on{display:flex}
-.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(3vw,16px);background:var(--co);color:#fff}
-.prh h2{font-size:22px;flex:1 1 260px}
-.prh a{color:#fff;font-size:14px}
-.prh .x{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #ffffff66;background:transparent;color:#fff;cursor:pointer}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,16px);min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prh h2{font-size:16px;flex:1 1 260px;letter-spacing:-.01em}
+.prh a{color:var(--mute);font-size:13px;text-decoration:none}
+.prh a:hover{color:var(--ink)}
+.prh .x{font:inherit;font-size:13px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer}
+.prh .x:hover{color:var(--ink);background:var(--hover)}
 .prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
-.desc{overflow:auto;padding:20px max(3vw,16px)}
+.desc{overflow:auto;padding:24px max(3vw,16px);color:var(--ink2)}
 .prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
 .split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
-.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.45}
-.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--coText),var(--coText));background-size:3px 100%;outline:none}
-.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--coText);opacity:1}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.35}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--co),var(--co));background-size:2px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--co);opacity:1}
 body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
 .desc p{margin:0 0 14px;max-width:70ch}
-.desc code,.ex code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
-.ex{background:var(--zone);border-radius:8px;padding:12px 14px;margin:0 0 12px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.ex b{font-family:Inter,sans-serif;font-weight:600}
+.desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
 .work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
-.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:8px;background:var(--zone);overflow:hidden}
-.edw:focus-within{outline:2px solid var(--coText);outline-offset:2px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.edw:focus-within{border-color:color-mix(in srgb,var(--co) 70%,transparent);box-shadow:0 0 0 3px var(--coSoft)}
 .edw{--gw:3.4em}
-#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--mute);opacity:.75;border-right:1px solid var(--line);font:14px/1.55 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
-#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:14px/1.55 ui-monospace,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--faint);border-right:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
 #ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
-#ed::selection{background:color-mix(in srgb,var(--co) 32%,transparent);color:transparent}
+#ed::selection{background:color-mix(in srgb,var(--co) 35%,transparent);color:transparent}
 #ed:focus,#ed:focus-visible{outline:none}
 #hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
-.tk{color:light-dark(#7a2fd0,#c79bff);font-weight:600}.ts{color:light-dark(#0b7a3e,#7fdc9a)}.tn{color:light-dark(#b45309,#f6b26b)}
-.tc{color:light-dark(#6b7280,#8a93ad);font-style:italic}.tb{color:light-dark(#0e7490,#67d4e8)}.tf{color:light-dark(#1240e0,#8ea6ff);font-weight:600}
-.td{color:light-dark(#b0306a,#ff8ac0)}.tv{color:light-dark(#c2410c,#ffa07a)}
+.tk{color:light-dark(#6e3fd0,#b4a2ff);font-weight:500}.ts{color:light-dark(#2f8a5b,#8fd6a8)}.tn{color:light-dark(#b3661a,#f5b97a)}
+.tc{color:var(--faint);font-style:italic}.tb{color:light-dark(#1f7a94,#7fd0e3)}.tf{color:light-dark(#4f5bc4,#a3abff);font-weight:500}
+.td{color:light-dark(#b0306a,#f59ac4)}.tv{color:light-dark(#c2410c,#ffab85)}
 .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar2 .hint{font-size:13px;color:var(--mute);margin-left:auto}
-.lang{font:inherit;font-size:14px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.run{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.run.pri{background:var(--co);border-color:var(--co);color:#fff}
+.bar2 .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+.lang{font:inherit;font-size:13px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);cursor:pointer}
+.run{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:var(--raise);color:var(--ink2)}
+.run:hover{color:var(--ink);background:var(--hover)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.run.pri:hover{background:color-mix(in srgb,var(--co) 88%,#fff)}
 .run:disabled{opacity:.55;cursor:progress}
-#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;min-height:140px}
-.verdict{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;font-weight:600;margin:0 0 8px}
+@media(pointer:coarse){.lang,.run{height:44px}}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;font-size:14px;min-height:140px}
+.verdict{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
 .ok{color:var(--e)}.bad{color:var(--h)}
-.case{border-top:1px solid var(--line);padding:8px 0}
-.case pre{margin:4px 0 0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.case .k{color:var(--mute);font-size:13px}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case pre{margin:4px 0 0;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--faint);font-size:12.5px}
 .muted{color:var(--mute)}
 @media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
-.crumb{margin:0 0 6px;font-size:14px}.crumb a{color:inherit;opacity:.8}
 </style>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<header class="band strip"><div class="wrap">
-<p class="crumb"><a href="index.html">← All topics</a></p>
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Prefix Sum Problems by Level</span>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<header class="band hero"><div class="wrap">
 <h1>222 prefix sum problems, sorted into 14 levels</h1>
-<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/prefix-sum/" target="_blank" rel="noopener noreferrer">Prefix Sum list</a> that isn't also tagged Dynamic Programming (those are on the DP page), filed under the technique that solves it. Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button (183 of 222) can be solved right here in Python or JavaScript, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
+<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/prefix-sum/" target="_blank" rel="noopener noreferrer">Prefix Sum list</a> that isn't also tagged Dynamic Programming (those are on the DP page), filed under the technique that solves it. Problems labelled <b>Classic</b> are the ones to do first in each pattern. Problems with a <b>Solve</b> button (183 of 222) can be solved right here in Python or JavaScript, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
 </div></header>
 
 <section class="band index" aria-label="Pattern index"><div class="wrap">
@@ -171,6 +235,11 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 <script>
 {
 const P=[[303, "Range Sum Query - Immutable", 0, "E", "RANGE", "range-sum-query-immutable", 1], [724, "Find Pivot Index", 0, "E", "RUN", "find-pivot-index", 1], [1413, "Minimum Value to Get Positive Step by Step Sum", 0, "E", "RUN", "minimum-value-to-get-positive-step-by-step-sum", 0], [1422, "Maximum Score After Splitting a String", 0, "E", "PRESUF", "maximum-score-after-splitting-a-string", 0], [1480, "Running Sum of 1d Array", 0, "E", "RUN", "running-sum-of-1d-array", 1], [1588, "Sum of All Odd Length Subarrays", 0, "E", "RUN", "sum-of-all-odd-length-subarrays", 0], [1732, "Find the Highest Altitude", 0, "E", "RUN", "find-the-highest-altitude", 0], [1854, "Maximum Population Year", 0, "E", "DIFF", "maximum-population-year", 0], [1893, "Check if All the Integers in a Range Are Covered", 0, "E", "DIFF", "check-if-all-the-integers-in-a-range-are-covered", 0], [1991, "Find the Middle Index in Array", 0, "E", "RUN", "find-the-middle-index-in-array", 0], [2389, "Longest Subsequence With Limited Sum", 0, "E", "SORT", "longest-subsequence-with-limited-sum", 0], [2485, "Find the Pivot Integer", 0, "E", "RUN", "find-the-pivot-integer", 0], [2574, "Left and Right Sum Differences", 0, "E", "RUN", "left-and-right-sum-differences", 0], [2848, "Points That Intersect With Cars", 0, "E", "DIFF", "points-that-intersect-with-cars", 0], [2873, "Maximum Value of an Ordered Triplet I", 0, "E", "PRESUF", "maximum-value-of-an-ordered-triplet-i", 0], [3028, "Ant on the Boundary", 0, "E", "RUN", "ant-on-the-boundary", 0], [3354, "Make Array Elements Equal to Zero", 0, "E", "RUN", "make-array-elements-equal-to-zero", 0], [3364, "Minimum Positive Sum Subarray", 0, "E", "WIN", "minimum-positive-sum-subarray", 0], [3427, "Sum of Variable Length Subarrays", 0, "E", "RUN", "sum-of-variable-length-subarrays", 0], [3432, "Count Partitions with Even Sum Difference", 0, "E", "RUN", "count-partitions-with-even-sum-difference", 0], [3707, "Equal Score Substrings", 0, "E", "PRESUF", "equal-score-substrings", 0], [3903, "Smallest Stable Index I", 0, "E", "PRESUF", "smallest-stable-index-i", 0], [209, "Minimum Size Subarray Sum", 0, "M", "WIN", "minimum-size-subarray-sum", 1], [238, "Product of Array Except Self", 0, "M", "PRESUF", "product-of-array-except-self", 1], [253, "Meeting Rooms II", 0, "M", "SWEEP", "meeting-rooms-ii", 1], [304, "Range Sum Query 2D - Immutable", 0, "M", "GRID", "range-sum-query-2d-immutable", 1], [325, "Maximum Size Subarray Sum Equals k", 0, "M", "HLEN", "maximum-size-subarray-sum-equals-k", 0], [370, "Range Addition", 0, "M", "DIFF", "range-addition", 1], [497, "Random Point in Non-overlapping Rectangles", 0, "M", "WIN", "random-point-in-non-overlapping-rectangles", 0], [523, "Continuous Subarray Sum", 0, "M", "HMOD", "continuous-subarray-sum", 1], [525, "Contiguous Array", 0, "M", "HLEN", "contiguous-array", 1], [528, "Random Pick with Weight", 0, "M", "WIN", "random-pick-with-weight", 1], [560, "Subarray Sum Equals K", 0, "M", "HCNT", "subarray-sum-equals-k", 1], [713, "Subarray Product Less Than K", 0, "M", "WIN", "subarray-product-less-than-k", 1], [731, "My Calendar II", 0, "M", "SWEEP", "my-calendar-ii", 0], [848, "Shifting Letters", 0, "M", "PRESUF", "shifting-letters", 0], [930, "Binary Subarrays With Sum", 0, "M", "HCNT", "binary-subarrays-with-sum", 1], [974, "Subarray Sums Divisible by K", 0, "M", "HMOD", "subarray-sums-divisible-by-k", 1], [1004, "Max Consecutive Ones III", 0, "M", "WIN", "max-consecutive-ones-iii", 0], [1094, "Car Pooling", 0, "M", "DIFF", "car-pooling", 1], [1109, "Corporate Flight Bookings", 0, "M", "DIFF", "corporate-flight-bookings", 1], [1124, "Longest Well-Performing Interval", 0, "M", "HLEN", "longest-well-performing-interval", 0], [1177, "Can Make Palindrome from Substring", 0, "M", "MASK", "can-make-palindrome-from-substring", 0], [1208, "Get Equal Substrings Within Budget", 0, "M", "WIN", "get-equal-substrings-within-budget", 0], [1248, "Count Number of Nice Subarrays", 0, "M", "HCNT", "count-number-of-nice-subarrays", 1], [1292, "Maximum Side Length of a Square with Sum Less than or Equal to Threshold", 0, "M", "GRID", "maximum-side-length-of-a-square-with-sum-less-than-or-equal-to-threshold", 0], [1310, "XOR Queries of a Subarray", 0, "M", "MASK", "xor-queries-of-a-subarray", 1], [1314, "Matrix Block Sum", 0, "M", "GRID", "matrix-block-sum", 1], [1352, "Product of the Last K Numbers", 0, "M", "RANGE", "product-of-the-last-k-numbers", 0], [1371, "Find the Longest Substring Containing Vowels in Even Counts", 0, "M", "MASK", "find-the-longest-substring-containing-vowels-in-even-counts", 1], [1423, "Maximum Points You Can Obtain from Cards", 0, "M", "WIN", "maximum-points-you-can-obtain-from-cards", 0], [1442, "Count Triplets That Can Form Two Arrays of Equal XOR", 0, "M", "MASK", "count-triplets-that-can-form-two-arrays-of-equal-xor", 0], [1508, "Range Sum of Sorted Subarray Sums", 0, "M", "WIN", "range-sum-of-sorted-subarray-sums", 0], [1546, "Maximum Number of Non-Overlapping Subarrays With Sum Equals Target", 0, "M", "HCNT", "maximum-number-of-non-overlapping-subarrays-with-sum-equals-target", 0], [1589, "Maximum Sum Obtained of Any Permutation", 0, "M", "DIFF", "maximum-sum-obtained-of-any-permutation", 0], [1590, "Make Sum Divisible by P", 0, "M", "HMOD", "make-sum-divisible-by-p", 1], [1658, "Minimum Operations to Reduce X to Zero", 0, "M", "WIN", "minimum-operations-to-reduce-x-to-zero", 0], [1664, "Ways to Make a Fair Array", 0, "M", "PRESUF", "ways-to-make-a-fair-array", 0], [1674, "Minimum Moves to Make Array Complementary", 0, "M", "DIFF", "minimum-moves-to-make-array-complementary", 0], [1685, "Sum of Absolute Differences in a Sorted Array", 0, "M", "SORT", "sum-of-absolute-differences-in-a-sorted-array", 1], [1712, "Ways to Split Array Into Three Subarrays", 0, "M", "WIN", "ways-to-split-array-into-three-subarrays", 0], [1737, "Change Minimum Characters to Satisfy One of Three Conditions", 0, "M", "PRESUF", "change-minimum-characters-to-satisfy-one-of-three-conditions", 0], [1738, "Find Kth Largest XOR Coordinate Value", 0, "M", "GRID", "find-kth-largest-xor-coordinate-value", 0], [1744, "Can You Eat Your Favorite Candy on Your Favorite Day?", 0, "M", "RANGE", "can-you-eat-your-favorite-candy-on-your-favorite-day", 0], [1769, "Minimum Number of Operations to Move All Balls to Each Box", 0, "M", "PRESUF", "minimum-number-of-operations-to-move-all-balls-to-each-box", 0], [1829, "Maximum XOR for Each Query", 0, "M", "MASK", "maximum-xor-for-each-query", 0], [1838, "Frequency of the Most Frequent Element", 0, "M", "SORT", "frequency-of-the-most-frequent-element", 0], [1856, "Maximum Subarray Min-Product", 0, "M", "MONO", "maximum-subarray-min-product", 1], [1878, "Get Biggest Three Rhombus Sums in a Grid", 0, "M", "GRID", "get-biggest-three-rhombus-sums-in-a-grid", 0], [1894, "Find the Student that Will Replace the Chalk", 0, "M", "WIN", "find-the-student-that-will-replace-the-chalk", 0], [1895, "Largest Magic Square", 0, "M", "GRID", "largest-magic-square", 0], [1906, "Minimum Absolute Difference Queries", 0, "M", "RANGE", "minimum-absolute-difference-queries", 0], [1915, "Number of Wonderful Substrings", 0, "M", "MASK", "number-of-wonderful-substrings", 0], [1930, "Unique Length-3 Palindromic Subsequences", 0, "M", "PRESUF", "unique-length-3-palindromic-subsequences", 0], [1943, "Describe the Painting", 0, "M", "SWEEP", "describe-the-painting", 0], [1983, "Widest Pair of Indices With Equal Range Sum", 0, "M", "HLEN", "widest-pair-of-indices-with-equal-range-sum", 0], [2015, "Average Height of Buildings in Each Segment", 0, "M", "SWEEP", "average-height-of-buildings-in-each-segment", 0], [2017, "Grid Game", 0, "M", "PRESUF", "grid-game", 0], [2021, "Brightest Position on Street", 0, "M", "SWEEP", "brightest-position-on-street", 0], [2024, "Maximize the Confusion of an Exam", 0, "M", "WIN", "maximize-the-confusion-of-an-exam", 0], [2055, "Plates Between Candles", 0, "M", "RANGE", "plates-between-candles", 0], [2083, "Substrings That Begin and End With the Same Letter", 0, "M", "HCNT", "substrings-that-begin-and-end-with-the-same-letter", 0], [2121, "Intervals Between Identical Elements", 0, "M", "SORT", "intervals-between-identical-elements", 0], [2145, "Count the Hidden Sequences", 0, "M", "RUN", "count-the-hidden-sequences", 0], [2171, "Removing Minimum Number of Magic Beans", 0, "M", "SORT", "removing-minimum-number-of-magic-beans", 0], [2207, "Maximize Number of Subsequences in a String", 0, "M", "PRESUF", "maximize-number-of-subsequences-in-a-string", 0], [2219, "Maximum Sum Score of Array", 0, "M", "PRESUF", "maximum-sum-score-of-array", 0], [2237, "Count Positions on Street With Required Brightness", 0, "M", "DIFF", "count-positions-on-street-with-required-brightness", 0], [2245, "Maximum Trailing Zeros in a Cornered Path", 0, "M", "GRID", "maximum-trailing-zeros-in-a-cornered-path", 0], [2256, "Minimum Average Difference", 0, "M", "PRESUF", "minimum-average-difference", 0], [2270, "Number of Ways to Split Array", 0, "M", "PRESUF", "number-of-ways-to-split-array", 0], [2271, "Maximum White Tiles Covered by a Carpet", 0, "M", "WIN", "maximum-white-tiles-covered-by-a-carpet", 0], [2381, "Shifting Letters II", 0, "M", "DIFF", "shifting-letters-ii", 0], [2391, "Minimum Amount of Time to Collect Garbage", 0, "M", "PRESUF", "minimum-amount-of-time-to-collect-garbage", 0], [2406, "Divide Intervals Into Minimum Number of Groups", 0, "M", "SWEEP", "divide-intervals-into-minimum-number-of-groups", 0], [2428, "Maximum Sum of an Hourglass", 0, "M", "GRID", "maximum-sum-of-an-hourglass", 0], [2438, "Range Product Queries of Powers", 0, "M", "RANGE", "range-product-queries-of-powers", 0], [2483, "Minimum Penalty for a Shop", 0, "M", "PRESUF", "minimum-penalty-for-a-shop", 0], [2489, "Number of Substrings With Fixed Ratio", 0, "M", "HCNT", "number-of-substrings-with-fixed-ratio", 0], [2505, "Bitwise OR of All Subsequence Sums", 0, "M", "ADV", "bitwise-or-of-all-subsequence-sums", 0], [2536, "Increment Submatrices by One", 0, "M", "GRID", "increment-submatrices-by-one", 0], [2559, "Count Vowel Strings in Ranges", 0, "M", "RANGE", "count-vowel-strings-in-ranges", 0], [2587, "Rearrange Array to Maximize Prefix Score", 0, "M", "SORT", "rearrange-array-to-maximize-prefix-score", 0], [2588, "Count the Number of Beautiful Subarrays", 0, "M", "MASK", "count-the-number-of-beautiful-subarrays", 0], [2602, "Minimum Operations to Make All Array Elements Equal", 0, "M", "SORT", "minimum-operations-to-make-all-array-elements-equal", 0], [2615, "Sum of Distances", 0, "M", "SORT", "sum-of-distances", 1], [2640, "Find the Score of All Prefixes of an Array", 0, "M", "RUN", "find-the-score-of-all-prefixes-of-an-array", 0], [2680, "Maximum OR", 0, "M", "PRESUF", "maximum-or", 0], [2731, "Movement of Robots", 0, "M", "SORT", "movement-of-robots", 0], [2772, "Apply Operations to Make All Array Elements Equal to Zero", 0, "M", "DIFF", "apply-operations-to-make-all-array-elements-equal-to-zero", 0], [2838, "Maximum Coins Heroes Can Collect", 0, "M", "SORT", "maximum-coins-heroes-can-collect", 0], [2845, "Count of Interesting Subarrays", 0, "M", "HMOD", "count-of-interesting-subarrays", 0], [2874, "Maximum Value of an Ordered Triplet II", 0, "M", "PRESUF", "maximum-value-of-an-ordered-triplet-ii", 0], [2875, "Minimum Size Subarray in Infinite Array", 0, "M", "WIN", "minimum-size-subarray-in-infinite-array", 0], [2906, "Construct Product Matrix", 0, "M", "PRESUF", "construct-product-matrix", 0], [2909, "Minimum Sum of Mountain Triplets II", 0, "M", "PRESUF", "minimum-sum-of-mountain-triplets-ii", 0], [2947, "Count Beautiful Substrings I", 0, "M", "HCNT", "count-beautiful-substrings-i", 0], [2950, "Number of Divisible Substrings", 0, "M", "HCNT", "number-of-divisible-substrings", 0], [2955, "Number of Same-End Substrings", 0, "M", "RANGE", "number-of-same-end-substrings", 0], [2971, "Find Polygon With the Largest Perimeter", 0, "M", "SORT", "find-polygon-with-the-largest-perimeter", 0], [3015, "Count the Number of Houses at a Certain Distance I", 0, "M", "ADV", "count-the-number-of-houses-at-a-certain-distance-i", 0], [3026, "Maximum Good Subarray Sum", 0, "M", "HCNT", "maximum-good-subarray-sum", 0], [3070, "Count Submatrices with Top-Left Element and Sum Less Than k", 0, "M", "GRID", "count-submatrices-with-top-left-element-and-sum-less-than-k", 0], [3096, "Minimum Levels to Gain More Points", 0, "M", "PRESUF", "minimum-levels-to-gain-more-points", 0], [3152, "Special Array II", 0, "M", "RANGE", "special-array-ii", 0], [3179, "Find the N-th Value After K Seconds", 0, "M", "RUN", "find-the-n-th-value-after-k-seconds", 0], [3191, "Minimum Operations to Make Binary Array Elements Equal to One I", 0, "M", "DIFF", "minimum-operations-to-make-binary-array-elements-equal-to-one-i", 0], [3212, "Count Submatrices With Equal Frequency of X and Y", 0, "M", "GRID", "count-submatrices-with-equal-frequency-of-x-and-y", 0], [3224, "Minimum Array Changes to Make Differences Equal", 0, "M", "DIFF", "minimum-array-changes-to-make-differences-equal", 0], [3346, "Maximum Frequency of an Element After Performing Operations I", 0, "M", "SWEEP", "maximum-frequency-of-an-element-after-performing-operations-i", 0], [3355, "Zero Array Transformation I", 0, "M", "DIFF", "zero-array-transformation-i", 0], [3356, "Zero Array Transformation II", 0, "M", "DIFF", "zero-array-transformation-ii", 0], [3361, "Shift Distance Between Two Strings", 0, "M", "RANGE", "shift-distance-between-two-strings", 0], [3362, "Zero Array Transformation III", 0, "M", "DIFF", "zero-array-transformation-iii", 0], [3381, "Maximum Subarray Sum With Length Divisible by K", 0, "M", "HMOD", "maximum-subarray-sum-with-length-divisible-by-k", 0], [3413, "Maximum Coins From K Consecutive Bags", 0, "M", "WIN", "maximum-coins-from-k-consecutive-bags", 0], [3494, "Find the Minimum Amount of Time to Brew Potions", 0, "M", "ADV", "find-the-minimum-amount-of-time-to-brew-potions", 0], [3511, "Make a Positive Array", 0, "M", "ADV", "make-a-positive-array", 0], [3540, "Minimum Time to Visit All Houses", 0, "M", "ADV", "minimum-time-to-visit-all-houses", 0], [3546, "Equal Sum Grid Partition I", 0, "M", "GRID", "equal-sum-grid-partition-i", 0], [3652, "Best Time to Buy and Sell Stock using Strategy", 0, "M", "WIN", "best-time-to-buy-and-sell-stock-using-strategy", 0], [3653, "XOR After Range Multiplication Queries I", 0, "M", "ADV", "xor-after-range-multiplication-queries-i", 0], [3656, "Determine if a Simple Graph Exists", 0, "M", "ADV", "determine-if-a-simple-graph-exists", 0], [3694, "Distinct Points Reachable After Substring Removal", 0, "M", "HCNT", "distinct-points-reachable-after-substring-removal", 0], [3698, "Split Array With Minimum Difference", 0, "M", "PRESUF", "split-array-with-minimum-difference", 0], [3709, "Design Exam Scores Tracker", 0, "M", "RANGE", "design-exam-scores-tracker", 0], [3714, "Longest Balanced Substring II", 0, "M", "HLEN", "longest-balanced-substring-ii", 0], [3719, "Longest Balanced Subarray I", 0, "M", "ADV", "longest-balanced-subarray-i", 0], [3728, "Stable Subarrays With Equal Boundary and Interior Sum", 0, "M", "HCNT", "stable-subarrays-with-equal-boundary-and-interior-sum", 0], [3737, "Count Subarrays With Majority Element I", 0, "M", "ADV", "count-subarrays-with-majority-element-i", 0], [3755, "Find Maximum Balanced XOR Subarray Length", 0, "M", "MASK", "find-maximum-balanced-xor-subarray-length", 0], [3756, "Concatenate Non-Zero Digits and Multiply by Sum II", 0, "M", "RANGE", "concatenate-non-zero-digits-and-multiply-by-sum-ii", 0], [3771, "Total Score of Dungeon Runs", 0, "M", "WIN", "total-score-of-dungeon-runs", 0], [3788, "Maximum Score of a Split", 0, "M", "PRESUF", "maximum-score-of-a-split", 0], [3862, "Find the Smallest Balanced Index", 0, "M", "PRESUF", "find-the-smallest-balanced-index", 0], [3900, "Longest Balanced Substring After One Swap", 0, "M", "HLEN", "longest-balanced-substring-after-one-swap", 0], [3904, "Smallest Stable Index II", 0, "M", "PRESUF", "smallest-stable-index-ii", 0], [3919, "Minimum Cost to Move Between Indices", 0, "M", "RANGE", "minimum-cost-to-move-between-indices", 0], [3933, "Largest Local Values in a Matrix II", 0, "M", "GRID", "largest-local-values-in-a-matrix-ii", 0], [3964, "Minimum Lights to Illuminate a Road", 0, "M", "DIFF", "minimum-lights-to-illuminate-a-road", 0], [3969, "Valid Subarrays With Matching Sum Digits I", 0, "M", "HCNT", "valid-subarrays-with-matching-sum-digits-i", 0], [4008, "Minimum Initial Strength to Defeat All Monsters", 0, "M", "WIN", "minimum-initial-strength-to-defeat-all-monsters", 0], [4011, "Count Subarrays With Even Odd Ratio I", 0, "M", "ADV", "count-subarrays-with-even-odd-ratio-i", 0], [4012, "Count of Unfinished Tasks After Each Shift", 0, "M", "WIN", "count-of-unfinished-tasks-after-each-shift", 0], [4044, "Count Good Cyclic Rotations", 0, "M", "WIN", "count-good-cyclic-rotations", 0], [4063, "Longest Subarray Divisible by K with At Most One Negation I", 0, "M", "HMOD", "longest-subarray-divisible-by-k-with-at-most-one-negation-i", 0], [363, "Max Sum of Rectangle No Larger Than K", 0, "H", "GRID", "max-sum-of-rectangle-no-larger-than-k", 0], [548, "Split Array with Equal Sum", 0, "H", "HCNT", "split-array-with-equal-sum", 0], [644, "Maximum Average Subarray II", 0, "H", "WIN", "maximum-average-subarray-ii", 0], [732, "My Calendar III", 0, "H", "SWEEP", "my-calendar-iii", 1], [798, "Smallest Rotation with Highest Score", 0, "H", "DIFF", "smallest-rotation-with-highest-score", 0], [862, "Shortest Subarray with Sum at Least K", 0, "H", "MONO", "shortest-subarray-with-sum-at-least-k", 1], [995, "Minimum Number of K Consecutive Bit Flips", 0, "H", "DIFF", "minimum-number-of-k-consecutive-bit-flips", 0], [1074, "Number of Submatrices That Sum to Target", 0, "H", "HCNT", "number-of-submatrices-that-sum-to-target", 1], [1703, "Minimum Adjacent Swaps for K Consecutive Ones", 0, "H", "SORT", "minimum-adjacent-swaps-for-k-consecutive-ones", 0], [1788, "Maximize the Beauty of the Garden", 0, "H", "HCNT", "maximize-the-beauty-of-the-garden", 0], [1862, "Sum of Floored Pairs", 0, "H", "RANGE", "sum-of-floored-pairs", 0], [1889, "Minimum Space Wasted From Packaging", 0, "H", "SORT", "minimum-space-wasted-from-packaging", 0], [2025, "Maximum Number of Ways to Partition an Array", 0, "H", "HCNT", "maximum-number-of-ways-to-partition-an-array", 0], [2106, "Maximum Fruits Harvested After at Most K Steps", 0, "H", "WIN", "maximum-fruits-harvested-after-at-most-k-steps", 0], [2132, "Stamping the Grid", 0, "H", "GRID", "stamping-the-grid", 0], [2234, "Maximum Total Beauty of the Gardens", 0, "H", "SORT", "maximum-total-beauty-of-the-gardens", 0], [2251, "Number of Flowers in Full Bloom", 0, "H", "SWEEP", "number-of-flowers-in-full-bloom", 0], [2281, "Sum of Total Strength of Wizards", 0, "H", "MONO", "sum-of-total-strength-of-wizards", 0], [2302, "Count Subarrays With Score Less Than K", 0, "H", "WIN", "count-subarrays-with-score-less-than-k", 0], [2382, "Maximum Segment Sum After Removals", 0, "H", "ADV", "maximum-segment-sum-after-removals", 0], [2398, "Maximum Number of Robots Within Budget", 0, "H", "MONO", "maximum-number-of-robots-within-budget", 0], [2448, "Minimum Cost to Make Array Equal", 0, "H", "SORT", "minimum-cost-to-make-array-equal", 0], [2488, "Count Subarrays With Median K", 0, "H", "HCNT", "count-subarrays-with-median-k", 0], [2528, "Maximize the Minimum Powered City", 0, "H", "DIFF", "maximize-the-minimum-powered-city", 0], [2819, "Minimum Relative Loss After Buying Chocolates", 0, "H", "SORT", "minimum-relative-loss-after-buying-chocolates", 0], [2949, "Count Beautiful Substrings II", 0, "H", "HMOD", "count-beautiful-substrings-ii", 0], [2968, "Apply Operations to Maximize Frequency Score", 0, "H", "SORT", "apply-operations-to-maximize-frequency-score", 0], [2983, "Palindrome Rearrangement Queries", 0, "H", "ADV", "palindrome-rearrangement-queries", 0], [3017, "Count the Number of Houses at a Certain Distance II", 0, "H", "ADV", "count-the-number-of-houses-at-a-certain-distance-ii", 0], [3086, "Minimum Moves to Pick K Ones", 0, "H", "ADV", "minimum-moves-to-pick-k-ones", 0], [3261, "Count Substrings That Satisfy K-Constraint II", 0, "H", "WIN", "count-substrings-that-satisfy-k-constraint-ii", 0], [3279, "Maximum Total Area Occupied by Pistons", 0, "H", "ADV", "maximum-total-area-occupied-by-pistons", 0], [3312, "Sorted GCD Pair Queries", 0, "H", "ADV", "sorted-gcd-pair-queries", 0], [3347, "Maximum Frequency of an Element After Performing Operations II", 0, "H", "SWEEP", "maximum-frequency-of-an-element-after-performing-operations-ii", 0], [3425, "Longest Special Path", 0, "H", "ADV", "longest-special-path", 0], [3445, "Maximum Difference Between Even and Odd Frequency II", 0, "H", "ADV", "maximum-difference-between-even-and-odd-frequency-ii", 0], [3480, "Maximize Subarrays After Removing One Conflicting Pair", 0, "H", "ADV", "maximize-subarrays-after-removing-one-conflicting-pair", 0], [3486, "Longest Special Path II", 0, "H", "ADV", "longest-special-path-ii", 0], [3548, "Equal Sum Grid Partition II", 0, "H", "GRID", "equal-sum-grid-partition-ii", 0], [3632, "Subarrays with XOR at Least K", 0, "H", "MASK", "subarrays-with-xor-at-least-k", 0], [3636, "Threshold Majority Queries", 0, "H", "ADV", "threshold-majority-queries", 0], [3655, "XOR After Range Multiplication Queries II", 0, "H", "ADV", "xor-after-range-multiplication-queries-ii", 0], [3721, "Longest Balanced Subarray II", 0, "H", "ADV", "longest-balanced-subarray-ii", 0], [3729, "Count Distinct Subarrays Divisible by K in Sorted Array", 0, "H", "HMOD", "count-distinct-subarrays-divisible-by-k-in-sorted-array", 0], [3739, "Count Subarrays With Majority Element II", 0, "H", "ADV", "count-subarrays-with-majority-element-ii", 0], [3748, "Count Stable Subarrays", 0, "H", "ADV", "count-stable-subarrays", 0], [3845, "Maximum Subarray XOR with Bounded Range", 0, "H", "MONO", "maximum-subarray-xor-with-bounded-range", 0], [3864, "Minimum Cost to Partition a Binary String", 0, "H", "ADV", "minimum-cost-to-partition-a-binary-string", 0], [3888, "Minimum Operations to Make All Grid Elements Equal", 0, "H", "ADV", "minimum-operations-to-make-all-grid-elements-equal", 0], [3972, "Valid Subarrays With Matching Sum Digits II", 0, "H", "HCNT", "valid-subarrays-with-matching-sum-digits-ii", 0], [3985, "Palindromic Subarray Sum", 0, "H", "ADV", "palindromic-subarray-sum", 0], [4013, "Count Subarrays With Even Odd Ratio II", 0, "H", "ADV", "count-subarrays-with-even-odd-ratio-ii", 0], [4033, "Valid K-Unique Subarrays I", 0, "H", "ADV", "valid-k-unique-subarrays-i", 0], [4042, "Valid K-Unique Subarrays II", 0, "H", "ADV", "valid-k-unique-subarrays-ii", 0], [4051, "Count Subarrays with Distant Sums", 0, "H", "ADV", "count-subarrays-with-distant-sums", 0], [4064, "Longest Subarray Divisible by K with At Most One Negation II", 0, "H", "HMOD", "longest-subarray-divisible-by-k-with-at-most-one-negation-ii", 0]];const C=[["RUN", "Level 1 · Running sums", "Keep one running total as you scan: each prefix sum is the previous one plus the current item."], ["PRESUF", "Level 2 · Prefix and suffix arrays", "Precompute an answer for every prefix and every suffix, then combine left[i] with right[i + 1] at each split point."], ["RANGE", "Level 3 · Range queries in O(1)", "Store prefix sums (or prefix counts per value) once; the sum of a[l..r] is pre[r + 1] - pre[l]."], ["GRID", "Level 4 · 2-D prefix sums", "pre[i][j] holds the sum of the rectangle above and left of (i, j); any rectangle is four lookups by inclusion-exclusion."], ["DIFF", "Level 5 · Difference arrays", "For a range update, add at the start and subtract just past the end; one prefix sum at the end applies every update."], ["SWEEP", "Level 6 · Sweep line over events", "Turn intervals into +1 / -1 events at their endpoints, sort the coordinates, and sweep while keeping a running count."], ["HCNT", "Level 7 · Prefix sums + hash map: count subarrays", "A subarray sums to k when two prefix sums differ by k: count earlier prefix sums equal to pre - k in a hash map."], ["HMOD", "Level 8 · Prefix remainders mod k", "A subarray sum is divisible by k when two prefix sums leave the same remainder: hash the remainders."], ["HLEN", "Level 9 · Prefix sums + hash map: longest or shortest", "Store the first (or last) index of each prefix value; the distance to it gives the longest (or shortest) subarray."], ["MASK", "Level 10 · XOR and parity-mask prefixes", "Prefix XOR, or a bitmask of letter parities: a substring is balanced when two prefixes share a mask, or differ in one bit."], ["WIN", "Level 11 · Binary search & sliding window on prefix sums", "With non-negative values prefix sums only grow, so binary search or a two-pointer window finds the subarray bounds."], ["SORT", "Level 12 · Sorted values & sums of distances", "Sort first; then the cost to move every value to a target splits into a prefix part and a suffix part."], ["MONO", "Level 13 · Prefix sums with a monotonic stack or deque", "Pair prefix sums with a monotonic stack (how far each element is the minimum) or a deque (best earlier prefix)."], ["ADV", "Level 14 · Advanced combinations", "Prefix sums inside a bigger technique: union-find, segment trees, sqrt decomposition, tree paths or number theory."]];const S=[209, 238, 253, 303, 304, 325, 363, 370, 523, 525, 548, 560, 644, 713, 724, 731, 732, 798, 848, 862, 930, 974, 995, 1004, 1074, 1094, 1109, 1124, 1177, 1208, 1248, 1292, 1310, 1314, 1352, 1371, 1413, 1422, 1423, 1442, 1480, 1508, 1546, 1588, 1589, 1590, 1658, 1664, 1674, 1685, 1703, 1712, 1732, 1737, 1738, 1744, 1769, 1788, 1829, 1838, 1854, 1856, 1862, 1878, 1889, 1893, 1894, 1895, 1906, 1915, 1930, 1943, 1983, 1991, 2015, 2017, 2021, 2024, 2025, 2055, 2083, 2106, 2121, 2132, 2145, 2171, 2207, 2219, 2234, 2237, 2245, 2251, 2256, 2270, 2271, 2281, 2302, 2381, 2382, 2389, 2391, 2398, 2406, 2428, 2438, 2448, 2483, 2485, 2488, 2489, 2505, 2528, 2536, 2559, 2574, 2587, 2588, 2602, 2615, 2640, 2680, 2731, 2772, 2819, 2838, 2845, 2848, 2873, 2874, 2875, 2906, 2909, 2947, 2949, 2955, 2968, 2971, 3015, 3017, 3026, 3028, 3070, 3096, 3152, 3179, 3191, 3212, 3224, 3261, 3312, 3346, 3347, 3354, 3355, 3356, 3361, 3362, 3364, 3381, 3413, 3425, 3427, 3432, 3445, 3480, 3486, 3494, 3546, 3548, 3636, 3652, 3653, 3694, 3698, 3707, 3709, 3714, 3719, 3728, 3737, 3739, 3755, 3756];
+const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
+thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()});
+
 const LV={E:"Easy",M:"Medium",H:"Hard"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 let done={};try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){}
@@ -196,7 +265,7 @@ function render(){
     shown+=rows.length;
     const d=by[k].filter(p=>done[p[0]]).length;
     return `<section class="cat" id="c-${k}"><details open><summary><h2>${esc(name)}</h2><span class="idea">${esc(idea)}</span><span class="cnt">${rows.length} shown · ${d}/${by[k].length} done</span></summary>
-<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Difficulty</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer">${esc(p[1])}</a>${p[6]?'<span class="star">★ classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(p[1])} on LeetCode (opens in a new tab)">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
+<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Difficulty</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer">${esc(p[1])}</a>${p[6]?'<span class="star">Classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(p[1])} on LeetCode (opens in a new tab)">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
   list.innerHTML=html||'<p class="empty">No problems match. Clear the search or filters.</p>';
   document.getElementById("st").textContent=`${shown} of ${P.length} shown · ${stat()} done`;
 }

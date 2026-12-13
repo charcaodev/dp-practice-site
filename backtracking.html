@@ -5,135 +5,199 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backtracking Problems by Pattern</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: a precise study reference, calm and exact.
-IDEA: an engineering datasheet / parts index: every problem is a part filed under its pattern.
-PICTURE: the pattern index itself, a bar per pattern split by difficulty, each bar a jump link.
-COLOUR and TYPE: cobalt title strip, white sheet, pale cobalt zones; Space Grotesk headings, Inter body.
-LAYOUT: strip, index of bars, sticky filter bar, then one table per pattern.
+DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
+TYPE: Inter only, tight tracking on display sizes; headline set in a white-to-grey gradient.
+LIST: problems read like an issue list: round status circle, id, title, label pill, signal-bar difficulty.
+LAYOUT: blurred top bar, hero, pattern index panel, sticky filter bar, grouped list panels.
 */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e7eaf6);--mute:light-dark(#545b70,#9aa3bf);
---zone:light-dark(#eef2ff,#121831);--line:light-dark(#d9def0,#232b4a);--co:#1240e0;--coText:light-dark(#1240e0,#8ea6ff);
---e:light-dark(#0b8a6a,#3fd0a6);--m:light-dark(#b07800,#f0b93a);--h:light-dark(#c8322f,#ff7a76)}
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#08090a);--panel:light-dark(#fbfbfc,#0f1011);--raise:light-dark(#f3f3f5,#16171a);
+--hover:light-dark(#f0f0f3,#18191c);--line:light-dark(#e6e6ea,#1f2023);--line2:light-dark(#d6d6dc,#2b2d31);
+--ink:light-dark(#18191b,#f7f8f8);--ink2:light-dark(#3c3f45,#d0d6e0);--mute:light-dark(#6b6f76,#8a8f98);--faint:light-dark(#9a9ea6,#62666d);
+--co:#5e6ad2;--coText:light-dark(#4f5bc4,#8f98ff);--coSoft:light-dark(#5e6ad21a,#5e6ad226);
+--zone:var(--raise);
+--e:light-dark(#2f9e6e,#4cb782);--m:light-dark(#c48a10,#f2c94c);--h:light-dark(#d9534f,#eb5757);
+--r:8px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03";overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.012em}
 a{color:var(--coText)}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.strip{background:var(--co);color:#fff;padding-block:clamp(28px,4vw,48px)}
-.strip h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
-.strip p{margin:12px 0 0;max-width:68ch;color:#dfe6ff}
-.strip a{color:#fff}
-.index{background:var(--zone)}
-.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:4px 40px}
-.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;align-items:center;gap:12px;padding:7px 6px;border-radius:6px;text-decoration:none;color:var(--ink);min-height:44px}
-.bar:hover,.bar:focus-visible{background:var(--bg);outline:none}
-.bar .n{font-size:14px}
-.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
-.track{display:flex;height:14px;border-radius:3px;overflow:hidden}
-.track i{display:block;height:100%}
+::selection{background:color-mix(in srgb,var(--co) 40%,transparent)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
+.top .sep{color:var(--faint)}
+.top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.theme:hover{color:var(--ink);background:var(--hover)}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 70% at 50% -10%,color-mix(in srgb,var(--co) 22%,transparent),transparent 70%)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:18ch;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:20px 0 0;max-width:64ch;color:var(--mute);font-size:16px;line-height:1.65}
+.hero p a{color:var(--ink2);text-decoration-color:var(--line2);text-underline-offset:3px}
+.hero p b{color:var(--ink2);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}}
+
+/* pattern index */
+.index{padding-top:0}
+.index>.wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 14px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:0 28px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.5em;align-items:center;gap:14px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);min-height:38px}
+.bar:hover,.bar:focus-visible{background:var(--hover);color:var(--ink);outline:none}
+.bar .n{font-size:13.5px;line-height:1.35}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--faint)}
+.track{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px}
+.track i[style*="width:0.00%"]{display:none}
 .ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:16px}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--k)}
-.tools{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
-@media(min-width:900px){.tools{position:sticky;top:0}}
-.tools .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-input[type=search]{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 240px}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button,.btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--co);color:#fff}
-.btn{border:1px solid var(--line);border-radius:8px}
-label.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--co)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:12px 10px 0;padding-top:12px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--k)}
+
+/* filter bar */
+.tools{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:56px}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+input[type=search]{font:inherit;font-size:14px;padding:0 12px 0 32px;height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel) no-repeat 11px 50%/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);flex:1 1 240px;max-width:340px}
+input[type=search]::placeholder{color:var(--faint)}
+input[type=search]:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--coSoft)}
+.seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:13px;font-weight:500;height:28px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.btn{height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.btn:hover{background:var(--hover);color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);height:34px;padding:0 10px 0 8px;border:1px dashed var(--line2);border-radius:var(--r);cursor:pointer;user-select:none}
+label.chk:hover{color:var(--ink);background:var(--hover)}
+label.chk:has(input:checked){border-style:solid;border-color:color-mix(in srgb,var(--co) 55%,transparent);background:var(--coSoft);color:var(--ink)}
+.chk input{appearance:none;margin:0;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.chk input:checked{background:var(--co);border-color:var(--co)}
+.chk input:checked::after{content:"";width:8px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
 :focus-visible{outline:2px solid var(--coText);outline-offset:2px}
-.stat{font-size:14px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
-section.cat{border-top:1px solid var(--line);padding-block:8px}
-details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px 0}
+.stat{font-size:13px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){input[type=search],.btn,label.chk{height:44px}.seg button{height:38px}}
+
+/* grouped list */
+main.band{padding-top:20px}
+section.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;overflow:hidden;scroll-margin-top:120px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 18px;background:var(--raise);border-bottom:1px solid transparent}
+details[open]>summary{border-bottom-color:var(--line)}
+details>summary:hover{background:var(--hover)}
 details>summary::-webkit-details-marker{display:none}
-summary h2{font-size:24px;line-height:1.15}
-summary h2::before{content:"+";display:inline-block;width:1em;color:var(--coText)}
-details[open] summary h2::before{content:"−"}
-summary .idea{color:var(--mute);font-size:15px;flex:1 1 300px}
-summary .cnt{font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
-table{width:100%;border-collapse:collapse;margin-bottom:16px}
-th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+summary h2{font-size:15px;line-height:1.35;letter-spacing:-.006em;display:flex;align-items:baseline}
+summary h2::before{content:"";flex:none;width:0;height:0;margin:0 12px 2px 0;border-style:solid;border-width:4.5px 0 4.5px 6px;border-color:transparent transparent transparent var(--mute);transition:transform .15s;align-self:center}
+details[open] summary h2::before{transform:rotate(90deg)}
+summary .idea{color:var(--mute);font-size:13.5px;flex:1 1 300px}
+summary .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+td{padding:0 10px;height:44px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--hover)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.id{color:var(--mute);width:4.5em}
-td.ck{width:36px}
-td.t a{text-decoration:none;color:var(--ink)}
-td.t a:hover{color:var(--coText);text-decoration:underline}
-tr.done td.t a{color:var(--mute);text-decoration:line-through}
-.star{color:var(--coText);font-size:12px;font-weight:600;margin-left:8px;white-space:nowrap}
-.lv{font-size:13px;font-weight:600;white-space:nowrap}
-.lv.E{color:var(--e)}.lv.M{color:var(--m)}.lv.H{color:var(--h)}
-.empty{color:var(--mute);padding:40px 0}
-.note{font-size:14px;color:var(--mute);max-width:75ch}
-@media(max-width:600px){table{font-size:14px}td.id{width:3.5em}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.6em}.stat{margin-left:0;width:100%}}
+td.id{color:var(--faint);width:4.6em;font-size:13px}
+td.ck{width:42px;padding-left:18px}
+td.t a{text-decoration:none;color:var(--ink);font-weight:500}
+td.t a:hover{color:var(--coText)}
+tr.done td.t a{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+td.ck input{appearance:none;margin:0;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-content:center;cursor:pointer;background:transparent}
+td.ck input:hover{border-color:var(--mute)}
+td.ck input:checked{background:var(--co);border-color:var(--co)}
+td.ck input:checked::after{content:"";width:9px;height:9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:1px 8px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:1px}
+.star::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--co)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);--b1:var(--faint);--b2:var(--faint);--b3:var(--faint)}
+.lv::before{content:"";width:14px;height:12px;flex:none;opacity:.95;
+background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 5px no-repeat,linear-gradient(var(--b2),var(--b2)) 5.5px 100%/3px 8.5px no-repeat,linear-gradient(var(--b3),var(--b3)) 11px 100%/3px 12px no-repeat}
+.lv.E{--b1:var(--e);--b2:var(--line2);--b3:var(--line2)}
+.lv.M{--b1:var(--m);--b2:var(--m);--b3:var(--line2)}
+.lv.H{--b1:var(--h);--b2:var(--h);--b3:var(--h)}
+td:has(>.lv){width:8.5em}
+.empty{color:var(--mute);padding:48px 0;text-align:center}
+.note{font-size:13px;color:var(--faint);max-width:75ch;margin-top:28px}
+@media(max-width:600px){td{font-size:13.5px;padding:6px 6px}td.id{width:3.4em}td.ck{padding-left:12px;width:32px}td.go{width:auto;padding-right:12px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em}.stat{margin-left:0;width:100%}.star{display:none}td:has(>.lv){width:auto}.lv{font-size:0;gap:0}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
-.solve{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer;white-space:nowrap}
-.solve:hover{filter:brightness(1.12)}
-td.go{width:5.5em;text-align:right}
-.ext{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}
+.solve{font:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.solve:hover,tr:hover .solve{background:var(--co);border-color:var(--co);color:#fff}
+td.go{width:6.5em;text-align:right;padding-right:18px}
+.ext{font-size:12.5px;color:var(--faint);text-decoration:none;white-space:nowrap}
+.ext:hover{color:var(--ink2)}
+
+/* practice view */
 #pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
 #pr.on{display:flex}
-.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(3vw,16px);background:var(--co);color:#fff}
-.prh h2{font-size:22px;flex:1 1 260px}
-.prh a{color:#fff;font-size:14px}
-.prh .x{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #ffffff66;background:transparent;color:#fff;cursor:pointer}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,16px);min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prh h2{font-size:16px;flex:1 1 260px;letter-spacing:-.01em}
+.prh a{color:var(--mute);font-size:13px;text-decoration:none}
+.prh a:hover{color:var(--ink)}
+.prh .x{font:inherit;font-size:13px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer}
+.prh .x:hover{color:var(--ink);background:var(--hover)}
 .prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
-.desc{overflow:auto;padding:20px max(3vw,16px)}
+.desc{overflow:auto;padding:24px max(3vw,16px);color:var(--ink2)}
 .prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
 .split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
-.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.45}
-.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--coText),var(--coText));background-size:3px 100%;outline:none}
-.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--coText);opacity:1}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.35}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--co),var(--co));background-size:2px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--co);opacity:1}
 body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
 .desc p{margin:0 0 14px;max-width:70ch}
-.desc code,.ex code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
-.ex{background:var(--zone);border-radius:8px;padding:12px 14px;margin:0 0 12px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.ex b{font-family:Inter,sans-serif;font-weight:600}
+.desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
 .work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
-.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:8px;background:var(--zone);overflow:hidden}
-.edw:focus-within{outline:2px solid var(--coText);outline-offset:2px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.edw:focus-within{border-color:color-mix(in srgb,var(--co) 70%,transparent);box-shadow:0 0 0 3px var(--coSoft)}
 .edw{--gw:3.4em}
-#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--mute);opacity:.75;border-right:1px solid var(--line);font:14px/1.55 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
-#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:14px/1.55 ui-monospace,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--faint);border-right:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
 #ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
-#ed::selection{background:color-mix(in srgb,var(--co) 32%,transparent);color:transparent}
+#ed::selection{background:color-mix(in srgb,var(--co) 35%,transparent);color:transparent}
 #ed:focus,#ed:focus-visible{outline:none}
 #hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
-.tk{color:light-dark(#7a2fd0,#c79bff);font-weight:600}.ts{color:light-dark(#0b7a3e,#7fdc9a)}.tn{color:light-dark(#b45309,#f6b26b)}
-.tc{color:light-dark(#6b7280,#8a93ad);font-style:italic}.tb{color:light-dark(#0e7490,#67d4e8)}.tf{color:light-dark(#1240e0,#8ea6ff);font-weight:600}
-.td{color:light-dark(#b0306a,#ff8ac0)}.tv{color:light-dark(#c2410c,#ffa07a)}
+.tk{color:light-dark(#6e3fd0,#b4a2ff);font-weight:500}.ts{color:light-dark(#2f8a5b,#8fd6a8)}.tn{color:light-dark(#b3661a,#f5b97a)}
+.tc{color:var(--faint);font-style:italic}.tb{color:light-dark(#1f7a94,#7fd0e3)}.tf{color:light-dark(#4f5bc4,#a3abff);font-weight:500}
+.td{color:light-dark(#b0306a,#f59ac4)}.tv{color:light-dark(#c2410c,#ffab85)}
 .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar2 .hint{font-size:13px;color:var(--mute);margin-left:auto}
-.lang{font:inherit;font-size:14px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.run{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.run.pri{background:var(--co);border-color:var(--co);color:#fff}
+.bar2 .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+.lang{font:inherit;font-size:13px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);cursor:pointer}
+.run{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:var(--raise);color:var(--ink2)}
+.run:hover{color:var(--ink);background:var(--hover)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.run.pri:hover{background:color-mix(in srgb,var(--co) 88%,#fff)}
 .run:disabled{opacity:.55;cursor:progress}
-#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;min-height:140px}
-.verdict{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;font-weight:600;margin:0 0 8px}
+@media(pointer:coarse){.lang,.run{height:44px}}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;font-size:14px;min-height:140px}
+.verdict{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
 .ok{color:var(--e)}.bad{color:var(--h)}
-.case{border-top:1px solid var(--line);padding:8px 0}
-.case pre{margin:4px 0 0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.case .k{color:var(--mute);font-size:13px}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case pre{margin:4px 0 0;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--faint);font-size:12.5px}
 .muted{color:var(--mute)}
 @media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
-.crumb{margin:0 0 6px;font-size:14px}.crumb a{color:inherit;opacity:.8}
 </style>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<header class="band strip"><div class="wrap">
-<p class="crumb"><a href="index.html">← All topics</a></p>
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Backtracking Problems by Pattern</span>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<header class="band hero"><div class="wrap">
 <h1>114 backtracking problems, sorted into 9 patterns</h1>
-<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/backtracking/" target="_blank" rel="noopener noreferrer">Backtracking list</a>, filed under the technique that solves it. Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button (111 of 114) can be solved right here in Python or JavaScript, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
+<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/backtracking/" target="_blank" rel="noopener noreferrer">Backtracking list</a>, filed under the technique that solves it. Problems labelled <b>Classic</b> are the ones to do first in each pattern. Problems with a <b>Solve</b> button (111 of 114) can be solved right here in Python or JavaScript, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
 </div></header>
 
 <section class="band index" aria-label="Pattern index"><div class="wrap">
@@ -171,6 +235,11 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 <script>
 {
 const P=[[17, "Letter Combinations of a Phone Number", 0, "M", "GEN", "letter-combinations-of-a-phone-number", 1], [22, "Generate Parentheses", 0, "M", "GEN", "generate-parentheses", 1], [37, "Sudoku Solver", 0, "H", "PUZ", "sudoku-solver", 1], [39, "Combination Sum", 0, "M", "COMB", "combination-sum", 1], [40, "Combination Sum II", 0, "M", "COMB", "combination-sum-ii", 1], [46, "Permutations", 0, "M", "PERM", "permutations", 1], [47, "Permutations II", 0, "M", "PERM", "permutations-ii", 1], [51, "N-Queens", 0, "H", "PUZ", "n-queens", 1], [52, "N-Queens II", 0, "H", "PUZ", "n-queens-ii", 1], [77, "Combinations", 0, "M", "COMB", "combinations", 1], [78, "Subsets", 0, "M", "SUB", "subsets", 1], [79, "Word Search", 0, "M", "PATH", "word-search", 1], [89, "Gray Code", 0, "M", "GEN", "gray-code", 1], [90, "Subsets II", 0, "M", "SUB", "subsets-ii", 1], [93, "Restore IP Addresses", 0, "M", "PART", "restore-ip-addresses", 1], [95, "Unique Binary Search Trees II", 0, "M", "GEN", "unique-binary-search-trees-ii", 0], [113, "Path Sum II", 0, "M", "PATH", "path-sum-ii", 0], [126, "Word Ladder II", 0, "H", "PATH", "word-ladder-ii", 0], [131, "Palindrome Partitioning", 0, "M", "PART", "palindrome-partitioning", 1], [140, "Word Break II", 0, "H", "PART", "word-break-ii", 1], [212, "Word Search II", 0, "H", "PATH", "word-search-ii", 1], [216, "Combination Sum III", 0, "M", "COMB", "combination-sum-iii", 1], [254, "Factor Combinations", 0, "M", "COMB", "factor-combinations", 0], [257, "Binary Tree Paths", 0, "E", "PATH", "binary-tree-paths", 0], [267, "Palindrome Permutation II", 0, "M", "PERM", "palindrome-permutation-ii", 0], [282, "Expression Add Operators", 0, "H", "EXPR", "expression-add-operators", 1], [291, "Word Pattern II", 0, "M", "PART", "word-pattern-ii", 0], [294, "Flip Game II", 0, "M", "PATH", "flip-game-ii", 0], [301, "Remove Invalid Parentheses", 0, "H", "EXPR", "remove-invalid-parentheses", 1], [306, "Additive Number", 0, "M", "PART", "additive-number", 1], [320, "Generalized Abbreviation", 0, "M", "SUB", "generalized-abbreviation", 0], [351, "Android Unlock Patterns", 0, "M", "PATH", "android-unlock-patterns", 0], [357, "Count Numbers with Unique Digits", 0, "M", "COMB", "count-numbers-with-unique-digits", 0], [401, "Binary Watch", 0, "E", "SUB", "binary-watch", 0], [411, "Minimum Unique Word Abbreviation", 0, "H", "SUB", "minimum-unique-word-abbreviation", 0], [425, "Word Squares", 0, "H", "PUZ", "word-squares", 1], [465, "Optimal Account Balancing", 0, "H", "BUCK", "optimal-account-balancing", 0], [473, "Matchsticks to Square", 0, "M", "BUCK", "matchsticks-to-square", 1], [489, "Robot Room Cleaner", 0, "H", "PATH", "robot-room-cleaner", 0], [491, "Non-decreasing Subsequences", 0, "M", "SUB", "non-decreasing-subsequences", 1], [494, "Target Sum", 0, "M", "EXPR", "target-sum", 1], [526, "Beautiful Arrangement", 0, "M", "PERM", "beautiful-arrangement", 1], [638, "Shopping Offers", 0, "M", "BUCK", "shopping-offers", 0], [679, "24 Game", 0, "H", "EXPR", "24-game", 1], [681, "Next Closest Time", 0, "M", "PERM", "next-closest-time", 0], [691, "Stickers to Spell Word", 0, "H", "BUCK", "stickers-to-spell-word", 0], [698, "Partition to K Equal Sum Subsets", 0, "M", "BUCK", "partition-to-k-equal-sum-subsets", 1], [756, "Pyramid Transition Matrix", 0, "M", "PUZ", "pyramid-transition-matrix", 0], [773, "Sliding Puzzle", 0, "H", "PATH", "sliding-puzzle", 0], [784, "Letter Case Permutation", 0, "M", "SUB", "letter-case-permutation", 1], [797, "All Paths From Source to Target", 0, "M", "PATH", "all-paths-from-source-to-target", 1], [816, "Ambiguous Coordinates", 0, "M", "PART", "ambiguous-coordinates", 0], [842, "Split Array into Fibonacci Sequence", 0, "M", "PART", "split-array-into-fibonacci-sequence", 1], [949, "Largest Time for Given Digits", 0, "M", "PERM", "largest-time-for-given-digits", 0], [967, "Numbers With Same Consecutive Differences", 0, "M", "GEN", "numbers-with-same-consecutive-differences", 1], [980, "Unique Paths III", 0, "H", "PATH", "unique-paths-iii", 1], [988, "Smallest String Starting From Leaf", 0, "M", "PATH", "smallest-string-starting-from-leaf", 0], [996, "Number of Squareful Arrays", 0, "H", "PERM", "number-of-squareful-arrays", 0], [1066, "Campus Bikes II", 0, "M", "BUCK", "campus-bikes-ii", 0], [1079, "Letter Tile Possibilities", 0, "M", "PERM", "letter-tile-possibilities", 1], [1087, "Brace Expansion", 0, "M", "GEN", "brace-expansion", 0], [1088, "Confusing Number II", 0, "H", "GEN", "confusing-number-ii", 0], [1096, "Brace Expansion II", 0, "H", "GEN", "brace-expansion-ii", 0], [1215, "Stepping Numbers", 0, "M", "GEN", "stepping-numbers", 0], [1219, "Path with Maximum Gold", 0, "M", "PATH", "path-with-maximum-gold", 1], [1238, "Circular Permutation in Binary Representation", 0, "M", "GEN", "circular-permutation-in-binary-representation", 0], [1239, "Maximum Length of a Concatenated String with Unique Characters", 0, "M", "SUB", "maximum-length-of-a-concatenated-string-with-unique-characters", 1], [1240, "Tiling a Rectangle with the Fewest Squares", 0, "H", "PUZ", "tiling-a-rectangle-with-the-fewest-squares", 0], [1255, "Maximum Score Words Formed by Letters", 0, "H", "SUB", "maximum-score-words-formed-by-letters", 0], [1258, "Synonymous Sentences", 0, "M", "PART", "synonymous-sentences", 0], [1286, "Iterator for Combination", 0, "M", "COMB", "iterator-for-combination", 0], [1307, "Verbal Arithmetic Puzzle", 0, "H", "EXPR", "verbal-arithmetic-puzzle", 0], [1415, "The k-th Lexicographical String of All Happy Strings of Length n", 0, "M", "GEN", "the-k-th-lexicographical-string-of-all-happy-strings-of-length-n", 1], [1467, "Probability of a Two Boxes Having The Same Number of Distinct Balls", 0, "H", "BUCK", "probability-of-a-two-boxes-having-the-same-number-of-distinct-balls", 0], [1593, "Split a String Into the Max Number of Unique Substrings", 0, "M", "PART", "split-a-string-into-the-max-number-of-unique-substrings", 0], [1601, "Maximum Number of Achievable Transfer Requests", 0, "H", "SUB", "maximum-number-of-achievable-transfer-requests", 0], [1655, "Distribute Repeating Integers", 0, "H", "BUCK", "distribute-repeating-integers", 0], [1718, "Construct the Lexicographically Largest Valid Sequence", 0, "M", "PERM", "construct-the-lexicographically-largest-valid-sequence", 0], [1723, "Find Minimum Time to Finish All Jobs", 0, "H", "BUCK", "find-minimum-time-to-finish-all-jobs", 1], [1774, "Closest Dessert Cost", 0, "M", "SUB", "closest-dessert-cost", 0], [1799, "Maximize Score After N Operations", 0, "H", "BUCK", "maximize-score-after-n-operations", 0], [1849, "Splitting a String Into Descending Consecutive Values", 0, "M", "PART", "splitting-a-string-into-descending-consecutive-values", 0], [1863, "Sum of All Subset XOR Totals", 0, "E", "SUB", "sum-of-all-subset-xor-totals", 0], [1947, "Maximum Compatibility Score Sum", 0, "M", "BUCK", "maximum-compatibility-score-sum", 0], [1980, "Find Unique Binary String", 0, "M", "GEN", "find-unique-binary-string", 0], [1986, "Minimum Number of Work Sessions to Finish the Tasks", 0, "M", "BUCK", "minimum-number-of-work-sessions-to-finish-the-tasks", 0], [2002, "Maximum Product of the Length of Two Palindromic Subsequences", 0, "M", "SUB", "maximum-product-of-the-length-of-two-palindromic-subsequences", 0], [2014, "Longest Subsequence Repeated k Times", 0, "H", "GEN", "longest-subsequence-repeated-k-times", 0], [2044, "Count Number of Maximum Bitwise-OR Subsets", 0, "M", "SUB", "count-number-of-maximum-bitwise-or-subsets", 0], [2048, "Next Greater Numerically Balanced Number", 0, "M", "PERM", "next-greater-numerically-balanced-number", 0], [2056, "Number of Valid Move Combinations On Chessboard", 0, "H", "PUZ", "number-of-valid-move-combinations-on-chessboard", 0], [2065, "Maximum Path Quality of a Graph", 0, "H", "PATH", "maximum-path-quality-of-a-graph", 0], [2151, "Maximum Good People Based on Statements", 0, "H", "SUB", "maximum-good-people-based-on-statements", 0], [2152, "Minimum Number of Lines to Cover Points", 0, "M", "BUCK", "minimum-number-of-lines-to-cover-points", 0], [2178, "Maximum Split of Positive Even Integers", 0, "M", "COMB", "maximum-split-of-positive-even-integers", 0], [2212, "Maximum Points in an Archery Competition", 0, "M", "SUB", "maximum-points-in-an-archery-competition", 0], [2305, "Fair Distribution of Cookies", 0, "M", "BUCK", "fair-distribution-of-cookies", 1], [2375, "Construct Smallest Number From DI String", 0, "M", "GEN", "construct-smallest-number-from-di-string", 0], [2397, "Maximum Rows Covered by Columns", 0, "M", "SUB", "maximum-rows-covered-by-columns", 0], [2597, "The Number of Beautiful Subsets", 0, "M", "SUB", "the-number-of-beautiful-subsets", 0], [2664, "The Knight's Tour", 0, "M", "PUZ", "the-knights-tour", 0], [2698, "Find the Punishment Number of an Integer", 0, "M", "PART", "find-the-punishment-number-of-an-integer", 0], [2708, "Maximum Strength of a Group", 0, "M", "SUB", "maximum-strength-of-a-group", 0], [2767, "Partition String Into Minimum Beautiful Substrings", 0, "M", "PART", "partition-string-into-minimum-beautiful-substrings", 0], [2850, "Minimum Moves to Spread Stones Over Grid", 0, "M", "BUCK", "minimum-moves-to-spread-stones-over-grid", 0], [2992, "Number of Self-Divisible Permutations", 0, "M", "PERM", "number-of-self-divisible-permutations", 0], [3211, "Generate Binary Strings Without Adjacent Zeros", 0, "M", "GEN", "generate-binary-strings-without-adjacent-zeros", 0], [3348, "Smallest Divisible Digit Product II", 0, "H", "GEN", "smallest-divisible-digit-product-ii", 0], [3376, "Minimum Time to Break Locks I", 0, "M", "BUCK", "minimum-time-to-break-locks-i", 0], [3437, "Permutations III", 0, "M", "PERM", "permutations-iii", 0], [3646, "Next Special Palindrome Number", 0, "H", "GEN", "next-special-palindrome-number", 0], [3669, "Balanced K-Factor Decomposition", 0, "M", "COMB", "balanced-k-factor-decomposition", 0], [3799, "Word Squares II", 0, "M", "PUZ", "word-squares-ii", 0], [3955, "Valid Binary Strings With Cost Limit", 0, "M", "SUB", "valid-binary-strings-with-cost-limit", 0]];const C=[["SUB", "Subsets (include / exclude)", "For each item, take it or skip it; record every node of the search or only the full-length leaves."], ["COMB", "Combinations & combination sum", "Choose from a start index so order doesn't matter: recurse from i to allow reuse, from i + 1 to use each item once; sort and skip equal neighbours to avoid duplicate answers."], ["PERM", "Permutations", "A used[] array: at each position try every unused item; sort and skip equal unused neighbours to avoid duplicate orders."], ["PART", "Partition a string", "Pick where the next piece ends; if the piece is valid, recurse on the rest of the string."], ["EXPR", "Expressions & operators", "Between items, try each operator or sign, carrying the running value (and the last term, for precedence)."], ["GEN", "Generate valid sequences", "Build the answer one character or digit at a time under a rule, pruning as soon as the prefix can't lead to a valid answer."], ["PUZ", "Constraint puzzles", "Place one piece at a time, check row, column, diagonal or box conflicts, recurse, then undo."], ["PATH", "Path search in grids & graphs", "DFS that marks a cell or node as visited, recurses into neighbours, then unmarks it so other paths can use it."], ["BUCK", "Distribute into buckets", "Give each item to one of k groups or workers; prune by sorting large items first, skipping equal buckets, and cutting branches worse than the best so far."]];const S=[17, 22, 37, 39, 40, 46, 47, 51, 52, 77, 78, 79, 89, 90, 93, 95, 113, 126, 131, 140, 212, 216, 254, 257, 267, 282, 291, 294, 301, 306, 320, 351, 357, 401, 411, 425, 465, 473, 491, 494, 526, 638, 679, 681, 691, 698, 756, 773, 784, 797, 816, 842, 949, 967, 980, 988, 996, 1066, 1079, 1087, 1088, 1096, 1215, 1219, 1238, 1239, 1240, 1255, 1258, 1286, 1307, 1415, 1467, 1593, 1601, 1655, 1718, 1723, 1774, 1799, 1849, 1863, 1947, 1980, 1986, 2002, 2014, 2044, 2048, 2056, 2065, 2151, 2152, 2178, 2212, 2305, 2375, 2397, 2597, 2664, 2698, 2708, 2767, 2850, 2992, 3211, 3348, 3376, 3437, 3646, 3669];
+const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
+thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()});
+
 const LV={E:"Easy",M:"Medium",H:"Hard"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 let done={};try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){}
@@ -196,7 +265,7 @@ function render(){
     shown+=rows.length;
     const d=by[k].filter(p=>done[p[0]]).length;
     return `<section class="cat" id="c-${k}"><details open><summary><h2>${esc(name)}</h2><span class="idea">${esc(idea)}</span><span class="cnt">${rows.length} shown · ${d}/${by[k].length} done</span></summary>
-<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Difficulty</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer">${esc(p[1])}</a>${p[6]?'<span class="star">★ classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(p[1])} on LeetCode (opens in a new tab)">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
+<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Difficulty</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer">${esc(p[1])}</a>${p[6]?'<span class="star">Classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(p[1])} on LeetCode (opens in a new tab)">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
   list.innerHTML=html||'<p class="empty">No problems match. Clear the search or filters.</p>';
   document.getElementById("st").textContent=`${shown} of ${P.length} shown · ${stat()} done`;
 }
