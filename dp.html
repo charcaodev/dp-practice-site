@@ -37,6 +37,11 @@ a{color:var(--coText)}
 .logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
 .top .sep{color:var(--faint)}
 .top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin-left:14px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.tabs a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:3px 10px;border-radius:5px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+@media(max-width:600px){.top .sep,.top .here{display:none}.tabs{margin-left:4px}}
 .theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
 .theme:hover{color:var(--ink);background:var(--hover)}
 
@@ -192,7 +197,8 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 </head>
 <body>
 <nav class="top" aria-label="Site"><div class="wrap">
-<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">DP Problems by Pattern</span>
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Dynamic programming</span>
+<nav class="tabs" aria-label="View"><a href="dp.html" aria-current="page">Problems</a><a href="dp-roadmap.html">Roadmap</a></nav>
 <button class="theme" id="theme" type="button">Light</button>
 </div></nav>
 <header class="band hero"><div class="wrap">
