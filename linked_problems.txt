@@ -1,0 +1,81 @@
+2|Add Two Numbers|49.8|M
+19|Remove Nth Node From End of List|53.2|M
+21|Merge Two Sorted Lists|69.2|E
+23|Merge k Sorted Lists|61.1|H
+24|Swap Nodes in Pairs|70.6|M
+25|Reverse Nodes in k-Group|67.8|H
+61|Rotate List|43.7|M
+82|Remove Duplicates from Sorted List II|53.0|M
+83|Remove Duplicates from Sorted List|57.9|E
+86|Partition List|62.6|M
+92|Reverse Linked List II|52.9|M
+109|Convert Sorted List to Binary Search Tree|67.8|M
+114|Flatten Binary Tree to Linked List|71.8|M
+116|Populating Next Right Pointers in Each Node|68.1|M
+117|Populating Next Right Pointers in Each Node II|58.6|M
+138|Copy List with Random Pointer|64.1|M
+141|Linked List Cycle|55.4|E
+142|Linked List Cycle II|59.7|M
+143|Reorder List|66.8|M
+146|LRU Cache|48.5|M
+147|Insertion Sort List|60.9|M
+148|Sort List|65.8|M
+160|Intersection of Two Linked Lists|65.1|E
+203|Remove Linked List Elements|56.0|E
+206|Reverse Linked List|81.3|E
+234|Palindrome Linked List|59.1|E
+237|Delete Node in a Linked List|84.6|M
+328|Odd Even Linked List|62.9|M
+355|Design Twitter|46.0|M
+369|Plus One Linked List|61.2|M
+379|Design Phone Directory|53.3|M
+382|Linked List Random Node|65.5|M
+426|Convert Binary Search Tree to Sorted Doubly Linked List|65.6|M
+430|Flatten a Multilevel Doubly Linked List|63.7|M
+432|All O`one Data Structure|44.8|H
+445|Add Two Numbers II|63.1|M
+460|LFU Cache|50.8|H
+622|Design Circular Queue|56.0|M
+641|Design Circular Deque|65.3|M
+705|Design HashSet|68.5|E
+706|Design HashMap|66.9|E
+707|Design Linked List|31.3|M
+708|Insert into a Sorted Circular Linked List|38.6|M
+716|Max Stack|46.1|H
+725|Split Linked List in Parts|70.9|M
+817|Linked List Components|58.5|M
+876|Middle of the Linked List|82.6|E
+1019|Next Greater Node In Linked List|65.1|M
+1171|Remove Zero Sum Consecutive Nodes from Linked List|53.4|M
+1206|Design Skiplist|59.8|H
+1265|Print Immutable Linked List in Reverse|94.1|M
+1290|Convert Binary Number in a Linked List to Integer|82.5|E
+1367|Linked List in Binary Tree|52.1|M
+1472|Design Browser History|78.6|M
+1474|Delete N Nodes After M Nodes of a Linked List|74.3|E
+1634|Add Two Polynomials Represented as Linked Lists|61.1|M
+1669|Merge In Between Linked Lists|83.3|M
+1670|Design Front Middle Back Queue|59.2|M
+1721|Swapping Nodes in a Linked List|70.0|M
+1756|Design Most Recently Used Queue|78.1|M
+1797|Design Authentication Manager|59.0|M
+1836|Remove Duplicates From an Unsorted Linked List|75.8|M
+2046|Sort Linked List Already Sorted Using Absolute Values|66.8|M
+2058|Find the Minimum and Maximum Number of Nodes Between Critical Points|73.0|M
+2074|Reverse Nodes in Even Length Groups|65.7|M
+2095|Delete the Middle Node of a Linked List|60.9|M
+2130|Maximum Twin Sum of a Linked List|83.3|M
+2181|Merge Nodes in Between Zeros|89.7|M
+2296|Design a Text Editor|52.6|H
+2326|Spiral Matrix IV|82.3|M
+2487|Remove Nodes From Linked List|75.4|M
+2674|Split a Circular Linked List|78.1|M
+2807|Insert Greatest Common Divisors in Linked List|91.3|M
+2816|Double a Number Represented as a Linked List|61.2|M
+3062|Winner of the Linked List Game|77.2|E
+3063|Linked List Frequency|85.4|E
+3217|Delete Nodes From Linked List Present in Array|69.1|M
+3263|Convert Doubly Linked List to Array I|94.7|E
+3294|Convert Doubly Linked List to Array II|83.0|M
+3507|Minimum Pair Removal to Sort Array I|65.2|E
+3510|Minimum Pair Removal to Sort Array II|38.8|H

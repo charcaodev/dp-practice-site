@@ -141,3 +141,8 @@ ROADMAPS = {
     ]),
 ],
 }
+
+# The newer topics keep their roadmap next to their categories.
+import importlib as _il
+for _k in ("window", "bsearch", "stack", "heap", "linked", "trie", "bits", "greedy"):
+    ROADMAPS[_k] = _il.import_module(f"roadmap_{_k}").ROADMAP

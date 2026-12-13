@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Pointer and Sliding Window Problems by Pattern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
+TYPE: Inter only, tight tracking on display sizes; headline set in a white-to-grey gradient.
+LIST: problems read like an issue list: round status circle, id, title, label pill, signal-bar difficulty.
+LAYOUT: blurred top bar, hero, pattern index panel, sticky filter bar, grouped list panels.
+*/
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#08090a);--panel:light-dark(#fbfbfc,#0f1011);--raise:light-dark(#f3f3f5,#16171a);
+--hover:light-dark(#f0f0f3,#18191c);--line:light-dark(#e6e6ea,#1f2023);--line2:light-dark(#d6d6dc,#2b2d31);
+--ink:light-dark(#18191b,#f7f8f8);--ink2:light-dark(#3c3f45,#d0d6e0);--mute:light-dark(#6b6f76,#8a8f98);--faint:light-dark(#9a9ea6,#62666d);
+--co:#5e6ad2;--coText:light-dark(#4f5bc4,#8f98ff);--coSoft:light-dark(#5e6ad21a,#5e6ad226);
+--zone:var(--raise);
+--e:light-dark(#2f9e6e,#4cb782);--m:light-dark(#c48a10,#f2c94c);--h:light-dark(#d9534f,#eb5757);
+--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03";overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.012em}
+a{color:var(--coText)}
+::selection{background:color-mix(in srgb,var(--co) 40%,transparent)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
+.top .sep{color:var(--faint)}
+.top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin-left:14px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.tabs a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:3px 10px;border-radius:5px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+@media(max-width:600px){.top .sep,.top .here{display:none}.tabs{margin-left:4px}}
+.theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.theme:hover{color:var(--ink);background:var(--hover)}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 70% at 50% -10%,color-mix(in srgb,var(--co) 22%,transparent),transparent 70%)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:18ch;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:20px 0 0;max-width:64ch;color:var(--mute);font-size:16px;line-height:1.65}
+.hero p a{color:var(--ink2);text-decoration-color:var(--line2);text-underline-offset:3px}
+.hero p b{color:var(--ink2);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}}
+
+/* pattern index */
+.index{padding-top:0}
+.index>.wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 14px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:0 28px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.5em;align-items:center;gap:14px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);min-height:38px}
+.bar:hover,.bar:focus-visible{background:var(--hover);color:var(--ink);outline:none}
+.bar .n{font-size:13.5px;line-height:1.35}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--faint)}
+.track{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px}
+.track i[style*="width:0.00%"]{display:none}
+.ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:12px 10px 0;padding-top:12px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--k)}
+
+/* filter bar */
+.tools{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:56px}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+input[type=search]{font:inherit;font-size:14px;padding:0 12px 0 32px;height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel) no-repeat 11px 50%/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);flex:1 1 240px;max-width:340px}
+input[type=search]::placeholder{color:var(--faint)}
+input[type=search]:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--coSoft)}
+.seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:13px;font-weight:500;height:28px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.btn{height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.btn:hover{background:var(--hover);color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);height:34px;padding:0 10px 0 8px;border:1px dashed var(--line2);border-radius:var(--r);cursor:pointer;user-select:none}
+label.chk:hover{color:var(--ink);background:var(--hover)}
+label.chk:has(input:checked){border-style:solid;border-color:color-mix(in srgb,var(--co) 55%,transparent);background:var(--coSoft);color:var(--ink)}
+.chk input{appearance:none;margin:0;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.chk input:checked{background:var(--co);border-color:var(--co)}
+.chk input:checked::after{content:"";width:8px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+:focus-visible{outline:2px solid var(--coText);outline-offset:2px}
+.stat{font-size:13px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){input[type=search],.btn,label.chk{height:44px}.seg button{height:38px}}
+
+/* grouped list */
+main.band{padding-top:20px}
+section.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;overflow:hidden;scroll-margin-top:120px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 18px;background:var(--raise);border-bottom:1px solid transparent}
+details[open]>summary{border-bottom-color:var(--line)}
+details>summary:hover{background:var(--hover)}
+details>summary::-webkit-details-marker{display:none}
+summary h2{font-size:15px;line-height:1.35;letter-spacing:-.006em;display:flex;align-items:baseline}
+summary h2::before{content:"";flex:none;width:0;height:0;margin:0 12px 2px 0;border-style:solid;border-width:4.5px 0 4.5px 6px;border-color:transparent transparent transparent var(--mute);transition:transform .15s;align-self:center}
+details[open] summary h2::before{transform:rotate(90deg)}
+summary .idea{color:var(--mute);font-size:13.5px;flex:1 1 300px}
+summary .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+td{padding:0 10px;height:44px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{color:var(--faint);width:4.6em;font-size:13px}
+td.ck{width:42px;padding-left:18px}
+td.t a{text-decoration:none;color:var(--ink);font-weight:500}
+td.t a:hover{color:var(--coText)}
+tr.done td.t a{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+td.ck input{appearance:none;margin:0;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-content:center;cursor:pointer;background:transparent}
+td.ck input:hover{border-color:var(--mute)}
+td.ck input:checked{background:var(--co);border-color:var(--co)}
+td.ck input:checked::after{content:"";width:9px;height:9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:1px 8px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:1px}
+.star::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--co)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);--b1:var(--faint);--b2:var(--faint);--b3:var(--faint)}
+.lv::before{content:"";width:14px;height:12px;flex:none;opacity:.95;
+background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 5px no-repeat,linear-gradient(var(--b2),var(--b2)) 5.5px 100%/3px 8.5px no-repeat,linear-gradient(var(--b3),var(--b3)) 11px 100%/3px 12px no-repeat}
+.lv.E{--b1:var(--e);--b2:var(--line2);--b3:var(--line2)}
+.lv.M{--b1:var(--m);--b2:var(--m);--b3:var(--line2)}
+.lv.H{--b1:var(--h);--b2:var(--h);--b3:var(--h)}
+td:has(>.lv){width:8.5em}
+.empty{color:var(--mute);padding:48px 0;text-align:center}
+.note{font-size:13px;color:var(--faint);max-width:75ch;margin-top:28px}
+@media(max-width:600px){td{font-size:13.5px;padding:6px 6px}td.id{width:3.4em}td.ck{padding-left:12px;width:32px}td.go{width:auto;padding-right:12px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em}.stat{margin-left:0;width:100%}.star{display:none}td:has(>.lv){width:auto}.lv{font-size:0;gap:0}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+.solve{font:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.solve:hover,tr:hover .solve{background:var(--co);border-color:var(--co);color:#fff}
+td.go{width:6.5em;text-align:right;padding-right:18px}
+.ext{font-size:12.5px;color:var(--faint);text-decoration:none;white-space:nowrap}
+.ext:hover{color:var(--ink2)}
+
+/* practice view */
+#pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#pr.on{display:flex}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,16px);min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prh h2{font-size:16px;flex:1 1 260px;letter-spacing:-.01em}
+.prh a{color:var(--mute);font-size:13px;text-decoration:none}
+.prh a:hover{color:var(--ink)}
+.prh .x{font:inherit;font-size:13px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer}
+.prh .x:hover{color:var(--ink);background:var(--hover)}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
+.desc{overflow:auto;padding:24px max(3vw,16px);color:var(--ink2)}
+.prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
+.split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.35}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--co),var(--co));background-size:2px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--co);opacity:1}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
+.desc p{margin:0 0 14px;max-width:70ch}
+.desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
+.work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.edw:focus-within{border-color:color-mix(in srgb,var(--co) 70%,transparent);box-shadow:0 0 0 3px var(--coSoft)}
+.edw{--gw:3.4em}
+#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--faint);border-right:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
+#ed::selection{background:color-mix(in srgb,var(--co) 35%,transparent);color:transparent}
+#ed:focus,#ed:focus-visible{outline:none}
+#hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
+.tk{color:light-dark(#6e3fd0,#b4a2ff);font-weight:500}.ts{color:light-dark(#2f8a5b,#8fd6a8)}.tn{color:light-dark(#b3661a,#f5b97a)}
+.tc{color:var(--faint);font-style:italic}.tb{color:light-dark(#1f7a94,#7fd0e3)}.tf{color:light-dark(#4f5bc4,#a3abff);font-weight:500}
+.td{color:light-dark(#b0306a,#f59ac4)}.tv{color:light-dark(#c2410c,#ffab85)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+.lang{font:inherit;font-size:13px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);cursor:pointer}
+.run{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:var(--raise);color:var(--ink2)}
+.run:hover{color:var(--ink);background:var(--hover)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.run.pri:hover{background:color-mix(in srgb,var(--co) 88%,#fff)}
+.run:disabled{opacity:.55;cursor:progress}
+@media(pointer:coarse){.lang,.run{height:44px}}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;font-size:14px;min-height:140px}
+.verdict{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.ok{color:var(--e)}.bad{color:var(--h)}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case pre{margin:4px 0 0;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--faint);font-size:12.5px}
+.muted{color:var(--mute)}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+</style>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Two pointers & sliding window</span>
+<nav class="tabs" aria-label="View"><a href="window.html" aria-current="page">Problems</a><a href="window-roadmap.html">Roadmap</a></nav>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<header class="band hero"><div class="wrap">
+<h1>391 two pointer and sliding window problems, sorted into 18 patterns</h1>
+<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/two-pointers/" target="_blank" rel="noopener noreferrer">Two Pointers</a> and <a href="https://leetcode.com/problem-list/sliding-window/" target="_blank" rel="noopener noreferrer">Sliding Window</a> lists that isn't also tagged Dynamic Programming (those are on the DP page), filed under the technique that solves it. Problems labelled <b>Classic</b> are the ones to do first in each pattern. Problems with a <b>Solve</b> button (365 of 391) can be solved right here in Python or JavaScript, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
+</div></header>
+
+<section class="band index" aria-label="Pattern index"><div class="wrap">
+<div class="idx" id="idx"></div>
+<div class="legend"><span style="--k:var(--e)">Easy</span><span style="--k:var(--m)">Medium</span><span style="--k:var(--h)">Hard</span><span style="--k:transparent">Bar length = problems in pattern</span></div>
+</div></section>
+
+<div class="tools"><div class="wrap">
+<input type="search" id="q" placeholder="Search by title or number" aria-label="Search problems">
+<div class="seg" role="group" aria-label="Difficulty">
+<button data-d="" aria-pressed="true">All</button><button data-d="E" aria-pressed="false">Easy</button><button data-d="M" aria-pressed="false">Medium</button><button data-d="H" aria-pressed="false">Hard</button>
+</div>
+<label class="chk"><input type="checkbox" id="sv"> Solvable here</label>
+<label class="chk"><input type="checkbox" id="cl"> Classics only</label>
+<label class="chk"><input type="checkbox" id="hd"> Hide done</label>
+<button class="btn" id="tg">Collapse all</button>
+<span class="stat" id="st"></span>
+</div></div>
+
+<main class="band" style="padding-top:12px"><div class="wrap" id="list"></div>
+<div class="wrap"><p class="note">Patterns are ordered from basic to advanced and are my own grouping by solution technique; many problems mix two patterns and sit under the main one. Problems numbered roughly 3300 and above are newer, and their placement is a best guess from the title. Problems shared with other pages reuse the same write-ups. The in-page problems are my own write-ups, with my own tests checked against reference solutions; their input limits are often smaller than LeetCode's.</p></div>
+</main>
+
+<div id="pr" role="dialog" aria-modal="true" aria-labelledby="prt">
+<div class="prh"><h2 id="prt"></h2><span id="prl" class="lv"></span><a id="prx" href="#" target="_blank" rel="noopener noreferrer">Open on LeetCode ↗</a><button class="x" id="prc">Close (Esc)</button></div>
+<div class="prb">
+<div class="desc" id="prd"></div>
+<div class="split" id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="prd" aria-label="Resize the problem description" aria-valuemin="0" aria-valuemax="75" title="Drag to resize · double-click to hide or show the description"></div>
+<div class="work">
+<div class="edw"><pre id="ln" aria-hidden="true"></pre><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your solution in Python"></textarea></div>
+<div class="bar2"><select class="lang" id="lang" aria-label="Language"><option value="py">Python 3</option><option value="js">JavaScript</option></select><button class="run" id="brun">Run examples</button><button class="run pri" id="bsub">Submit</button><button class="run" id="brst">Reset code</button><span class="hint"><span id="pys"></span> · Ctrl+Enter runs · Tab indents · <span id="lhint">print()</span> shows below</span></div>
+<div id="out" aria-live="polite"><p class="muted">Write your solution, then Run the examples or Submit against all tests.</p></div>
+</div></div></div>
+
+<script>
+{
+const P=[[3, "Longest Substring Without Repeating Characters", 0, "M", "VAR", "longest-substring-without-repeating-characters", 1], [11, "Container With Most Water", 0, "M", "OPP", "container-with-most-water", 1], [15, "3Sum", 0, "M", "KSUM", "3sum", 1], [16, "3Sum Closest", 0, "M", "KSUM", "3sum-closest", 1], [18, "4Sum", 0, "M", "KSUM", "4sum", 1], [19, "Remove Nth Node From End of List", 0, "M", "FAST", "remove-nth-node-from-end-of-list", 1], [26, "Remove Duplicates from Sorted Array", 0, "E", "INPL", "remove-duplicates-from-sorted-array", 1], [27, "Remove Element", 0, "E", "INPL", "remove-element", 1], [28, "Find the Index of the First Occurrence in a String", 0, "E", "STRM", "find-the-index-of-the-first-occurrence-in-a-string", 1], [30, "Substring with Concatenation of All Words", 0, "H", "FIX", "substring-with-concatenation-of-all-words", 0], [31, "Next Permutation", 0, "M", "PERM", "next-permutation", 1], [61, "Rotate List", 0, "M", "FAST", "rotate-list", 0], [75, "Sort Colors", 0, "M", "PART", "sort-colors", 1], [76, "Minimum Window Substring", 0, "H", "MINW", "minimum-window-substring", 1], [80, "Remove Duplicates from Sorted Array II", 0, "M", "INPL", "remove-duplicates-from-sorted-array-ii", 1], [82, "Remove Duplicates from Sorted List II", 0, "M", "INPL", "remove-duplicates-from-sorted-list-ii", 0], [86, "Partition List", 0, "M", "PART", "partition-list", 1], [88, "Merge Sorted Array", 0, "E", "MERGE", "merge-sorted-array", 1], [125, "Valid Palindrome", 0, "E", "PAL", "valid-palindrome", 1], [141, "Linked List Cycle", 0, "E", "FAST", "linked-list-cycle", 1], [142, "Linked List Cycle II", 0, "M", "FAST", "linked-list-cycle-ii", 1], [143, "Reorder List", 0, "M", "FAST", "reorder-list", 0], [148, "Sort List", 0, "M", "MERGE", "sort-list", 0], [151, "Reverse Words in a String", 0, "M", "PAL", "reverse-words-in-a-string", 0], [159, "Longest Substring with At Most Two Distinct Characters", 0, "M", "VAR", "longest-substring-with-at-most-two-distinct-characters", 0], [160, "Intersection of Two Linked Lists", 0, "E", "FAST", "intersection-of-two-linked-lists", 0], [161, "One Edit Distance", 0, "M", "MERGE", "one-edit-distance", 0], [165, "Compare Version Numbers", 0, "M", "MERGE", "compare-version-numbers", 0], [167, "Two Sum II - Input Array Is Sorted", 0, "M", "OPP", "two-sum-ii-input-array-is-sorted", 1], [170, "Two Sum III - Data structure design", 0, "E", "OPP", "two-sum-iii-data-structure-design", 0], [186, "Reverse Words in a String II", 0, "M", "PAL", "reverse-words-in-a-string-ii", 0], [187, "Repeated DNA Sequences", 0, "M", "FIX", "repeated-dna-sequences", 0], [189, "Rotate Array", 0, "M", "PAL", "rotate-array", 1], [202, "Happy Number", 0, "E", "FAST", "happy-number", 0], [209, "Minimum Size Subarray Sum", 0, "M", "MINW", "minimum-size-subarray-sum", 1], [219, "Contains Duplicate II", 0, "E", "FIX", "contains-duplicate-ii", 0], [220, "Contains Duplicate III", 0, "H", "MONOQ", "contains-duplicate-iii", 0], [234, "Palindrome Linked List", 0, "E", "FAST", "palindrome-linked-list", 0], [239, "Sliding Window Maximum", 0, "H", "MONOQ", "sliding-window-maximum", 1], [244, "Shortest Word Distance II", 0, "M", "MERGE", "shortest-word-distance-ii", 0], [246, "Strobogrammatic Number", 0, "E", "PAL", "strobogrammatic-number", 0], [251, "Flatten 2D Vector", 0, "M", "MERGE", "flatten-2d-vector", 0], [253, "Meeting Rooms II", 0, "M", "MERGE", "meeting-rooms-ii", 0], [259, "3Sum Smaller", 0, "M", "KSUM", "3sum-smaller", 0], [272, "Closest Binary Search Tree Value II", 0, "H", "OPP", "closest-binary-search-tree-value-ii", 0], [277, "Find the Celebrity", 0, "M", "OPP", "find-the-celebrity", 0], [283, "Move Zeroes", 0, "E", "INPL", "move-zeroes", 1], [287, "Find the Duplicate Number", 0, "M", "FAST", "find-the-duplicate-number", 1], [295, "Find Median from Data Stream", 0, "H", "MONOQ", "find-median-from-data-stream", 0], [321, "Create Maximum Number", 0, "H", "MERGE", "create-maximum-number", 0], [340, "Longest Substring with At Most K Distinct Characters", 0, "M", "VAR", "longest-substring-with-at-most-k-distinct-characters", 1], [344, "Reverse String", 0, "E", "PAL", "reverse-string", 1], [345, "Reverse Vowels of a String", 0, "E", "PAL", "reverse-vowels-of-a-string", 0], [349, "Intersection of Two Arrays", 0, "E", "MERGE", "intersection-of-two-arrays", 1], [350, "Intersection of Two Arrays II", 0, "E", "MERGE", "intersection-of-two-arrays-ii", 0], [360, "Sort Transformed Array", 0, "M", "OPP", "sort-transformed-array", 0], [395, "Longest Substring with At Least K Repeating Characters", 0, "M", "VAR", "longest-substring-with-at-least-k-repeating-characters", 0], [408, "Valid Word Abbreviation", 0, "E", "MERGE", "valid-word-abbreviation", 0], [424, "Longest Repeating Character Replacement", 0, "M", "VAR", "longest-repeating-character-replacement", 1], [438, "Find All Anagrams in a String", 0, "M", "FIX", "find-all-anagrams-in-a-string", 1], [443, "String Compression", 0, "M", "INPL", "string-compression", 1], [455, "Assign Cookies", 0, "E", "GREEDY", "assign-cookies", 1], [457, "Circular Array Loop", 0, "M", "FAST", "circular-array-loop", 0], [475, "Heaters", 0, "M", "MERGE", "heaters", 0], [480, "Sliding Window Median", 0, "H", "MONOQ", "sliding-window-median", 1], [481, "Magical String", 0, "M", "INPL", "magical-string", 0], [522, "Longest Uncommon Subsequence II", 0, "M", "MERGE", "longest-uncommon-subsequence-ii", 0], [524, "Longest Word in Dictionary through Deleting", 0, "M", "MERGE", "longest-word-in-dictionary-through-deleting", 0], [532, "K-diff Pairs in an Array", 0, "M", "OPP", "k-diff-pairs-in-an-array", 0], [541, "Reverse String II", 0, "E", "PAL", "reverse-string-ii", 0], [556, "Next Greater Element III", 0, "M", "PERM", "next-greater-element-iii", 1], [557, "Reverse Words in a String III", 0, "E", "PAL", "reverse-words-in-a-string-iii", 0], [567, "Permutation in String", 0, "M", "FIX", "permutation-in-string", 1], [581, "Shortest Unsorted Continuous Subarray", 0, "M", "PAL", "shortest-unsorted-continuous-subarray", 0], [594, "Longest Harmonious Subsequence", 0, "E", "VAR", "longest-harmonious-subsequence", 0], [611, "Valid Triangle Number", 0, "M", "KSUM", "valid-triangle-number", 1], [632, "Smallest Range Covering Elements from K Lists", 0, "H", "MINW", "smallest-range-covering-elements-from-k-lists", 1], [633, "Sum of Square Numbers", 0, "M", "OPP", "sum-of-square-numbers", 0], [643, "Maximum Average Subarray I", 0, "E", "FIX", "maximum-average-subarray-i", 1], [653, "Two Sum IV - Input is a BST", 0, "E", "OPP", "two-sum-iv-input-is-a-bst", 0], [658, "Find K Closest Elements", 0, "M", "OPP", "find-k-closest-elements", 0], [680, "Valid Palindrome II", 0, "E", "PAL", "valid-palindrome-ii", 1], [683, "K Empty Slots", 0, "H", "MONOQ", "k-empty-slots", 0], [696, "Count Binary Substrings", 0, "E", "RUNS", "count-binary-substrings", 1], [713, "Subarray Product Less Than K", 0, "M", "ATMOST", "subarray-product-less-than-k", 1], [719, "Find K-th Smallest Pair Distance", 0, "H", "BSRCH", "find-k-th-smallest-pair-distance", 1], [723, "Candy Crush", 0, "M", "INPL", "candy-crush", 0], [763, "Partition Labels", 0, "M", "GREEDY", "partition-labels", 1], [777, "Swap Adjacent in LR String", 0, "M", "MERGE", "swap-adjacent-in-lr-string", 0], [786, "K-th Smallest Prime Fraction", 0, "M", "BSRCH", "k-th-smallest-prime-fraction", 1], [795, "Number of Subarrays with Bounded Maximum", 0, "M", "ATMOST", "number-of-subarrays-with-bounded-maximum", 0], [809, "Expressive Words", 0, "M", "RUNS", "expressive-words", 0], [821, "Shortest Distance to a Character", 0, "E", "ADV", "shortest-distance-to-a-character", 0], [825, "Friends Of Appropriate Ages", 0, "M", "VAR", "friends-of-appropriate-ages", 0], [826, "Most Profit Assigning Work", 0, "M", "GREEDY", "most-profit-assigning-work", 0], [832, "Flipping an Image", 0, "E", "PAL", "flipping-an-image", 0], [844, "Backspace String Compare", 0, "E", "MERGE", "backspace-string-compare", 1], [862, "Shortest Subarray with Sum at Least K", 0, "H", "MONOQ", "shortest-subarray-with-sum-at-least-k", 1], [870, "Advantage Shuffle", 0, "M", "GREEDY", "advantage-shuffle", 1], [876, "Middle of the Linked List", 0, "E", "FAST", "middle-of-the-linked-list", 1], [881, "Boats to Save People", 0, "M", "OPP", "boats-to-save-people", 1], [904, "Fruit Into Baskets", 0, "M", "VAR", "fruit-into-baskets", 1], [905, "Sort Array By Parity", 0, "E", "PART", "sort-array-by-parity", 1], [917, "Reverse Only Letters", 0, "E", "PAL", "reverse-only-letters", 0], [922, "Sort Array By Parity II", 0, "E", "PART", "sort-array-by-parity-ii", 0], [923, "3Sum With Multiplicity", 0, "M", "KSUM", "3sum-with-multiplicity", 0], [925, "Long Pressed Name", 0, "E", "RUNS", "long-pressed-name", 1], [930, "Binary Subarrays With Sum", 0, "M", "ATMOST", "binary-subarrays-with-sum", 1], [942, "DI String Match", 0, "E", "GREEDY", "di-string-match", 0], [948, "Bag of Tokens", 0, "M", "GREEDY", "bag-of-tokens", 1], [962, "Maximum Width Ramp", 0, "M", "ADV", "maximum-width-ramp", 1], [969, "Pancake Sorting", 0, "M", "PERM", "pancake-sorting", 0], [977, "Squares of a Sorted Array", 0, "E", "OPP", "squares-of-a-sorted-array", 1], [986, "Interval List Intersections", 0, "M", "MERGE", "interval-list-intersections", 1], [992, "Subarrays with K Different Integers", 0, "H", "ATMOST", "subarrays-with-k-different-integers", 1], [995, "Minimum Number of K Consecutive Bit Flips", 0, "H", "FIX", "minimum-number-of-k-consecutive-bit-flips", 0], [1004, "Max Consecutive Ones III", 0, "M", "VAR", "max-consecutive-ones-iii", 1], [1016, "Binary String With Substrings Representing 1 To N", 0, "M", "STRM", "binary-string-with-substrings-representing-1-to-n", 0], [1023, "Camelcase Matching", 0, "M", "MERGE", "camelcase-matching", 0], [1040, "Moving Stones Until Consecutive II", 0, "M", "VAR", "moving-stones-until-consecutive-ii", 0], [1044, "Longest Duplicate Substring", 0, "H", "STRM", "longest-duplicate-substring", 1], [1052, "Grumpy Bookstore Owner", 0, "M", "FIX", "grumpy-bookstore-owner", 0], [1055, "Shortest Way to Form String", 0, "M", "MERGE", "shortest-way-to-form-string", 0], [1089, "Duplicate Zeros", 0, "E", "INPL", "duplicate-zeros", 0], [1099, "Two Sum Less Than K", 0, "E", "OPP", "two-sum-less-than-k", 0], [1100, "Find K-Length Substrings With No Repeated Characters", 0, "M", "FIX", "find-k-length-substrings-with-no-repeated-characters", 0], [1151, "Minimum Swaps to Group All 1's Together", 0, "M", "FIX", "minimum-swaps-to-group-all-1s-together", 0], [1156, "Swap For Longest Repeated Character Substring", 0, "M", "RUNS", "swap-for-longest-repeated-character-substring", 0], [1163, "Last Substring in Lexicographical Order", 0, "H", "STRM", "last-substring-in-lexicographical-order", 0], [1176, "Diet Plan Performance", 0, "E", "FIX", "diet-plan-performance", 0], [1208, "Get Equal Substrings Within Budget", 0, "M", "VAR", "get-equal-substrings-within-budget", 0], [1214, "Two Sum BSTs", 0, "M", "OPP", "two-sum-bsts", 0], [1229, "Meeting Scheduler", 0, "M", "MERGE", "meeting-scheduler", 0], [1234, "Replace the Substring for Balanced String", 0, "M", "MINW", "replace-the-substring-for-balanced-string", 0], [1237, "Find Positive Integer Solution for a Given Equation", 0, "M", "OPP", "find-positive-integer-solution-for-a-given-equation", 0], [1248, "Count Number of Nice Subarrays", 0, "M", "ATMOST", "count-number-of-nice-subarrays", 1], [1265, "Print Immutable Linked List in Reverse", 0, "M", "ADV", "print-immutable-linked-list-in-reverse", 0], [1297, "Maximum Number of Occurrences of a Substring", 0, "M", "FIX", "maximum-number-of-occurrences-of-a-substring", 0], [1332, "Remove Palindromic Subsequences", 0, "E", "PAL", "remove-palindromic-subsequences", 0], [1343, "Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold", 0, "M", "FIX", "number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold", 0], [1346, "Check If N and Its Double Exist", 0, "E", "OPP", "check-if-n-and-its-double-exist", 0], [1358, "Number of Substrings Containing All Three Characters", 0, "M", "ATMOST", "number-of-substrings-containing-all-three-characters", 0], [1385, "Find the Distance Value Between Two Arrays", 0, "E", "MERGE", "find-the-distance-value-between-two-arrays", 0], [1423, "Maximum Points You Can Obtain from Cards", 0, "M", "FIX", "maximum-points-you-can-obtain-from-cards", 0], [1438, "Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit", 0, "M", "MONOQ", "longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit", 1], [1455, "Check If a Word Occurs As a Prefix of Any Word in a Sentence", 0, "E", "MERGE", "check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence", 0], [1456, "Maximum Number of Vowels in a Substring of Given Length", 0, "M", "FIX", "maximum-number-of-vowels-in-a-substring-of-given-length", 1], [1471, "The k Strongest Values in an Array", 0, "M", "OPP", "the-k-strongest-values-in-an-array", 0], [1498, "Number of Subsequences That Satisfy the Given Sum Condition", 0, "M", "OPP", "number-of-subsequences-that-satisfy-the-given-sum-condition", 0], [1499, "Max Value of Equation", 0, "H", "MONOQ", "max-value-of-equation", 0], [1508, "Range Sum of Sorted Subarray Sums", 0, "M", "BSRCH", "range-sum-of-sorted-subarray-sums", 0], [1570, "Dot Product of Two Sparse Vectors", 0, "M", "MERGE", "dot-product-of-two-sparse-vectors", 0], [1574, "Shortest Subarray to be Removed to Make Array Sorted", 0, "M", "ADV", "shortest-subarray-to-be-removed-to-make-array-sorted", 1], [1577, "Number of Ways Where Square of Number Is Equal to Product of Two Numbers", 0, "M", "KSUM", "number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers", 0], [1610, "Maximum Number of Visible Points", 0, "H", "VAR", "maximum-number-of-visible-points", 0], [1616, "Split Two Strings to Make Palindrome", 0, "M", "PAL", "split-two-strings-to-make-palindrome", 0], [1634, "Add Two Polynomials Represented as Linked Lists", 0, "M", "MERGE", "add-two-polynomials-represented-as-linked-lists", 0], [1650, "Lowest Common Ancestor of a Binary Tree III", 0, "M", "FAST", "lowest-common-ancestor-of-a-binary-tree-iii", 0], [1652, "Defuse the Bomb", 0, "E", "FIX", "defuse-the-bomb", 0], [1658, "Minimum Operations to Reduce X to Zero", 0, "M", "VAR", "minimum-operations-to-reduce-x-to-zero", 0], [1679, "Max Number of K-Sum Pairs", 0, "M", "OPP", "max-number-of-k-sum-pairs", 0], [1695, "Maximum Erasure Value", 0, "M", "VAR", "maximum-erasure-value", 0], [1697, "Checking Existence of Edge Length Limited Paths", 0, "H", "ADV", "checking-existence-of-edge-length-limited-paths", 0], [1703, "Minimum Adjacent Swaps for K Consecutive Ones", 0, "H", "FIX", "minimum-adjacent-swaps-for-k-consecutive-ones", 0], [1712, "Ways to Split Array Into Three Subarrays", 0, "M", "BSRCH", "ways-to-split-array-into-three-subarrays", 0], [1721, "Swapping Nodes in a Linked List", 0, "M", "FAST", "swapping-nodes-in-a-linked-list", 0], [1750, "Minimum Length of String After Deleting Similar Ends", 0, "M", "PAL", "minimum-length-of-string-after-deleting-similar-ends", 0], [1754, "Largest Merge Of Two Strings", 0, "M", "MERGE", "largest-merge-of-two-strings", 0], [1763, "Longest Nice Substring", 0, "E", "ADV", "longest-nice-substring", 0], [1764, "Form Array by Concatenating Subarrays of Another Array", 0, "M", "MERGE", "form-array-by-concatenating-subarrays-of-another-array", 0], [1768, "Merge Strings Alternately", 0, "E", "MERGE", "merge-strings-alternately", 0], [1782, "Count Pairs Of Nodes", 0, "H", "OPP", "count-pairs-of-nodes", 0], [1793, "Maximum Score of a Good Subarray", 0, "H", "GREEDY", "maximum-score-of-a-good-subarray", 0], [1813, "Sentence Similarity III", 0, "M", "PAL", "sentence-similarity-iii", 0], [1826, "Faulty Sensor", 0, "E", "MERGE", "faulty-sensor", 0], [1838, "Frequency of the Most Frequent Element", 0, "M", "VAR", "frequency-of-the-most-frequent-element", 0], [1839, "Longest Substring Of All Vowels in Order", 0, "M", "RUNS", "longest-substring-of-all-vowels-in-order", 0], [1842, "Next Palindrome Using Same Digits", 0, "H", "PERM", "next-palindrome-using-same-digits", 0], [1850, "Minimum Adjacent Swaps to Reach the Kth Smallest Number", 0, "M", "PERM", "minimum-adjacent-swaps-to-reach-the-kth-smallest-number", 0], [1852, "Distinct Numbers in Each Subarray", 0, "M", "FIX", "distinct-numbers-in-each-subarray", 0], [1855, "Maximum Distance Between a Pair of Values", 0, "M", "MERGE", "maximum-distance-between-a-pair-of-values", 0], [1861, "Rotating the Box", 0, "M", "INPL", "rotating-the-box", 0], [1868, "Product of Two Run-Length Encoded Arrays", 0, "M", "MERGE", "product-of-two-run-length-encoded-arrays", 0], [1876, "Substrings of Size Three with Distinct Characters", 0, "E", "FIX", "substrings-of-size-three-with-distinct-characters", 0], [1877, "Minimize Maximum Pair Sum in Array", 0, "M", "GREEDY", "minimize-maximum-pair-sum-in-array", 0], [1885, "Count Pairs in Two Arrays", 0, "M", "OPP", "count-pairs-in-two-arrays", 0], [1898, "Maximum Number of Removable Characters", 0, "M", "BSRCH", "maximum-number-of-removable-characters", 0], [1918, "Kth Smallest Subarray Sum", 0, "M", "BSRCH", "kth-smallest-subarray-sum", 0], [1956, "Minimum Time For K Virus Variants to Spread", 0, "H", "BSRCH", "minimum-time-for-k-virus-variants-to-spread", 0], [1960, "Maximum Product of the Length of Two Palindromic Substrings", 0, "H", "STRM", "maximum-product-of-the-length-of-two-palindromic-substrings", 0], [1961, "Check If String Is a Prefix of Array", 0, "E", "MERGE", "check-if-string-is-a-prefix-of-array", 0], [1963, "Minimum Number of Swaps to Make the String Balanced", 0, "M", "GREEDY", "minimum-number-of-swaps-to-make-the-string-balanced", 0], [1984, "Minimum Difference Between Highest and Lowest of K Scores", 0, "E", "FIX", "minimum-difference-between-highest-and-lowest-of-k-scores", 0], [1989, "Maximum Number of People That Can Be Caught in Tag", 0, "M", "GREEDY", "maximum-number-of-people-that-can-be-caught-in-tag", 0], [2000, "Reverse Prefix of Word", 0, "E", "PAL", "reverse-prefix-of-word", 0], [2009, "Minimum Number of Operations to Make Array Continuous", 0, "H", "VAR", "minimum-number-of-operations-to-make-array-continuous", 0], [2014, "Longest Subsequence Repeated k Times", 0, "H", "ADV", "longest-subsequence-repeated-k-times", 0], [2024, "Maximize the Confusion of an Exam", 0, "M", "VAR", "maximize-the-confusion-of-an-exam", 0], [2046, "Sort Linked List Already Sorted Using Absolute Values", 0, "M", "ADV", "sort-linked-list-already-sorted-using-absolute-values", 0], [2067, "Number of Equal Count Substrings", 0, "M", "FIX", "number-of-equal-count-substrings", 0], [2071, "Maximum Number of Tasks You Can Assign", 0, "H", "BSRCH", "maximum-number-of-tasks-you-can-assign", 0], [2090, "K Radius Subarray Averages", 0, "M", "FIX", "k-radius-subarray-averages", 0], [2095, "Delete the Middle Node of a Linked List", 0, "M", "FAST", "delete-the-middle-node-of-a-linked-list", 0], [2105, "Watering Plants II", 0, "M", "OPP", "watering-plants-ii", 0], [2106, "Maximum Fruits Harvested After at Most K Steps", 0, "H", "VAR", "maximum-fruits-harvested-after-at-most-k-steps", 0], [2107, "Number of Unique Flavors After Sharing K Candies", 0, "M", "FIX", "number-of-unique-flavors-after-sharing-k-candies", 0], [2108, "Find First Palindromic String in the Array", 0, "E", "PAL", "find-first-palindromic-string-in-the-array", 0], [2109, "Adding Spaces to a String", 0, "M", "MERGE", "adding-spaces-to-a-string", 0], [2122, "Recover the Original Array", 0, "H", "GREEDY", "recover-the-original-array", 0], [2130, "Maximum Twin Sum of a Linked List", 0, "M", "FAST", "maximum-twin-sum-of-a-linked-list", 0], [2134, "Minimum Swaps to Group All 1's Together II", 0, "M", "FIX", "minimum-swaps-to-group-all-1s-together-ii", 0], [2149, "Rearrange Array Elements by Sign", 0, "M", "PART", "rearrange-array-elements-by-sign", 0], [2156, "Find Substring With Given Hash Value", 0, "H", "FIX", "find-substring-with-given-hash-value", 0], [2161, "Partition Array According to Given Pivot", 0, "M", "PART", "partition-array-according-to-given-pivot", 0], [2193, "Minimum Number of Moves to Make Palindrome", 0, "H", "PAL", "minimum-number-of-moves-to-make-palindrome", 0], [2200, "Find All K-Distant Indices in an Array", 0, "E", "FIX", "find-all-k-distant-indices-in-an-array", 0], [2234, "Maximum Total Beauty of the Gardens", 0, "H", "BSRCH", "maximum-total-beauty-of-the-gardens", 0], [2260, "Minimum Consecutive Cards to Pick Up", 0, "M", "VAR", "minimum-consecutive-cards-to-pick-up", 0], [2269, "Find the K-Beauty of a Number", 0, "E", "FIX", "find-the-k-beauty-of-a-number", 0], [2271, "Maximum White Tiles Covered by a Carpet", 0, "M", "VAR", "maximum-white-tiles-covered-by-a-carpet", 0], [2300, "Successful Pairs of Spells and Potions", 0, "M", "GREEDY", "successful-pairs-of-spells-and-potions", 0], [2302, "Count Subarrays With Score Less Than K", 0, "H", "ATMOST", "count-subarrays-with-score-less-than-k", 0], [2330, "Valid Palindrome IV", 0, "M", "PAL", "valid-palindrome-iv", 0], [2332, "The Latest Time to Catch a Bus", 0, "M", "MERGE", "the-latest-time-to-catch-a-bus", 0], [2337, "Move Pieces to Obtain a String", 0, "M", "MERGE", "move-pieces-to-obtain-a-string", 0], [2367, "Number of Arithmetic Triplets", 0, "E", "KSUM", "number-of-arithmetic-triplets", 0], [2379, "Minimum Recolors to Get K Consecutive Black Blocks", 0, "E", "FIX", "minimum-recolors-to-get-k-consecutive-black-blocks", 0], [2396, "Strictly Palindromic Number", 0, "M", "ADV", "strictly-palindromic-number", 0], [2398, "Maximum Number of Robots Within Budget", 0, "H", "MONOQ", "maximum-number-of-robots-within-budget", 0], [2401, "Longest Nice Subarray", 0, "M", "VAR", "longest-nice-subarray", 0], [2406, "Divide Intervals Into Minimum Number of Groups", 0, "M", "MERGE", "divide-intervals-into-minimum-number-of-groups", 0], [2410, "Maximum Matching of Players With Trainers", 0, "M", "GREEDY", "maximum-matching-of-players-with-trainers", 0], [2411, "Smallest Subarrays With Maximum Bitwise OR", 0, "M", "ADV", "smallest-subarrays-with-maximum-bitwise-or", 0], [2422, "Merge Operations to Turn Array Into a Palindrome", 0, "M", "PAL", "merge-operations-to-turn-array-into-a-palindrome", 0], [2441, "Largest Positive Integer That Exists With Its Negative", 0, "E", "OPP", "largest-positive-integer-that-exists-with-its-negative", 0], [2444, "Count Subarrays With Fixed Bounds", 0, "H", "ATMOST", "count-subarrays-with-fixed-bounds", 0], [2460, "Apply Operations to an Array", 0, "E", "INPL", "apply-operations-to-an-array", 0], [2461, "Maximum Sum of Distinct Subarrays With Length K", 0, "M", "FIX", "maximum-sum-of-distinct-subarrays-with-length-k", 0], [2462, "Total Cost to Hire K Workers", 0, "M", "GREEDY", "total-cost-to-hire-k-workers", 0], [2465, "Number of Distinct Averages", 0, "E", "OPP", "number-of-distinct-averages", 0], [2486, "Append Characters to String to Make Subsequence", 0, "M", "MERGE", "append-characters-to-string-to-make-subsequence", 0], [2491, "Divide Players Into Teams of Equal Skill", 0, "M", "OPP", "divide-players-into-teams-of-equal-skill", 0], [2503, "Maximum Number of Points From Grid Queries", 0, "H", "ADV", "maximum-number-of-points-from-grid-queries", 0], [2511, "Maximum Enemy Forts That Can Be Captured", 0, "E", "RUNS", "maximum-enemy-forts-that-can-be-captured", 0], [2516, "Take K of Each Character From Left and Right", 0, "M", "VAR", "take-k-of-each-character-from-left-and-right", 0], [2524, "Maximum Frequency Score of a Subarray", 0, "H", "FIX", "maximum-frequency-score-of-a-subarray", 0], [2528, "Maximize the Minimum Powered City", 0, "H", "BSRCH", "maximize-the-minimum-powered-city", 0], [2537, "Count the Number of Good Subarrays", 0, "M", "ATMOST", "count-the-number-of-good-subarrays", 0], [2540, "Minimum Common Value", 0, "E", "MERGE", "minimum-common-value", 0], [2555, "Maximize Win From Two Segments", 0, "M", "GREEDY", "maximize-win-from-two-segments", 0], [2562, "Find the Array Concatenation Value", 0, "E", "OPP", "find-the-array-concatenation-value", 0], [2563, "Count the Number of Fair Pairs", 0, "M", "OPP", "count-the-number-of-fair-pairs", 0], [2565, "Subsequence With the Minimum Score", 0, "H", "ADV", "subsequence-with-the-minimum-score", 0], [2570, "Merge Two 2D Arrays by Summing Values", 0, "E", "MERGE", "merge-two-2d-arrays-by-summing-values", 0], [2576, "Find the Maximum Number of Marked Indices", 0, "M", "GREEDY", "find-the-maximum-number-of-marked-indices", 0], [2592, "Maximize Greatness of an Array", 0, "M", "GREEDY", "maximize-greatness-of-an-array", 0], [2604, "Minimum Time to Eat All Grains", 0, "H", "BSRCH", "minimum-time-to-eat-all-grains", 0], [2653, "Sliding Subarray Beauty", 0, "M", "FIX", "sliding-subarray-beauty", 0], [2674, "Split a Circular Linked List", 0, "M", "FAST", "split-a-circular-linked-list", 0], [2697, "Lexicographically Smallest Palindrome", 0, "E", "PAL", "lexicographically-smallest-palindrome", 0], [2730, "Find the Longest Semi-Repetitive Substring", 0, "M", "VAR", "find-the-longest-semi-repetitive-substring", 0], [2743, "Count Substrings Without Repeating Character", 0, "M", "ATMOST", "count-substrings-without-repeating-character", 0], [2747, "Count Zero Request Servers", 0, "M", "GREEDY", "count-zero-request-servers", 0], [2760, "Longest Even Odd Subarray With Threshold", 0, "E", "RUNS", "longest-even-odd-subarray-with-threshold", 0], [2762, "Continuous Subarrays", 0, "M", "MONOQ", "continuous-subarrays", 0], [2779, "Maximum Beauty of an Array After Applying Operation", 0, "M", "VAR", "maximum-beauty-of-an-array-after-applying-operation", 0], [2781, "Length of the Longest Valid Substring", 0, "H", "VAR", "length-of-the-longest-valid-substring", 0], [2799, "Count Complete Subarrays in an Array", 0, "M", "ATMOST", "count-complete-subarrays-in-an-array", 0], [2824, "Count Pairs Whose Sum is Less than Target", 0, "E", "OPP", "count-pairs-whose-sum-is-less-than-target", 0], [2825, "Make String a Subsequence Using Cyclic Increments", 0, "M", "MERGE", "make-string-a-subsequence-using-cyclic-increments", 0], [2831, "Find the Longest Equal Subarray", 0, "M", "VAR", "find-the-longest-equal-subarray", 0], [2838, "Maximum Coins Heroes Can Collect", 0, "M", "GREEDY", "maximum-coins-heroes-can-collect", 0], [2841, "Maximum Sum of Almost Unique Subarray", 0, "M", "FIX", "maximum-sum-of-almost-unique-subarray", 0], [2856, "Minimum Array Length After Pair Removals", 0, "M", "GREEDY", "minimum-array-length-after-pair-removals", 0], [2868, "The Wording Game", 0, "H", "ADV", "the-wording-game", 0], [2875, "Minimum Size Subarray in Infinite Array", 0, "M", "MINW", "minimum-size-subarray-in-infinite-array", 0], [2903, "Find Indices With Index and Value Difference I", 0, "E", "ADV", "find-indices-with-index-and-value-difference-i", 0], [2904, "Shortest and Lexicographically Smallest Beautiful String", 0, "M", "MINW", "shortest-and-lexicographically-smallest-beautiful-string", 0], [2905, "Find Indices With Index and Value Difference II", 0, "M", "ADV", "find-indices-with-index-and-value-difference-ii", 0], [2932, "Maximum Strong Pair XOR I", 0, "E", "VAR", "maximum-strong-pair-xor-i", 0], [2935, "Maximum Strong Pair XOR II", 0, "H", "ADV", "maximum-strong-pair-xor-ii", 0], [2938, "Separate Black and White Balls", 0, "M", "PART", "separate-black-and-white-balls", 0], [2953, "Count Complete Substrings", 0, "H", "FIX", "count-complete-substrings", 0], [2958, "Length of Longest Subarray With at Most K Frequency", 0, "M", "VAR", "length-of-longest-subarray-with-at-most-k-frequency", 0], [2962, "Count Subarrays Where Max Element Appears at Least K Times", 0, "M", "ATMOST", "count-subarrays-where-max-element-appears-at-least-k-times", 0], [2968, "Apply Operations to Maximize Frequency Score", 0, "H", "BSRCH", "apply-operations-to-maximize-frequency-score", 0], [2970, "Count the Number of Incremovable Subarrays I", 0, "E", "ADV", "count-the-number-of-incremovable-subarrays-i", 0], [2972, "Count the Number of Incremovable Subarrays II", 0, "H", "ADV", "count-the-number-of-incremovable-subarrays-ii", 0], [2981, "Find Longest Special Substring That Occurs Thrice I", 0, "M", "RUNS", "find-longest-special-substring-that-occurs-thrice-i", 0], [2982, "Find Longest Special Substring That Occurs Thrice II", 0, "M", "RUNS", "find-longest-special-substring-that-occurs-thrice-ii", 0], [3006, "Find Beautiful Indices in the Given Array I", 0, "M", "STRM", "find-beautiful-indices-in-the-given-array-i", 0], [3008, "Find Beautiful Indices in the Given Array II", 0, "H", "STRM", "find-beautiful-indices-in-the-given-array-ii", 0], [3013, "Divide an Array Into Subarrays With Minimum Cost II", 0, "H", "MONOQ", "divide-an-array-into-subarrays-with-minimum-cost-ii", 0], [3023, "Find Pattern in Infinite Stream I", 0, "M", "STRM", "find-pattern-in-infinite-stream-i", 0], [3037, "Find Pattern in Infinite Stream II", 0, "H", "STRM", "find-pattern-in-infinite-stream-ii", 0], [3069, "Distribute Elements Into Two Arrays I", 0, "E", "ADV", "distribute-elements-into-two-arrays-i", 0], [3086, "Minimum Moves to Pick K Ones", 0, "H", "ADV", "minimum-moves-to-pick-k-ones", 0], [3090, "Maximum Length Substring With Two Occurrences", 0, "E", "VAR", "maximum-length-substring-with-two-occurrences", 0], [3095, "Shortest Subarray With OR at Least K I", 0, "E", "MINW", "shortest-subarray-with-or-at-least-k-i", 0], [3097, "Shortest Subarray With OR at Least K II", 0, "M", "MINW", "shortest-subarray-with-or-at-least-k-ii", 0], [3132, "Find the Integer Added to Array II", 0, "M", "MERGE", "find-the-integer-added-to-array-ii", 0], [3134, "Find the Median of the Uniqueness Array", 0, "H", "BSRCH", "find-the-median-of-the-uniqueness-array", 0], [3191, "Minimum Operations to Make Binary Array Elements Equal to One I", 0, "M", "GREEDY", "minimum-operations-to-make-binary-array-elements-equal-to-one-i", 0], [3194, "Minimum Average of Smallest and Largest Elements", 0, "E", "OPP", "minimum-average-of-smallest-and-largest-elements", 0], [3206, "Alternating Groups I", 0, "E", "FIX", "alternating-groups-i", 0], [3208, "Alternating Groups II", 0, "M", "FIX", "alternating-groups-ii", 0], [3239, "Minimum Number of Flips to Make Binary Grid Palindromic I", 0, "M", "PAL", "minimum-number-of-flips-to-make-binary-grid-palindromic-i", 0], [3240, "Minimum Number of Flips to Make Binary Grid Palindromic II", 0, "M", "PAL", "minimum-number-of-flips-to-make-binary-grid-palindromic-ii", 0], [3254, "Find the Power of K-Size Subarrays I", 0, "M", "FIX", "find-the-power-of-k-size-subarrays-i", 0], [3255, "Find the Power of K-Size Subarrays II", 0, "M", "FIX", "find-the-power-of-k-size-subarrays-ii", 0], [3258, "Count Substrings That Satisfy K-Constraint I", 0, "E", "ATMOST", "count-substrings-that-satisfy-k-constraint-i", 0], [3261, "Count Substrings That Satisfy K-Constraint II", 0, "H", "ATMOST", "count-substrings-that-satisfy-k-constraint-ii", 0], [3297, "Count Substrings That Can Be Rearranged to Contain a String I", 0, "M", "ATMOST", "count-substrings-that-can-be-rearranged-to-contain-a-string-i", 0], [3298, "Count Substrings That Can Be Rearranged to Contain a String II", 0, "H", "ATMOST", "count-substrings-that-can-be-rearranged-to-contain-a-string-ii", 0], [3305, "Count of Substrings Containing Every Vowel and K Consonants I", 0, "M", "ATMOST", "count-of-substrings-containing-every-vowel-and-k-consonants-i", 0], [3306, "Count of Substrings Containing Every Vowel and K Consonants II", 0, "M", "ATMOST", "count-of-substrings-containing-every-vowel-and-k-consonants-ii", 0], [3318, "Find X-Sum of All K-Long Subarrays I", 0, "E", "FIX", "find-x-sum-of-all-k-long-subarrays-i", 0], [3321, "Find X-Sum of All K-Long Subarrays II", 0, "H", "MONOQ", "find-x-sum-of-all-k-long-subarrays-ii", 0], [3323, "Minimize Connected Groups by Inserting Interval", 0, "M", "VAR", "minimize-connected-groups-by-inserting-interval", 0], [3325, "Count Substrings With K-Frequency Characters I", 0, "M", "ATMOST", "count-substrings-with-k-frequency-characters-i", 0], [3329, "Count Substrings With K-Frequency Characters II", 0, "H", "ATMOST", "count-substrings-with-k-frequency-characters-ii", 0], [3346, "Maximum Frequency of an Element After Performing Operations I", 0, "M", "VAR", "maximum-frequency-of-an-element-after-performing-operations-i", 0], [3347, "Maximum Frequency of an Element After Performing Operations II", 0, "H", "VAR", "maximum-frequency-of-an-element-after-performing-operations-ii", 0], [3356, "Zero Array Transformation II", 0, "M", "GREEDY", "zero-array-transformation-ii", 0], [3362, "Zero Array Transformation III", 0, "M", "GREEDY", "zero-array-transformation-iii", 0], [3364, "Minimum Positive Sum Subarray ", 0, "E", "FIX", "minimum-positive-sum-subarray", 0], [3400, "Maximum Number of Matching Indices After Right Shifts", 0, "M", "STRM", "maximum-number-of-matching-indices-after-right-shifts", 0], [3403, "Find the Lexicographically Largest String From the Box I", 0, "M", "STRM", "find-the-lexicographically-largest-string-from-the-box-i", 0], [3406, "Find the Lexicographically Largest String From the Box II", 0, "H", "STRM", "find-the-lexicographically-largest-string-from-the-box-ii", 0], [3411, "Maximum Subarray With Equal Products", 0, "E", "VAR", "maximum-subarray-with-equal-products", 0], [3413, "Maximum Coins From K Consecutive Bags", 0, "M", "GREEDY", "maximum-coins-from-k-consecutive-bags", 0], [3420, "Count Non-Decreasing Subarrays After K Operations", 0, "H", "MONOQ", "count-non-decreasing-subarrays-after-k-operations", 0], [3422, "Minimum Operations to Make Subarray Elements Equal", 0, "M", "MONOQ", "minimum-operations-to-make-subarray-elements-equal", 0], [3439, "Reschedule Meetings for Maximum Free Time I", 0, "M", "FIX", "reschedule-meetings-for-maximum-free-time-i", 0], [3445, "Maximum Difference Between Even and Odd Frequency II", 0, "H", "ADV", "maximum-difference-between-even-and-odd-frequency-ii", 0], [3455, "Shortest Matching Substring", 0, "H", "STRM", "shortest-matching-substring", 0], [3460, "Longest Common Prefix After at Most One Removal", 0, "M", "MERGE", "longest-common-prefix-after-at-most-one-removal", 0], [3555, "Smallest Subarray to Sort in Every Sliding Window", 0, "M", "ADV", "smallest-subarray-to-sort-in-every-sliding-window", 0], [3584, "Maximum Product of First and Last Elements of a Subsequence", 0, "M", "ADV", "maximum-product-of-first-and-last-elements-of-a-subsequence", 0], [3589, "Count Prime-Gap Balanced Subarrays", 0, "M", "MONOQ", "count-prime-gap-balanced-subarrays", 0], [3633, "Earliest Finish Time for Land and Water Rides I", 0, "E", "GREEDY", "earliest-finish-time-for-land-and-water-rides-i", 0], [3634, "Minimum Removals to Balance Array", 0, "M", "VAR", "minimum-removals-to-balance-array", 0], [3635, "Earliest Finish Time for Land and Water Rides II", 0, "M", "GREEDY", "earliest-finish-time-for-land-and-water-rides-ii", 0], [3641, "Longest Semi-Repeating Subarray", 0, "M", "VAR", "longest-semi-repeating-subarray", 0], [3643, "Flip Square Submatrix Vertically", 0, "E", "PAL", "flip-square-submatrix-vertically", 0], [3645, "Maximum Total from Optimal Activation Order", 0, "M", "GREEDY", "maximum-total-from-optimal-activation-order", 0], [3649, "Number of Perfect Pairs", 0, "M", "OPP", "number-of-perfect-pairs", 0], [3652, "Best Time to Buy and Sell Stock using Strategy", 0, "M", "FIX", "best-time-to-buy-and-sell-stock-using-strategy", 0], [3667, "Sort Array By Absolute Value", 0, "E", "OPP", "sort-array-by-absolute-value", 0], [3672, "Sum of Weighted Modes in Subarrays", 0, "M", "MONOQ", "sum-of-weighted-modes-in-subarrays", 0], [3679, " Minimum Discards to Balance Inventory", 0, "M", "FIX", "minimum-discards-to-balance-inventory", 0], [3694, "Distinct Points Reachable After Substring Removal", 0, "M", "ADV", "distinct-points-reachable-after-substring-removal", 0], [3722, "Lexicographically Smallest String After Reverse", 0, "M", "PERM", "lexicographically-smallest-string-after-reverse", 0], [3730, "Maximum Calories Burnt from Jumps", 0, "M", "GREEDY", "maximum-calories-burnt-from-jumps", 0], [3734, "Lexicographically Smallest Palindromic Permutation Greater Than Target", 0, "H", "PERM", "lexicographically-smallest-palindromic-permutation-greater-than-target", 0], [3750, "Minimum Number of Flips to Reverse Binary String", 0, "E", "PAL", "minimum-number-of-flips-to-reverse-binary-string", 0], [3752, "Lexicographically Smallest Negated Permutation that Sums to Target", 0, "M", "PERM", "lexicographically-smallest-negated-permutation-that-sums-to-target", 0], [3766, "Minimum Operations to Make Binary Palindrome", 0, "M", "ADV", "minimum-operations-to-make-binary-palindrome", 0], [3768, "Minimum Inversion Count in Subarrays of Fixed Length", 0, "H", "ADV", "minimum-inversion-count-in-subarrays-of-fixed-length", 0], [3775, "Reverse Words With Same Vowel Count", 0, "M", "PAL", "reverse-words-with-same-vowel-count", 0], [3794, "Reverse String Prefix", 0, "E", "PAL", "reverse-string-prefix", 0], [3795, "Minimum Subarray Length With Distinct Sum At Least K", 0, "M", "MINW", "minimum-subarray-length-with-distinct-sum-at-least-k", 0], [3814, "Maximum Capacity Within Budget", 0, "M", "BSRCH", "maximum-capacity-within-budget", 0], [3823, "Reverse Letters Then Special Characters in a String", 0, "E", "PAL", "reverse-letters-then-special-characters-in-a-string", 0], [3845, "Maximum Subarray XOR with Bounded Range", 0, "H", "ADV", "maximum-subarray-xor-with-bounded-range", 0], [3851, "Maximum Requests Without Violating the Limit", 0, "M", "VAR", "maximum-requests-without-violating-the-limit", 0], [3859, "Count Subarrays With K Distinct Integers", 0, "H", "ATMOST", "count-subarrays-with-k-distinct-integers", 0], [3865, "Reverse K Subarrays", 0, "M", "PAL", "reverse-k-subarrays", 0], [3867, "Sum of GCD of Formed Pairs", 0, "M", "OPP", "sum-of-gcd-of-formed-pairs", 0], [3884, "First Matching Character From Both Ends", 0, "E", "PAL", "first-matching-character-from-both-ends", 0], [3896, "Minimum Operations to Transform Array into Alternating Prime", 0, "M", "ADV", "minimum-operations-to-transform-array-into-alternating-prime", 0], [3936, "Minimum Swaps to Move Zeros to End", 0, "E", "INPL", "minimum-swaps-to-move-zeros-to-end", 0], [3940, "Limit Occurrences in Sorted Array", 0, "E", "INPL", "limit-occurrences-in-sorted-array", 0], [3969, "Valid Subarrays With Matching Sum Digits I", 0, "M", "ADV", "valid-subarrays-with-matching-sum-digits-i", 0], [3972, "Valid Subarrays With Matching Sum Digits II", 0, "H", "ADV", "valid-subarrays-with-matching-sum-digits-ii", 0], [3983, "Subsequence After One Replacement", 0, "M", "MERGE", "subsequence-after-one-replacement", 0], [3991, "Sort Array Using Prefix Reversals", 0, "M", "PERM", "sort-array-using-prefix-reversals", 0], [3992, "Rearrange String to Avoid Character Pair", 0, "E", "ADV", "rearrange-string-to-avoid-character-pair", 0], [3998, "Transform Binary String Using Subsequence Sort", 0, "M", "ADV", "transform-binary-string-using-subsequence-sort", 0], [3999, "Minimum Number of String Groups Through Transformations", 0, "H", "ADV", "minimum-number-of-string-groups-through-transformations", 0], [4001, "Aggregate Two Time Series", 0, "M", "MERGE", "aggregate-two-time-series", 0], [4014, "Minimum Total Price After Applying Discounts", 0, "M", "GREEDY", "minimum-total-price-after-applying-discounts", 0], [4026, "Maximum Gap Between Stations", 0, "M", "BSRCH", "maximum-gap-between-stations", 0], [4030, "Check ASCII Palindromic", 0, "E", "PAL", "check-ascii-palindromic", 0], [4032, "Longest Subarray With at Most K Distinct Prime Factors", 0, "M", "VAR", "longest-subarray-with-at-most-k-distinct-prime-factors", 0], [4033, "Valid K-Unique Subarrays I", 0, "H", "ADV", "valid-k-unique-subarrays-i", 0], [4042, "Valid K-Unique Subarrays II", 0, "H", "ADV", "valid-k-unique-subarrays-ii", 0], [4043, "Count Rotations With Exactly K Equal Adjacent Pairs", 0, "E", "STRM", "count-rotations-with-exactly-k-equal-adjacent-pairs", 0], [4044, "Count Good Cyclic Rotations", 0, "M", "STRM", "count-good-cyclic-rotations", 0], [4067, "Longest Subarray With Restricted Pair Sums", 0, "M", "VAR", "longest-subarray-with-restricted-pair-sums", 0], [4109, "Count Valid Suffix Sorts II", 0, "H", "ADV", "count-valid-suffix-sorts-ii", 0]];const C=[["PAL", "Reverse and compare from both ends", "Start one pointer at each end and walk them toward the middle, swapping or comparing as they meet."], ["INPL", "In-place read and write pointers", "A fast read pointer scans every item while a slow write pointer marks where the next kept item goes."], ["RUNS", "Runs of equal elements", "From the start of a group, move a second pointer to the end of the run of equal items, then handle the whole run at once."], ["OPP", "Pair sums on a sorted array", "In sorted order, move the left pointer up when the pair is too small and the right pointer down when it is too big."], ["MERGE", "Two sequences in step", "Keep one pointer in each sequence and advance the one that is behind, as in merging sorted lists or checking a subsequence."], ["PART", "Partition and Dutch flag", "Grow regions from the edges (less than, equal, greater than) and swap each item into its region in one pass."], ["FAST", "Fast and slow pointers", "Move one pointer faster or further ahead than the other to find a cycle, the middle, or the k-th node from the end."], ["GREEDY", "Sort, then match or sweep greedily", "Sort items or intervals, then pair from the ends or sweep left to right, making the locally best choice at each step."], ["KSUM", "Fix one, two pointers on the rest", "Sort, fix the first element of the tuple, and run a pair-sum two-pointer scan on the rest (3Sum, 4Sum, triangles)."], ["PERM", "Next permutation and lexicographic scans", "Scan from the right for the first place the order can improve, swap there, then reverse or rebuild the suffix."], ["FIX", "Fixed-size window", "Slide a window of length k: add the item that enters, remove the one that leaves, and update the answer."], ["VAR", "Longest valid window", "Extend the right end every step and move the left end only until the window is valid again; record the longest."], ["MINW", "Shortest covering window", "Grow the window until it covers what is needed, then shrink from the left while it still does; record the shortest."], ["ATMOST", "Counting subarrays and the at-most-k trick", "For each right end, every left end from the left pointer onward is valid; exactly k = at most k minus at most k - 1."], ["MONOQ", "Window with a deque, heap or sorted set", "Keep the window's items in a monotonic deque, two heaps or a sorted set to read its max, min or median quickly."], ["STRM", "String matching and rolling hashes", "Compare a pattern against a text with two pointers, a rolling hash, KMP or Z-function, sliding the match position along."], ["BSRCH", "Binary search on the answer with two pointers", "Guess the answer with binary search and check each guess with a linear two-pointer or window scan."], ["ADV", "Two pointers inside other techniques", "Two pointers or a window as one step in binary search, string hashing, greedy proofs, bit tricks or harder constructions."]];const S=[3, 11, 15, 16, 18, 19, 26, 27, 28, 30, 31, 61, 75, 76, 80, 82, 86, 88, 125, 141, 142, 143, 148, 151, 159, 161, 165, 167, 170, 186, 187, 189, 202, 209, 219, 220, 234, 239, 244, 246, 251, 253, 259, 272, 277, 283, 287, 295, 321, 340, 344, 345, 349, 350, 360, 395, 408, 424, 438, 443, 455, 457, 475, 480, 481, 522, 524, 532, 541, 556, 557, 567, 581, 594, 611, 632, 633, 643, 653, 658, 680, 683, 696, 713, 719, 723, 763, 777, 786, 795, 809, 821, 825, 826, 832, 844, 862, 870, 876, 881, 904, 905, 917, 922, 923, 925, 930, 942, 948, 962, 977, 986, 992, 995, 1004, 1016, 1023, 1040, 1044, 1052, 1055, 1089, 1099, 1100, 1151, 1156, 1163, 1176, 1208, 1214, 1229, 1234, 1237, 1248, 1265, 1297, 1332, 1343, 1346, 1358, 1385, 1423, 1438, 1455, 1456, 1471, 1498, 1499, 1508, 1570, 1574, 1577, 1610, 1616, 1634, 1650, 1652, 1658, 1679, 1695, 1697, 1703, 1712, 1721, 1750, 1754, 1763, 1764, 1768, 1782, 1793, 1813, 1826, 1838, 1839, 1842, 1850, 1852, 1855, 1861, 1868, 1876, 1877, 1885, 1898, 1918, 1956, 1960, 1961, 1963, 1984, 1989, 2000, 2009, 2014, 2024, 2046, 2067, 2071, 2090, 2095, 2105, 2106, 2107, 2108, 2109, 2122, 2130, 2134, 2149, 2156, 2161, 2193, 2200, 2234, 2260, 2269, 2271, 2300, 2302, 2330, 2332, 2337, 2367, 2379, 2396, 2398, 2401, 2406, 2410, 2411, 2422, 2441, 2444, 2460, 2461, 2462, 2465, 2486, 2491, 2503, 2511, 2516, 2524, 2528, 2537, 2540, 2555, 2562, 2563, 2565, 2570, 2576, 2592, 2604, 2653, 2674, 2697, 2730, 2743, 2747, 2760, 2762, 2779, 2781, 2799, 2824, 2825, 2831, 2838, 2841, 2856, 2868, 2875, 2903, 2904, 2905, 2932, 2935, 2938, 2953, 2958, 2962, 2968, 2970, 2972, 2981, 2982, 3006, 3008, 3013, 3069, 3086, 3090, 3095, 3097, 3132, 3134, 3191, 3194, 3206, 3208, 3239, 3240, 3254, 3255, 3258, 3261, 3297, 3298, 3305, 3306, 3318, 3321, 3323, 3325, 3329, 3346, 3347, 3356, 3362, 3364, 3400, 3403, 3406, 3411, 3413, 3420, 3422, 3439, 3445, 3455, 3460, 3555, 3584, 3589, 3633, 3634, 3635, 3641, 3643, 3645, 3649, 3652, 3667, 3672, 3679, 3694, 3722, 3730, 3734, 3750, 3752, 3766, 3768, 3775, 3794, 3795, 3814, 3823, 3845, 3859, 3867, 3884, 3896];
+const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
+thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()});
+
+const LV={E:"Easy",M:"Medium",H:"Hard"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let done={};try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(e){}};
+const by={};for(const p of P)(by[p[4]]=by[p[4]]||[]).push(p);
+const max=Math.max(...C.map(c=>by[c[0]].length));
+const state={q:"",d:"",cl:false,hd:false};
+
+document.getElementById("idx").innerHTML=C.map(([k,name])=>{
+  const a=by[k],n=a.length,f=d=>a.filter(p=>p[3]===d).length;
+  const w=x=>(x/max*100).toFixed(2)+"%";
+  return `<a class="bar" href="#c-${k}"><span class="n">${esc(name)}</span><span class="track"><i class="ie" style="width:${w(f("E"))}"></i><i class="im" style="width:${w(f("M"))}"></i><i class="ih" style="width:${w(f("H"))}"></i></span><span class="c">${n}</span></a>`}).join("");
+
+const list=document.getElementById("list");
+const SV=new Set(S);
+state.sv=false;
+const stat=()=>{let dn=0;for(const p of P)if(done[p[0]])dn++;return dn};
+function render(){
+  const q=state.q.trim().toLowerCase();let shown=0;
+  const html=C.map(([k,name,idea])=>{
+    const rows=by[k].filter(p=>(!state.d||p[3]===state.d)&&(!state.cl||p[6])&&(!state.sv||SV.has(p[0]))&&(!state.hd||!done[p[0]])&&(!q||p[1].toLowerCase().includes(q)||String(p[0])===q));
+    if(!rows.length)return"";
+    shown+=rows.length;
+    const d=by[k].filter(p=>done[p[0]]).length;
+    return `<section class="cat" id="c-${k}"><details open><summary><h2>${esc(name)}</h2><span class="idea">${esc(idea)}</span><span class="cnt">${rows.length} shown · ${d}/${by[k].length} done</span></summary>
+<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Difficulty</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer">${esc(p[1])}</a>${p[6]?'<span class="star">Classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:`<a class="ext" href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(p[1])} on LeetCode (opens in a new tab)">LeetCode ↗</a>`}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
+  list.innerHTML=html||'<p class="empty">No problems match. Clear the search or filters.</p>';
+  document.getElementById("st").textContent=`${shown} of ${P.length} shown · ${stat()} done`;
+}
+const setDone=(id,on)=>{if(on)done[id]=1;else delete done[id];save();
+  const tr=list.querySelector(`tr[data-row="${id}"]`);if(tr){tr.classList.toggle("done",on);const c=tr.querySelector("input");if(c)c.checked=on}
+  document.getElementById("st").textContent=document.getElementById("st").textContent.replace(/\d+ done$/,stat()+" done")};
+document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value;render()});
+for(const b of document.querySelectorAll(".seg button"))b.addEventListener("click",()=>{state.d=b.dataset.d;for(const x of document.querySelectorAll(".seg button"))x.setAttribute("aria-pressed",x===b);render()});
+document.getElementById("cl").addEventListener("change",e=>{state.cl=e.target.checked;render()});
+document.getElementById("sv").addEventListener("change",e=>{state.sv=e.target.checked;render()});
+document.getElementById("hd").addEventListener("change",e=>{state.hd=e.target.checked;render()});
+const tg=document.getElementById("tg");
+tg.addEventListener("click",()=>{const open=tg.textContent==="Expand all";for(const d of list.querySelectorAll("details"))d.open=open;tg.textContent=open?"Collapse all":"Expand all"});
+list.addEventListener("change",e=>{const c=e.target.closest("input[data-id]");if(c)setDone(c.dataset.id,c.checked)});
+list.addEventListener("click",e=>{const b=e.target.closest("[data-solve]");if(b)openP(+b.dataset.solve)});
+
+/* ---------- practice mode ---------- */
+const $=id=>document.getElementById(id);
+const pr=$("pr"),ed=$("ed"),out=$("out");
+let cur=null,lastFocus=null,runId=0,active=null;
+const DATA={},CATOF={};for(const p of P)CATOF[p[0]]=p[4];
+const getProblem=id=>{const c=CATOF[id];if(DATA[c])return Promise.resolve(DATA[c][id]);
+  return fetch(`wpractice/${c}.json`).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{DATA[c]=d;return d[id]})};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* language: Python (Pyodide) or JavaScript (a plain worker); code is saved per problem and per language */
+let lang=store.get("dpLang")==="js"?"js":"py";
+const LANGS={py:{name:"Python",key:"dpPy:",log:"print()"},js:{name:"JavaScript",key:"dpJs:",log:"console.log()"}};
+const codeKey=id=>LANGS[lang].key+id;
+const fmt=(v,max=400)=>{let s;try{s=JSON.stringify(v)}catch(e){s=String(v)}if(s===undefined)s="null";if(lang==="py")s=s.replace(/\bnull\b/g,"None").replace(/\btrue\b/g,"True").replace(/\bfalse\b/g,"False");return s.length>max?s.slice(0,max)+` … (${s.length.toLocaleString()} chars)`:s};
+const md=t=>t.split(/\n\n+/).map(p=>"<p>"+esc(p).replace(/`([^`]+)`/g,"<code>$1</code>")+"</p>").join("");
+const PYT={"number":"int","number[]":"List[int]","number[][]":"List[List[int]]","string":"str","string[]":"List[str]","string[][]":"List[List[str]]","boolean":"bool","boolean[]":"List[bool]","TreeNode":"Optional[TreeNode]","ListNode":"Optional[ListNode]"};
+function starter(d){
+  const usesTree=d.ret==="TreeNode"||d.params.some(p=>p[1]==="TreeNode");
+  const usesList=d.ret==="ListNode"||d.params.some(p=>p[1]==="ListNode");
+  if(lang==="js"){
+    const tree=(usesTree?"// TreeNode is provided: new TreeNode(val, left = null, right = null)\n":"")+(usesList?"// ListNode is provided: new ListNode(val, next = null)\n":"");
+    return tree+"/**\n"+d.params.map(([n,t])=>` * @param {${t}} ${n}\n`).join("")+` * @return {${d.cmp==="float"?"number":d.ret}}\n */\nvar ${d.fn} = function(${d.params.map(p=>p[0]).join(", ")}) {\n    \n};\n`;
+  }
+  const ret=d.cmp==="float"?"float":PYT[d.ret];
+  const tree=(usesTree?"# TreeNode is provided: TreeNode(val, left=None, right=None)\n":"")+(usesList?"# ListNode is provided: ListNode(val, next=None)\n":"");
+  return tree+`class Solution:\n    def ${d.fn}(self, ${d.params.map(([n,t])=>`${n}: ${PYT[t]}`).join(", ")}) -> ${ret}:\n        \n`;
+}
+/* put the saved (or starter) code for this problem and language in the editor, caret on the first blank body line */
+function loadCode(){if(!cur)return;ed.value=store.get(codeKey(cur.id))||starter(cur.d);hl();ed.focus();
+  const m=/\n( +)\n/.exec(ed.value),k=m?m.index+1+m[1].length:0;ed.setSelectionRange(k,k);histReset()}
+function descHTML(d){
+  const ex=d.tests.slice(0,d.ex).map((t,i)=>`<div class="ex"><b>Example ${i+1}</b>\n${esc(d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j],300)).join(", "))}\n<b>Output:</b> ${esc(fmt(t[1],300))}</div>`).join("");
+  return md(d.text)+ex+`<p class="muted">${d.tests.length} tests in total. ${d.cmp==="sorted"?"Order of the returned list does not matter.":d.cmp==="float"?"Answers within 1e-5 are accepted.":""}</p>`}
+function openP(id){
+  const meta=P.find(p=>p[0]===id);if(!meta||!SV.has(id))return;
+  lastFocus=document.activeElement;cur=null;
+  $("prt").textContent=`${id}. ${meta[1]}`;
+  $("prl").className="lv "+meta[3];$("prl").textContent=LV[meta[3]];
+  $("prx").href=`https://leetcode.com/problems/${meta[5]}/`;
+  $("prd").innerHTML='<p class="muted">Loading problem…</p>';ed.value="";hl();
+  out.innerHTML=`<p class="muted">Write your solution, then Run the examples or Submit against all tests.</p>`;
+  pr.classList.add("on");document.body.style.overflow="hidden";
+  if(location.hash!=="#p-"+id)location.hash="p-"+id;
+  boot(lang);
+  getProblem(id).then(d=>{
+    if(!d)throw new Error("problem not found");
+    cur={id,d,meta};
+    $("prd").innerHTML=descHTML(d);
+    loadCode();
+  }).catch(err=>{$("prd").innerHTML=`<p class="bad">Couldn't load the problem (${esc(err.message)}). Reload the page and try again.</p>`});
+}
+/* draggable bar between description and editor: drag to resize, drag far left (or double-click / Enter) to hide the description; remembered per browser */
+const prb=document.querySelector(".prb"),sp=$("split"),SPMAX=75,SPDEF=41.667;
+let split=SPDEF,lastSplit=SPDEF;{const s=parseFloat(store.get("dpSplit"));if(s>=0&&s<=SPMAX)split=s}
+function applySplit(v,save){v=Math.max(0,Math.min(SPMAX,v));if(v<8)v=0;split=v;if(v>0)lastSplit=v;
+  prb.style.setProperty("--split",v+"%");prb.classList.toggle("min",v===0);
+  sp.setAttribute("aria-valuenow",Math.round(v));sp.setAttribute("aria-valuetext",v===0?"Description hidden":Math.round(v)+"% description");
+  if(save)store.set("dpSplit",String(v))}
+applySplit(split,false);
+const toggleSplit=()=>applySplit(split===0?lastSplit:0,true);
+sp.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add("drag");document.body.classList.add("resizing");
+  const r=prb.getBoundingClientRect(),move=m=>{const px=m.clientX-r.left;applySplit(px<140?0:px/r.width*100,false)},
+  up=()=>{sp.removeEventListener("pointermove",move);sp.removeEventListener("pointerup",up);sp.removeEventListener("pointercancel",up);
+    sp.classList.remove("drag");document.body.classList.remove("resizing");applySplit(split,true)};
+  sp.addEventListener("pointermove",move);sp.addEventListener("pointerup",up);sp.addEventListener("pointercancel",up)});
+sp.addEventListener("dblclick",toggleSplit);
+sp.addEventListener("keydown",e=>{const k=e.key;
+  if(k==="ArrowLeft"||k==="ArrowRight"){e.preventDefault();applySplit(k==="ArrowLeft"?split-5:Math.max(split+5,split===0?10:0),true)}
+  else if(k==="Home"||k==="End"){e.preventDefault();applySplit(k==="Home"?0:SPMAX,true)}
+  else if(k==="Enter"||k===" "){e.preventDefault();toggleSplit()}});
+function closeP(){if(active)cancel();pr.classList.remove("on");document.body.style.overflow="";cur=null;if(location.hash.startsWith("#p-"))location.hash="list";if(lastFocus)lastFocus.focus()}
+$("prc").addEventListener("click",closeP);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pr.classList.contains("on"))closeP()});
+window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#p-(\d+)$/);if(m){if(!cur||cur.id!==+m[1])openP(+m[1])}else if(pr.classList.contains("on"))closeP()});
+
+
+/* syntax highlighting: a <pre> under a transparent textarea, kept in step on every edit and scroll */
+const hlEl=$("hl");
+const KW=new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
+const CONST=new Set(["self","True","False","None","cls"]);
+const BI=new Set("abs all any bin bool chr dict divmod enumerate filter float frozenset getattr hasattr hash hex int isinstance len list map max min next object ord pow print range repr reversed round set slice sorted str sum super tuple type zip deque defaultdict Counter OrderedDict heapq heappush heappop heapify heapreplace nlargest nsmallest bisect bisect_left bisect_right insort cache lru_cache inf math List Optional Dict Tuple Set TreeNode ListNode gcd comb factorial isqrt sqrt accumulate product permutations combinations reduce".split(" "));
+const TOKPY=/(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(@[A-Za-z_][\w.]*)|(\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?\b)|([A-Za-z_]\w*)/g;
+const lnEl=$("ln");let lnCount=0;
+function lines(){const n=ed.value.split("\n").length;if(n!==lnCount){lnCount=n;let s="";for(let i=1;i<=n;i++)s+=i+"\n";lnEl.textContent=s+" "}}
+function syncScroll(){hlEl.scrollTop=ed.scrollTop;hlEl.scrollLeft=ed.scrollLeft;lnEl.scrollTop=ed.scrollTop}
+const TOKJS=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?)|((?!))|(\b0[xXoObB][\da-fA-F_]+n?\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?n?\b)|([A-Za-z_$][\w$]*)/g;
+const KWJS=new Set("break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new of return switch throw try typeof var void while with yield async await static".split(" "));
+const CONSTJS=new Set("true false null undefined this NaN Infinity".split(" "));
+const BIJS=new Set("Math Array Map Set WeakMap Object String Number BigInt Boolean JSON console Symbol Date RegExp Error isNaN isFinite parseInt parseFloat TreeNode ListNode".split(" "));
+function hl(){
+  const js=lang==="js",TOK=js?TOKJS:TOKPY,K=js?KWJS:KW,CN=js?CONSTJS:CONST,B=js?BIJS:BI,DEF=js?["function","class"]:["def","class"];
+  const s=ed.value;let o="",last=0,prev="",m;TOK.lastIndex=0;
+  while((m=TOK.exec(s))){
+    if(!m[0]){TOK.lastIndex++;continue}
+    o+=esc(s.slice(last,m.index));const w=m[0];let c="";
+    if(m[1])c="tc";else if(m[2])c="ts";else if(m[3])c="td";else if(m[4])c="tn";
+    else if(m[5])c=DEF.includes(prev)?"tf":CN.has(w)?"tv":K.has(w)?"tk":B.has(w)?"tb":"";
+    prev=m[5]?w:"";
+    o+=c?`<span class="${c}">${esc(w)}</span>`:esc(w);last=TOK.lastIndex;
+  }
+  hlEl.innerHTML=o+esc(s.slice(last))+"\n ";lines();syncScroll();
+}
+ed.addEventListener("input",hl);
+ed.addEventListener("scroll",syncScroll);
+ed.addEventListener("input",()=>{if(cur)store.set(codeKey(cur.id),ed.value)});
+/* editor keys: indents snap to 4-space stops; Tab/Shift+Tab indent and dedent selected lines; Backspace in leading spaces removes one indent level */
+const IND=4;
+function rep(a,b,t){ed.focus();ed.setSelectionRange(a,b);histForced=true;try{if(!document.execCommand("insertText",false,t)){ed.setRangeText(t,a,b,"end");ed.dispatchEvent(new Event("input"))}}finally{histForced=false}}
+/* undo history: the browser's own undo goes back one keystroke at a time once the editor rewrites text itself, so the editor keeps
+   its own. Typing is grouped into words (a word and the space after it are one step), a run of deletes is one step, and each
+   bracket, indent or Enter action is a step of its own. Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z or Ctrl+Y redoes. */
+let hist=[],hi=-1,lastKind="",lastT=0,pendKind="other",histForced=false;
+const snap=()=>({v:ed.value,a:ed.selectionStart,b:ed.selectionEnd});
+function histReset(){hist=[snap()];hi=0;lastKind=""}
+function undoRedo(d){const j=hi+d;if(j<0||j>=hist.length)return;hi=j;const s=hist[j];ed.value=s.v;ed.setSelectionRange(s.a,s.b);lastKind="";hl();if(cur)store.set(codeKey(cur.id),ed.value)}
+ed.addEventListener("beforeinput",e=>{const t=e.inputType||"";
+  if(t==="historyUndo"||t==="historyRedo"){e.preventDefault();undoRedo(t==="historyUndo"?-1:1);return}
+  pendKind=histForced?"edit":t==="insertText"?(/\s/.test(e.data||"")?"space":"type"):t.startsWith("delete")?"del":"other";
+  if(hist[hi]&&(ed.selectionStart!==hist[hi].a||ed.selectionEnd!==hist[hi].b))lastKind=""});
+ed.addEventListener("input",()=>{const kind=pendKind,now=Date.now(),s=snap();pendKind="other";
+  if(!hist.length){histReset();return}
+  if(hist[hi].v===s.v){hist[hi]=s;return}
+  hist.length=hi+1;
+  const merge=hi>0&&now-lastT<1500&&((kind==="type"&&lastKind==="type")||(kind==="space"&&lastKind==="type")||(kind==="del"&&lastKind==="del"));
+  if(merge)hist[hi]=s;else{hist.push(s);hi++;if(hist.length>500){hist.shift();hi--}}
+  lastKind=kind;lastT=now});
+function shiftLines(dir){
+  const v=ed.value,a=ed.selectionStart,b=ed.selectionEnd;
+  const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",b>a&&v[b-1]==="\n"?b-1:b);if(le<0)le=v.length;
+  const lines=v.slice(ls,le).split("\n");let da=0,db=0;
+  const out=lines.map((l,i)=>{const lead=l.match(/^ */)[0].length;
+    const d=dir>0?(l.trim()||lines.length===1?IND-lead%IND:0):-(lead?((lead-1)%IND)+1:0);
+    if(i===0)da=a===ls&&a!==b?0:Math.max(d,-(a-ls));db+=d;return d>0?" ".repeat(d)+l:l.slice(-d)});
+  rep(ls,le,out.join("\n"));
+  ed.setSelectionRange(Math.max(ls,a+da),Math.max(ls,b+db));hl();
+}
+/* brackets: typing ( [ { inserts the pair with the cursor between (or wraps a selection); typing the closer next to it steps over;
+   Backspace inside an empty pair removes both; Enter inside a pair opens an indented line between them */
+const OPEN={"(":")","[":"]","{":"}"},CLOSE=new Set([")","]","}"]);
+ed.addEventListener("keydown",e=>{
+  const a=ed.selectionStart,b=ed.selectionEnd,v=ed.value,ls=v.lastIndexOf("\n",a-1)+1,before=v.slice(ls,a);
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey){const k=e.key.toLowerCase();
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
+    else if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k==="z"||(k==="y"&&e.ctrlKey))){e.preventDefault();undoRedo(k==="z"&&!e.shiftKey?-1:1)}
+    return}
+  if(OPEN[e.key]){
+    if(a!==b){e.preventDefault();rep(a,b,e.key+v.slice(a,b)+OPEN[e.key]);ed.setSelectionRange(a+1,b+1);return}
+    if(a===v.length||/[\s)\]},:;]/.test(v[a])){e.preventDefault();rep(a,b,e.key+OPEN[e.key]);ed.setSelectionRange(a+1,a+1);return}
+  }
+  if(CLOSE.has(e.key)&&a===b&&v[a]===e.key){e.preventDefault();ed.setSelectionRange(a+1,a+1);return}
+  if(e.key==="Backspace"&&a===b&&a>0&&OPEN[v[a-1]]&&v[a]===OPEN[v[a-1]]){e.preventDefault();rep(a-1,a+1,"");return}
+  if(e.key==="Enter"&&!e.shiftKey&&a===b&&OPEN[v[a-1]]&&v[a]===OPEN[v[a-1]]){
+    e.preventDefault();const ind=before.match(/^ */)[0];rep(a,b,"\n"+ind+" ".repeat(IND)+"\n"+ind);const p=a+1+ind.length+IND;ed.setSelectionRange(p,p);return}
+  if(e.key==="Tab"&&(e.ctrlKey||e.altKey||e.metaKey))return;
+  if(e.key==="Tab"){e.preventDefault();
+    if(e.shiftKey||v.slice(a,b).includes("\n"))shiftLines(e.shiftKey?-1:1);
+    else rep(a,b," ".repeat(IND-before.length%IND));}
+  else if(e.key==="Backspace"&&a===b&&a>ls&&/^ +$/.test(before)){e.preventDefault();rep(a-(((before.length-1)%IND)+1),a,"")}
+  else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
+  else if(e.key==="Enter"&&!e.shiftKey){const line=before,ind=line.match(/^ */)[0]+((lang==="js"?/[{[(]\s*(\/\/.*)?$/:/:\s*(#.*)?$/).test(line)?" ".repeat(IND):"");e.preventDefault();rep(a,b,"\n"+ind)}
+});
+function ins(t){const a=ed.selectionStart,b=ed.selectionEnd;ed.value=ed.value.slice(0,a)+t+ed.value.slice(b);ed.selectionStart=ed.selectionEnd=a+t.length;ed.dispatchEvent(new Event("input"));return true}
+$("brst").addEventListener("click",()=>{if(!cur)return;const before=snap();ed.value=starter(cur.d);hl();store.del(codeKey(cur.id));ed.focus();
+  if(before.v!==ed.value){hist.length=hi+1;hist.push(snap());hi++;lastKind=""}});
+$("brun").addEventListener("click",()=>judge(false));
+$("bsub").addEventListener("click",()=>judge(true));
+
+/* Python runs in a worker with Pyodide; the worker stays warm between runs and is restarted after a time-out. */
+const PYODIDE="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const PRELUDE=`
+import sys, io, json, time, math, traceback, string, re, random, operator
+import collections, heapq, bisect, itertools, functools
+from typing import *
+from collections import *
+from functools import *
+from itertools import *
+from heapq import *
+from bisect import *
+from math import inf, gcd, comb, factorial, isqrt, sqrt, log2, ceil, floor
+sys.setrecursionlimit(3000)
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val; self.left = left; self.right = right
+    def __repr__(self): return f"TreeNode({self.val})"
+def _tree(a):
+    if not a or a[0] is None: return None
+    r = TreeNode(a[0]); q = deque([r]); i = 1
+    while q and i < len(a):
+        n = q.popleft()
+        if i < len(a) and a[i] is not None: n.left = TreeNode(a[i]); q.append(n.left)
+        i += 1
+        if i < len(a) and a[i] is not None: n.right = TreeNode(a[i]); q.append(n.right)
+        i += 1
+    return r
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val; self.next = next
+    def __repr__(self): return f"ListNode({self.val})"
+def _list(a):
+    h = None
+    for v in reversed(a or []): h = ListNode(v, h)
+    return h
+def _nodes(h):
+    out = []
+    while h is not None: out.append(h); h = h.next
+    return out
+def _llist(h):
+    out = []
+    while h is not None:
+        out.append(h.val); h = h.next
+        if len(out) > 10**6: raise ValueError("cycle")
+    return out
+_BASE = dict(globals())
+def _load(code, fn):
+    global _make
+    ns = dict(_BASE)
+    try:
+        exec(compile(code, "solution.py", "exec"), ns)
+    except SyntaxError as e:
+        return f"SyntaxError on line {e.lineno}: {e.msg}" + (f"\\n    {e.text.rstrip()}" if e.text else "")
+    except BaseException:
+        return _tb()
+    S = ns.get("Solution")
+    if isinstance(S, type) and callable(getattr(S, fn, None)):
+        _make = lambda: getattr(S(), fn)
+    elif callable(ns.get(fn)):
+        _make = lambda: ns[fn]
+    else:
+        return f"No method named {fn} was found. Keep class Solution and the method name from the starter code."
+    return ""
+def _tb():
+    et, ev, tb = sys.exc_info()
+    fr = [f for f in traceback.extract_tb(tb) if f.filename == "solution.py"]
+    where = f" (line {fr[-1].lineno})" if fr else ""
+    if et is RecursionError: return "RecursionError: maximum recursion depth exceeded" + where + ". Try an iterative approach or a smaller recursion depth."
+    return f"{et.__name__}: {ev}{where}"
+def _tlist(root):
+    out, q = [], deque([root])
+    while q:
+        n = q.popleft()
+        if n is None: out.append(None); continue
+        out.append(n.val); q.append(n.left); q.append(n.right)
+    while out and out[-1] is None: out.pop()
+    return out
+def _run(args_json, types_json, ret="", link_json="null"):
+    args = json.loads(args_json); types = json.loads(types_json); link = json.loads(link_json)
+    raw = args
+    args = [_tree(a) if t == "TreeNode" else _list(a) if t == "ListNode" else a for a, t in zip(args, types)]
+    if link and raw[link[1]] >= 0 and args[link[0]] is not None:
+        ns = _nodes(args[link[0]]); ns[-1].next = ns[raw[link[1]]]
+    buf = io.StringIO(); old = sys.stdout; sys.stdout = buf
+    err = None; out = None; t0 = time.perf_counter()
+    try:
+        out = _make()(*args)
+    except BaseException:
+        err = _tb()
+    finally:
+        sys.stdout = old
+    ms = (time.perf_counter() - t0) * 1000
+    if ret == "TreeNode" and err is None and (out is None or isinstance(out, TreeNode)):
+        try: out = _tlist(out)
+        except BaseException: err = "Could not read the returned tree (is there a cycle?)"
+    if ret == "ListNode" and err is None and (out is None or isinstance(out, ListNode)):
+        try: out = _llist(out)
+        except BaseException: err = "Could not read the returned list (is there a cycle?)"
+    if isinstance(out, (set, frozenset, tuple)): out = list(out)
+    try: o = json.dumps(out)
+    except Exception: o = json.dumps(repr(out))
+    return json.dumps({"err": err, "ms": ms, "logs": buf.getvalue()[-3000:]})[:-1] + ', "o": ' + o + "}"
+`;
+const WORKER=`importScripts(${JSON.stringify(PYODIDE+"pyodide.js")});
+let py=null;
+loadPyodide({indexURL:${JSON.stringify(PYODIDE)}}).then(p=>{py=p;py.runPython(${JSON.stringify(PRELUDE)});self.postMessage({ready:true})})
+ .catch(e=>self.postMessage({loadError:String(e&&e.message||e)}));
+self.onmessage=e=>{const {id,code,fn,types,ret,cases,link}=e.data;
+ const load=py.globals.get("_load"),run=py.globals.get("_run");
+ const msg=load(code,fn);if(msg){self.postMessage({id,fatal:msg});return}
+ self.postMessage({id,start:true});
+ const tj=JSON.stringify(types);
+ for(let i=0;i<cases.length;i++){const r=JSON.parse(run(JSON.stringify(cases[i]),tj,ret||"",JSON.stringify(link||null)));r.id=id;r.i=i;self.postMessage(r);if(e.data.stopOnFail&&r.err)break}
+ self.postMessage({id,end:true})};`;
+/* JavaScript runs in a plain worker built from this function's source. It speaks the same messages as the Python worker. */
+function jsWorkerMain(){
+  function TreeNode(val,left,right){this.val=val===undefined?0:val;this.left=left===undefined?null:left;this.right=right===undefined?null:right}
+  function tree(a){if(!a||!a.length||a[0]==null)return null;const r=new TreeNode(a[0]),q=[r];let i=1,h=0;
+    while(h<q.length&&i<a.length){const n=q[h++];
+      if(i<a.length&&a[i]!=null){n.left=new TreeNode(a[i]);q.push(n.left)}i++;
+      if(i<a.length&&a[i]!=null){n.right=new TreeNode(a[i]);q.push(n.right)}i++}
+    return r}
+  function tlist(root){const out=[],q=[root];let h=0;
+    while(h<q.length){if(h>2e6)throw new Error("Could not read the returned tree (is there a cycle?)");const n=q[h++];
+      if(n==null){out.push(null);continue}out.push(n.val);q.push(n.left===undefined?null:n.left,n.right===undefined?null:n.right)}
+    while(out.length&&out[out.length-1]===null)out.pop();return out}
+  function ListNode(val,next){this.val=val===undefined?0:val;this.next=next===undefined?null:next}
+  function list(a){let h=null;for(let i=(a||[]).length-1;i>=0;i--)h=new ListNode(a[i],h);return h}
+  function llist(h){const out=[];while(h!=null){out.push(h.val);h=h.next===undefined?null:h.next;if(out.length>1e6)throw new Error("Could not read the returned list (is there a cycle?)")}return out}
+  const plain=v=>JSON.parse(JSON.stringify(v===undefined?null:v,(k,x)=>typeof x==="bigint"?Number(x):x instanceof Set?[...x]:x instanceof Map?[...x]:ArrayBuffer.isView(x)?Array.from(x):x));
+  const show=v=>typeof v==="string"?v:(()=>{try{return JSON.stringify(v,(k,x)=>typeof x==="bigint"?x+"n":x instanceof Set?[...x]:x instanceof Map?[...x]:x)}catch(e){return String(v)}})();
+  /* the line offset new Function adds before the user's first line, measured once */
+  let OFF=0;try{const st=new Function("return new Error().stack\n//# sourceURL=probe.js")();const m=/probe\.js:(\d+)/.exec(st);if(m)OFF=+m[1]-1}catch(e){}
+  const where=e=>{const m=/solution\.js:(\d+)/.exec(e&&e.stack||"");return m?` (line ${+m[1]-OFF})`:""};
+  const errText=e=>e instanceof RangeError&&/call stack/i.test(e.message)?"RangeError: maximum call stack size exceeded"+where(e)+". Try an iterative approach or a smaller recursion depth.":(e&&e.name?e.name+": "+e.message:String(e))+where(e);
+  let fn=null,logs="";
+  const cap=(...a)=>{if(logs.length<6000)logs+=a.map(show).join(" ")+"\n"};
+  console.log=console.info=console.warn=console.error=console.debug=cap;
+  self.onmessage=e=>{const {id,code,fn:name,types,ret,cases,stopOnFail,link}=e.data;
+    try{const f=new Function("TreeNode","ListNode",code+"\n;return typeof "+name+"==='function'?"+name+":(typeof Solution==='function'&&typeof Solution.prototype."+name+"==='function'?(...a)=>new Solution()."+name+"(...a):null);\n//# sourceURL=solution.js");
+      fn=f(TreeNode,ListNode)}
+    catch(err){self.postMessage({id,fatal:errText(err)});return}
+    if(typeof fn!=="function"){self.postMessage({id,fatal:"No function named "+name+" was found. Keep the function name from the starter code."});return}
+    self.postMessage({id,start:true});
+    for(let i=0;i<cases.length;i++){
+      const raw=JSON.parse(JSON.stringify(cases[i])),args=raw.map((a,j)=>types[j]==="TreeNode"?tree(a):types[j]==="ListNode"?list(a):a);
+      if(link&&raw[link[1]]>=0&&args[link[0]]){const ns=[];for(let n=args[link[0]];n;n=n.next)ns.push(n);ns[ns.length-1].next=ns[raw[link[1]]]}
+      logs="";let err=null,o=null;const t0=performance.now();
+      try{o=fn(...args)}catch(x){err=errText(x)}
+      const ms=performance.now()-t0;
+      if(!err){try{if(ret==="TreeNode"&&(o==null||typeof o==="object"&&"val" in o))o=tlist(o);else if(ret==="ListNode"&&(o==null||typeof o==="object"&&"val" in o))o=llist(o);o=plain(o)}catch(x){err=errText(x);o=null}}
+      self.postMessage({id,i,err,ms,logs:logs.slice(-3000),o});
+      if(stopOnFail&&err)break}
+    self.postMessage({id,end:true})};
+  self.postMessage({ready:true});
+}
+/* one runtime per language: started on demand, kept warm between runs, restarted after a time-out */
+const RT={
+  py:{src:()=>WORKER,loading:"Loading Python… (about 10 MB the first time, then cached)",ready:"Python 3.12 ready",w:null,state:"none",waiters:[]},
+  js:{src:()=>"("+jsWorkerMain.toString()+")()",loading:"Starting JavaScript…",ready:"JavaScript ready",w:null,state:"none",waiters:[]}};
+function setStatus(t){const s=$("pys");if(s)s.textContent=t}
+function boot(l){const r=RT[l];if(r.w)return;
+  r.state="loading";if(l===lang)setStatus(r.loading);
+  const name=LANGS[l].name,fail=msg=>{r.state="error";if(l===lang)setStatus(msg);const w=r.waiters;r.waiters=[];w.forEach(f=>f(msg))};
+  try{r.w=new Worker(URL.createObjectURL(new Blob([r.src()],{type:"text/javascript"})))}
+  catch(e){fail(name+" could not start in this browser: "+e.message);return}
+  r.w.onmessage=e=>{const m=e.data;
+    if(m.ready){r.state="ready";if(l===lang)setStatus(r.ready);const w=r.waiters;r.waiters=[];w.forEach(f=>f());return}
+    if(m.loadError){fail(name+" failed to load ("+m.loadError+"). Check your connection and reload.");return}
+    if(active&&active.lang===l&&m.id===active.id)active.on(m)};
+  r.w.onerror=e=>{e.preventDefault();if(r.state!=="ready")fail(name+" failed to load. Check your connection and reload.")};
+}
+const whenReady=l=>new Promise(res=>{const r=RT[l];boot(l);if(r.state==="ready")res();else if(r.state==="error")res(LANGS[l].name+" failed to load. Reload the page to try again.");else r.waiters.push(res)});
+function cancel(){if(active){clearTimeout(active.timer);active=null}busy(false)}
+function restart(l){const r=RT[l];if(r.w)r.w.terminate();r.w=null;r.state="none";boot(l)}
+/* switching language keeps each language's code; the examples are redrawn in that language's spelling (None/null) */
+const langSel=$("lang");langSel.value=lang;
+function applyLang(){const L=LANGS[lang];$("lhint").textContent=L.log;ed.setAttribute("aria-label","Your solution in "+L.name);
+  const r=RT[lang];setStatus(r.state==="ready"?r.ready:r.state==="loading"?r.loading:"")}
+applyLang();
+langSel.addEventListener("change",()=>{if(active){langSel.value=lang;return}
+  lang=langSel.value;store.set("dpLang",lang);applyLang();
+  if(cur){$("prd").innerHTML=descHTML(cur.d);loadCode();boot(lang);out.innerHTML='<p class="muted">Write your solution, then Run the examples or Submit against all tests.</p>'}});
+function busy(on){$("brun").disabled=$("bsub").disabled=langSel.disabled=on}
+function same(d,o,e){
+  if(d.cmp==="float"){const near=(x,y)=>Array.isArray(y)?Array.isArray(x)&&x.length===y.length&&y.every((v,i)=>near(x[i],v)):typeof x==="number"&&Math.abs(x-y)<=1e-5;return near(o,e)}
+  if(d.cmp==="sorted"){if(!Array.isArray(o))return false;const k=x=>JSON.stringify(x);return k(o.map(k).sort())===k(e.map(k).sort())}
+  return JSON.stringify(o)===JSON.stringify(e);
+}
+async function judge(all){
+  if(!cur||active)return;
+  const c=cur,{d}=c,tests=all?d.tests:d.tests.slice(0,d.ex),l=lang,r=RT[l];
+  busy(true);
+  if(r.state!=="ready"&&l==="py")out.innerHTML='<p class="verdict muted">Starting Python…</p><p class="muted">The first run downloads Python (about 10 MB); later runs start instantly.</p>';
+  const err=await whenReady(l);
+  if(err){busy(false);out.innerHTML=`<p class="verdict bad">Error</p><p>${esc(err)}</p>`;return}
+  if(cur!==c){busy(false);return}
+  out.innerHTML=`<p class="verdict muted">Running ${tests.length} test${tests.length>1?"s":""}…</p>`;
+  const id=++runId,res=[],LIMIT=all?20000:10000;
+  const finish=m=>{clearTimeout(active&&active.timer);active=null;busy(false);if(cur===c)report(all,tests,res,m)};
+  active={id,lang:l,timer:0,on:m=>{
+    if(m.fatal)return finish({fatal:m.fatal});
+    if(m.start){active.timer=setTimeout(()=>{active=null;restart(l);busy(false);if(cur===c)report(all,tests,res,{tle:true})},LIMIT);return}
+    if(m.end)return finish({});
+    const r={...m,pass:!m.err&&same(d,m.o,tests[m.i][1])};res.push(r);
+    if(all&&!r.pass)finish({})
+  }};
+  r.w.postMessage({id,code:ed.value,fn:d.fn,types:d.params.map(p=>p[1]),ret:d.ret,link:d.link||null,cases:tests.map(t=>t[0]),stopOnFail:all});
+}
+function caseHTML(t,r,d,i){
+  const inp=d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j])).join("\n");
+  return `<div class="case"><span class="${r?r.pass?"ok":"bad":"muted"}">${r?r.pass?"✓ Passed":"✗ Failed":"— Not run"}</span> <span class="k">Test ${i+1}${r?` · ${r.ms.toFixed(1)} ms`:""}</span>
+<pre><span class="k">Input</span>\n${esc(inp)}</pre>${r?`<pre><span class="k">Expected</span>\n${esc(fmt(t[1]))}</pre><pre><span class="k">Your output</span>\n${esc(r.err?r.err:fmt(r.o))}</pre>`:""}${r&&r.logs?`<pre><span class="k">Printed output</span>\n${esc(r.logs.slice(-2000))}</pre>`:""}</div>`;
+}
+function report(all,tests,res,m){
+  const {d,id}=cur||{};if(!d)return;
+  if(m.fatal){out.innerHTML=`<p class="verdict bad">Error</p><pre class="case">${esc(m.fatal)}</pre>`;return}
+  const passed=res.filter(r=>r.pass).length;
+  if(m.tle){const i=res.length;out.innerHTML=`<p class="verdict bad">Time limit exceeded</p><p>Passed ${passed} of ${tests.length} before test ${i+1} ran too long (limit ${all?20:10}s for the whole run). Look for an infinite loop or a slower-than-needed approach.</p>`+(i<tests.length?caseHTML(tests[i],null,d,i):"");return}
+  const ms=res.reduce((a,r)=>a+r.ms,0);
+  if(all){
+    if(passed===tests.length){out.innerHTML=`<p class="verdict ok">Accepted</p><p>All ${tests.length} tests passed in ${ms.toFixed(0)} ms total. Marked as done.</p>`;setDone(String(id),true)}
+    else{const i=res.findIndex(r=>!r.pass);out.innerHTML=`<p class="verdict bad">Wrong answer</p><p>Passed ${passed} of ${tests.length} tests. First failure:</p>`+caseHTML(tests[i],res[i],d,i)}
+  }else{
+    out.innerHTML=`<p class="verdict ${passed===tests.length?"ok":"bad"}">${passed} / ${tests.length} examples passed</p>`+tests.map((t,i)=>caseHTML(t,res[i],d,i)).join("")+(passed===tests.length?'<p class="muted">Now Submit to run every test.</p>':"");
+  }
+}
+render();
+{const m=location.hash.match(/^#p-(\d+)$/);if(m)openP(+m[1])}
+}
+</script>
+</body>
+</html>
