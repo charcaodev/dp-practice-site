@@ -15,6 +15,7 @@ a.run{display:inline-flex;align-items:center;text-decoration:none}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
 .rm{max-width:880px}
 .stage{margin-bottom:28px}
+.sh .learn{margin-top:10px;font-size:14px}.sh .learn a{color:var(--coText);font-weight:500;text-underline-offset:3px}
 .sh{padding:0 0 14px 44px}
 .sh .sn{font-size:13px;font-weight:500;color:var(--coText)}
 .sh h2{font-size:22px;letter-spacing:-.02em;margin-top:2px}
@@ -63,7 +64,7 @@ def starters(ids, probs_by_id, classics):
     return picked
 
 
-def render(key, site, probs, solv, style, theme_head, theme_js, roadmap_file):
+def render(key, site, probs, solv, style, theme_head, theme_js, tabs):
     mod = site["mod"]
     CATS, CLASSICS = mod.CATS, mod.CLASSICS
     by_id = {p[0]: p for p in probs}
@@ -86,6 +87,7 @@ def render(key, site, probs, solv, style, theme_head, theme_js, roadmap_file):
                 f'<td class="num id">{i}</td><td class="t"><a href="{lc}" target="_blank" rel="noopener noreferrer">{E(p[1])}</a></td>'
                 f'<td><span class="lv {p[3]}">{LV[p[3]]}</span></td><td class="go">{go}</td></tr>')
 
+    learn = (f'<p class="learn"><a href="{site["learn"]["file"]}">New to this? Read {E(site["learn"]["title"].lower())}</a>, an animated walk-through of the first steps.</p>' if "learn" in site else "")
     total = 0
     parts = []
     for si, (title, blurb, steps) in enumerate(ROADMAPS[key], 1):
@@ -103,7 +105,7 @@ def render(key, site, probs, solv, style, theme_head, theme_js, roadmap_file):
                 f'<table><caption class="sr">Starter problems for {E(name(k))}</caption><tbody>{"".join(row(i) for i in st)}</tbody></table>'
                 f'<a class="all" href="{site["file"]}#c-{k}">All {len(in_cat[k])} {E(name(k))} problems</a></div></li>')
         parts.append(f'<section class="stage" aria-labelledby="st{si}"><header class="sh"><span class="sn">Stage {si}</span>'
-                     f'<h2 id="st{si}">{E(title)}</h2><p>{E(blurb)}</p></header><ol class="steps">{"".join(lis)}</ol></section>')
+                     f'<h2 id="st{si}">{E(title)}</h2><p>{E(blurb)}</p>{learn if si == 1 else ""}</header><ol class="steps">{"".join(lis)}</ol></section>')
 
     nstages = len(ROADMAPS[key])
     first = ROADMAPS[key][0][2][0][0]
@@ -113,8 +115,6 @@ def render(key, site, probs, solv, style, theme_head, theme_js, roadmap_file):
              f"Work through the {total} starter problems, the classics first; every pattern links to its full list. "
              "Progress is shared with the problems page.")
     css = style.replace("</style>", CSS + ".sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n</style>")
-    tabs = (f'<nav class="tabs" aria-label="View"><a href="{site["file"]}">Problems</a>'
-            f'<a href="{roadmap_file}" aria-current="page">Roadmap</a></nav>')
     js = """<script>{
 const done=(()=>{try{return JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){return {}}})();
 const save=()=>{try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(e){}};

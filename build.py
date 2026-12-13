@@ -1,7 +1,7 @@
 """Build the site: index.html (homepage), dp.html, graph.html, tree.html, backtracking.html and prefix.html, all from template.html."""
 import json, re, os, html
 import categories, gcategories, tcategories, bkcategories, pscategories
-import roadmap_page
+import roadmap_page, learn_page
 
 def slug(t):
     s = t.lower().replace("'", "")
@@ -56,6 +56,15 @@ SITES = {
         file="prefix.html", mod=pscategories, rows=rows_from("prefix_problems.txt"), dir="pspractice",
         solv="pssolvable.json", title="Prefix Sum Problems by Level", name="Prefix sums", noun="prefix sum",
         list_url="https://leetcode.com/problem-list/prefix-sum/", list_name="Prefix Sum list", levels=True,
+        learn=dict(file="prefix-learn.html", source="prefix-basics.html", title="Prefix sum basics", practice=[
+            (1480, "The running total itself."),
+            (303, "Build pre once, then answer with pre[r + 1] − pre[l]."),
+            (724, "Prefix and suffix from one total."),
+            (1991, "The same split point, asked another way."),
+            (2574, "Left and right sums at every index."),
+            (1413, "Track the lowest point of a running total."),
+            (238, "Prefix and suffix products, built as two passes."),
+        ]),
         lead="Every problem on LeetCode's Prefix Sum list that isn't also tagged Dynamic Programming (those are on the DP page)",
         note="Patterns are ordered as levels, from a single running total up to prefix sums inside bigger techniques; "
              "within a level, problems run from Easy to Hard. Levels 7 to 10 are the ones that need a hash map. "
@@ -63,6 +72,14 @@ SITES = {
              "and their placement is a best guess from the title. The in-page problems are my own write-ups, with my own tests "
              "checked against reference solutions; their input limits are often smaller than LeetCode's."),
 }
+
+def tabs(key, s, current):
+    links = [(s["file"], "Problems"), (f"{key}-roadmap.html", "Roadmap")]
+    if "learn" in s:
+        links.append((s["learn"]["file"], "Learn"))
+    a = "".join(f'<a href="{h}"' + (' aria-current="page"' if h == current else "") + f'>{t}</a>' for h, t in links)
+    return f'<nav class="tabs" aria-label="View">{a}</nav>'
+
 
 TEMPLATE = open("template.html", encoding="utf-8").read()
 summary = {}
@@ -83,7 +100,7 @@ for key, s in SITES.items():
              'Tick problems off as you go: progress and your code are saved in this browser.')
     h = (TEMPLATE.replace("__TITLE__", s["title"])
          .replace("__H1__", f'{n} {s["noun"]} problems, sorted into {nc} {"levels" if s.get("levels") else "patterns"}')
-         .replace("__INTRO__", intro).replace("__NAME__", s["name"]).replace("__FILE__", s["file"]).replace("__ROADMAP__", f"{key}-roadmap.html").replace("__NOTE__", s["note"]).replace("__DIR__", s["dir"])
+         .replace("__INTRO__", intro).replace("__NAME__", s["name"]).replace("__TABS__", tabs(key, s, s["file"])).replace("__NOTE__", s["note"]).replace("__DIR__", s["dir"])
          .replace("/*DATA*/", "const P=" + json.dumps(probs, ensure_ascii=False) + ";const C=" + json.dumps(cats, ensure_ascii=False)
                   + ";const S=" + json.dumps(solv) + ";"))
     open(s["file"], "w", encoding="utf-8").write(h)
@@ -165,5 +182,9 @@ print("index.html: homepage")
 
 for key, s in SITES.items():
     out = f"{key}-roadmap.html"
-    open(out, "w", encoding="utf-8").write(roadmap_page.render(key, s, summary[key][4], solvs[key], style, THEME_HEAD, THEME_JS, out))
+    open(out, "w", encoding="utf-8").write(roadmap_page.render(key, s, summary[key][4], solvs[key], style, THEME_HEAD, THEME_JS, tabs(key, s, out)))
     print(f"{out}: roadmap")
+    if "learn" in s:
+        open(s["learn"]["file"], "w", encoding="utf-8").write(
+            learn_page.render(key, s, summary[key][4], style, THEME_HEAD, THEME_JS, tabs(key, s, s["learn"]["file"])))
+        print(f'{s["learn"]["file"]}: article')
