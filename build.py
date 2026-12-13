@@ -76,7 +76,7 @@ for key, s in SITES.items():
     link = f'<a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>'
     lead = s["lead"].replace(s["list_name"], link) if "lead" in s else f"Every problem on LeetCode's {link}"
     intro = (f'{lead}, filed under the technique that solves it. '
-             'Starred problems are the classics to do first in each pattern. Problems with a <b>Solve</b> button '
+             'Problems labelled <b>Classic</b> are the ones to do first in each pattern. Problems with a <b>Solve</b> button '
              f'({ns} of {n}) can be solved right here in Python or JavaScript, judged against hidden tests. '
              'Tick problems off as you go: progress and your code are saved in this browser.')
     h = (TEMPLATE.replace("__TITLE__", s["title"])
@@ -91,16 +91,21 @@ for key, s in SITES.items():
 # ---------- homepage ----------
 style = TEMPLATE[TEMPLATE.index("<style>"):TEMPLATE.index("</style>") + len("</style>")]
 style = style.replace("</style>", """
-.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px}
-.topic{display:block;border:1px solid var(--line);border-radius:12px;padding:24px 26px;text-decoration:none;color:var(--ink);background:var(--bg)}
-.topic:hover,.topic:focus-visible{border-color:var(--co);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--co) 25%,transparent)}
-.topic h2{font-size:28px}
-.topic .stats{color:var(--mute);margin:6px 0 16px;font-variant-numeric:tabular-nums}
-.topic ul{columns:2;column-gap:24px;margin:0;padding:0;list-style:none;font-size:14px}
-.topic li{break-inside:avoid;padding:2px 0}
-.topic .go{display:inline-block;margin-top:18px;color:var(--coText);font-weight:600}
-.dots{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-bottom:16px}
-.dots i{display:block;height:100%}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:16px}
+.topic{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:26px 28px 24px;text-decoration:none;color:var(--ink);
+background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:border-color .15s}
+.topic:hover,.topic:focus-visible{border-color:var(--line2);outline:none}
+.topic:focus-visible{box-shadow:0 0 0 3px var(--coSoft);border-color:var(--co)}
+.topic h2{font-size:22px;letter-spacing:-.02em}
+.topic .stats{color:var(--faint);font-size:13px;margin:4px 0 18px;font-variant-numeric:tabular-nums}
+.topic p{color:var(--mute);margin:0 0 18px;font-size:14.5px}
+.topic ul{columns:2;column-gap:24px;margin:0;padding:16px 0 0;border-top:1px solid var(--line);list-style:none;font-size:13px;color:var(--ink2)}
+.topic li{break-inside:avoid;padding:3px 0}
+.topic .go{margin-top:auto;padding-top:20px;color:var(--ink2);font-size:13.5px;font-weight:500}
+.topic:hover .go{color:var(--coText)}
+.dots{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin-bottom:18px}
+.dots i{display:block;height:100%;border-radius:2px}
+main.home{padding-top:0}
 @media(max-width:560px){.topic ul{columns:1}}
 </style>""")
 
@@ -112,7 +117,7 @@ def card(key, href, blurb):
     return (f'<a class="topic" href="{href}"><h2>{SITES[key]["name"]}</h2>'
             f'<p class="stats">{n} problems · {nc} {"levels" if SITES[key].get("levels") else "patterns"} · {ns} solvable here</p>'
             f'<div class="dots" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
-            f'<p>{blurb}</p><ul>{items}</ul><span class="go">Open {SITES[key]["name"].lower()} →</span></a>')
+            f'<p>{blurb}</p><ul>{items}</ul><span class="go">Open {SITES[key]["name"].lower()}</span></a>')
 
 home = f"""<!DOCTYPE html>
 <html lang="en">
@@ -121,22 +126,30 @@ home = f"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeetCode Problems by Pattern</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 {style}
+<script>try{{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head>
 <body>
-<header class="band strip"><div class="wrap">
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<header class="band hero"><div class="wrap">
 <h1>LeetCode problems, sorted by pattern</h1>
 <p>Pick a topic. Each one files every problem under the technique that solves it, marks the classics to do first, and lets you solve most of them right in the page in Python or JavaScript.</p>
 </div></header>
-<main class="band index"><div class="wrap topics">
+<main class="band home"><div class="wrap topics">
 {card("dp", "dp.html", "Break a problem into overlapping subproblems and build the answer from smaller ones.")}
 {card("graph", "graph.html", "Nodes and edges: traverse, find shortest paths, order dependencies, connect components.")}
 {card("tree", "tree.html", "Binary trees, BSTs and rooted trees: traversals, postorder aggregates, construction, LCA, tree DP.")}
 {card("backtracking", "backtracking.html", "Try a choice, recurse, undo: subsets, combinations, permutations, partitions, puzzles and path search.")}
 {card("prefix", "prefix.html", "Precompute running totals so any range costs O(1): from running sums through 2-D grids and difference arrays to hash-map counting.")}
 </div></main>
-<script>try{{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+<script>{{const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")}};setT();
+thb.addEventListener("click",()=>{{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{{localStorage.setItem("dpTheme",n)}}catch(e){{}}setT()}})}}</script>
 </body>
 </html>
 """
