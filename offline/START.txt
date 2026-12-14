@@ -1,0 +1,25 @@
+Patterns Offline
+
+Extract the entire archive. Keep the folders next to the Patterns program.
+
+Windows: Run Patterns.exe.
+macOS and Linux: Open a terminal in the extracted folder and run ./Patterns.
+The launcher opens http://127.0.0.1:8765 in your default browser. Keep its
+window open while practicing. Press Ctrl+C in the launcher to stop.
+
+Python 3, JavaScript, Java 21 and C++20 are available offline. The first C++
+compilation may take longer while the bundled compiler creates its local cache.
+
+Run only Java and C++ solutions that you trust. The bundled compilers run
+programs with your OS account's permissions. Python and JavaScript use workers
+inside your browser. Links to LeetCode itself require an internet connection.
+
+The program serves your computer only. Progress and drafts are stored in the
+browser profile for http://127.0.0.1:8765.
+
+Bundled components
+- Eclipse Temurin OpenJDK 21.0.13.1+2. Licenses are in toolchains/jdk/legal.
+  Corresponding source accompanies the application archives on GitHub Releases.
+- Zig 0.15.2. See the notices in toolchains/zig and https://ziglang.org/download/.
+- Pyodide 0.26.4. See site/vendor/pyodide and
+  https://github.com/pyodide/pyodide/tree/0.26.4 for its source and license.
