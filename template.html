@@ -238,6 +238,7 @@ __TABS__
 <div id="out" aria-live="polite"><p class="muted">Write your solution, then Run the examples or Submit against all tests.</p></div>
 </div></div></div>
 
+<script src="runner-config.js"></script>
 <script>
 {
 /*DATA*/
@@ -296,9 +297,14 @@ const DATA={},CATOF={};for(const p of P)CATOF[p[0]]=p[4];
 const getProblem=id=>{const c=CATOF[id];if(DATA[c])return Promise.resolve(DATA[c][id]);
   return fetch(`__DIR__/${c}.json`).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{DATA[c]=d;return d[id]})};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-/* language: Python (Pyodide) or JavaScript (a plain worker); code is saved per problem and per language */
-let lang=store.get("dpLang")==="js"?"js":"py";
+/* Code is saved per problem and per language. Native languages use the local launcher. */
+const runner=window.practiceRunner||{};
 const LANGS={py:{name:"Python",key:"dpPy:",log:"print()"},js:{name:"JavaScript",key:"dpJs:",log:"console.log()"}};
+if(runner.java)LANGS.java={name:"Java",key:"dpJava:",log:"System.out.println()"};
+if(runner.cpp)LANGS.cpp={name:"C++",key:"dpCpp:",log:"std::cout"};
+const isNative=l=>l==="java"||l==="cpp";
+const savedLang=store.get("dpLang");
+let lang=Object.hasOwn(LANGS,savedLang)?savedLang:"py";
 const codeKey=id=>LANGS[lang].key+id;
 const fmt=(v,max=400)=>{let s;try{s=JSON.stringify(v)}catch(e){s=String(v)}if(s===undefined)s="null";if(lang==="py")s=s.replace(/\bnull\b/g,"None").replace(/\btrue\b/g,"True").replace(/\bfalse\b/g,"False");return s.length>max?s.slice(0,max)+` … (${s.length.toLocaleString()} chars)`:s};
 const md=t=>t.split(/\n\n+/).map(p=>"<p>"+esc(p).replace(/`([^`]+)`/g,"<code>$1</code>")+"</p>").join("");
@@ -306,6 +312,21 @@ const PYT={"number":"int","number[]":"List[int]","number[][]":"List[List[int]]",
 function starter(d){
   const usesTree=d.ret==="TreeNode"||d.params.some(p=>p[1]==="TreeNode");
   const usesList=d.ret==="ListNode"||d.params.some(p=>p[1]==="ListNode");
+  if(isNative(lang)){
+    const java=lang==="java",types=runner.types?.[cur.id]||[d.params.map(p=>p[1]),d.ret];
+    const names=java?{number:"int",wide:"long",real:"double",string:"String",boolean:"boolean"}:
+      {number:"int",wide:"long long",real:"double",string:"string",boolean:"bool"};
+    const nativeType=kind=>{
+      const depth=kind.split("[]").length-1,base=kind.replaceAll("[]","");
+      const name=names[base]||(java?base:base+"*");
+      return java?name+"[]".repeat(depth):"vector<".repeat(depth)+name+">".repeat(depth);
+    };
+    const nodes=[usesTree?"TreeNode":null,usesList?"ListNode":null].filter(Boolean);
+    const provided=nodes.length?"// Provided: "+nodes.join(", ")+"\n":"";
+    const args=d.params.map(([name],i)=>nativeType(types[0][i])+" "+name).join(", ");
+    return (java?"import java.util.*;\n\n":"")+provided+"class Solution {\n"+
+      (java?"    public ":"public:\n    ")+nativeType(types[1])+" "+d.fn+"("+args+") {\n        \n    }\n}"+(java?"":";")+"\n";
+  }
   if(lang==="js"){
     const tree=(usesTree?"// TreeNode is provided: new TreeNode(val, left = null, right = null)\n":"")+(usesList?"// ListNode is provided: new ListNode(val, next = null)\n":"");
     return tree+"/**\n"+d.params.map(([n,t])=>` * @param {${t}} ${n}\n`).join("")+` * @return {${d.cmp==="float"?"number":d.ret}}\n */\nvar ${d.fn} = function(${d.params.map(p=>p[0]).join(", ")}) {\n    \n};\n`;
@@ -377,7 +398,7 @@ const KWJS=new Set("break case catch class const continue debugger default delet
 const CONSTJS=new Set("true false null undefined this NaN Infinity".split(" "));
 const BIJS=new Set("Math Array Map Set WeakMap Object String Number BigInt Boolean JSON console Symbol Date RegExp Error isNaN isFinite parseInt parseFloat TreeNode ListNode".split(" "));
 function hl(){
-  const js=lang==="js",TOK=js?TOKJS:TOKPY,K=js?KWJS:KW,CN=js?CONSTJS:CONST,B=js?BIJS:BI,DEF=js?["function","class"]:["def","class"];
+  const js=lang!=="py",TOK=js?TOKJS:TOKPY,K=js?KWJS:KW,CN=js?CONSTJS:CONST,B=js?BIJS:BI,DEF=js?["function","class"]:["def","class"];
   const s=ed.value;let o="",last=0,prev="",m;TOK.lastIndex=0;
   while((m=TOK.exec(s))){
     if(!m[0]){TOK.lastIndex++;continue}
@@ -455,7 +476,8 @@ $("brun").addEventListener("click",()=>judge(false));
 $("bsub").addEventListener("click",()=>judge(true));
 
 /* Python runs in a worker with Pyodide; the worker stays warm between runs and is restarted after a time-out. */
-const PYODIDE="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const PYODIDE=runner.offlinePython?new URL("vendor/pyodide/",location.href).href:
+  "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
 const PRELUDE=`
 import sys, io, json, time, math, traceback, string, re, random, operator
 import collections, heapq, bisect, itertools, functools
@@ -612,10 +634,10 @@ function jsWorkerMain(){
 }
 /* one runtime per language: started on demand, kept warm between runs, restarted after a time-out */
 const RT={
-  py:{src:()=>WORKER,loading:"Loading Python… (about 10 MB the first time, then cached)",ready:"Python 3.12 ready",w:null,state:"none",waiters:[]},
+  py:{src:()=>WORKER,loading:runner.offlinePython?"Loading bundled Python…":"Loading Python… (about 10 MB the first time, then cached)",ready:"Python 3.12 ready",w:null,state:"none",waiters:[]},
   js:{src:()=>"("+jsWorkerMain.toString()+")()",loading:"Starting JavaScript…",ready:"JavaScript ready",w:null,state:"none",waiters:[]}};
 function setStatus(t){const s=$("pys");if(s)s.textContent=t}
-function boot(l){const r=RT[l];if(r.w)return;
+function boot(l){const r=RT[l];if(!r||r.w)return;
   r.state="loading";if(l===lang)setStatus(r.loading);
   const name=LANGS[l].name,fail=msg=>{r.state="error";if(l===lang)setStatus(msg);const w=r.waiters;r.waiters=[];w.forEach(f=>f(msg))};
   try{r.w=new Worker(URL.createObjectURL(new Blob([r.src()],{type:"text/javascript"})))}
@@ -627,12 +649,14 @@ function boot(l){const r=RT[l];if(r.w)return;
   r.w.onerror=e=>{e.preventDefault();if(r.state!=="ready")fail(name+" failed to load. Check your connection and reload.")};
 }
 const whenReady=l=>new Promise(res=>{const r=RT[l];boot(l);if(r.state==="ready")res();else if(r.state==="error")res(LANGS[l].name+" failed to load. Reload the page to try again.");else r.waiters.push(res)});
-function cancel(){if(active){clearTimeout(active.timer);active=null}busy(false)}
+function cancel(){if(active){active.request?.abort();clearTimeout(active.timer);active=null}busy(false)}
 function restart(l){const r=RT[l];if(r.w)r.w.terminate();r.w=null;r.state="none";boot(l)}
 /* switching language keeps each language's code; the examples are redrawn in that language's spelling (None/null) */
-const langSel=$("lang");langSel.value=lang;
+const langSel=$("lang");
+for(const l of ["java","cpp"])if(LANGS[l])langSel.add(new Option(LANGS[l].name,l));
+langSel.value=lang;
 function applyLang(){const L=LANGS[lang];$("lhint").textContent=L.log;ed.setAttribute("aria-label","Your solution in "+L.name);
-  const r=RT[lang];setStatus(r.state==="ready"?r.ready:r.state==="loading"?r.loading:"")}
+  const r=RT[lang];setStatus(r?r.state==="ready"?r.ready:r.state==="loading"?r.loading:"":"Local runner ready")}
 applyLang();
 langSel.addEventListener("change",()=>{if(active){langSel.value=lang;return}
   lang=langSel.value;store.set("dpLang",lang);applyLang();
@@ -643,11 +667,38 @@ function same(d,o,e){
   if(d.cmp==="sorted"){if(!Array.isArray(o))return false;const k=x=>JSON.stringify(x);return k(o.map(k).sort())===k(e.map(k).sort())}
   return JSON.stringify(o)===JSON.stringify(e);
 }
+async function judgeNative(c,all,tests){
+  const request=new AbortController(),run={request};
+  active=run;
+  busy(true);
+  out.innerHTML='<p class="verdict muted">Compiling and running locally…</p>';
+  try{
+    const response=await fetch("judge",{method:"POST",signal:request.signal,
+      headers:{"Content-Type":"application/json",
+        "X-Local-Judge":document.querySelector('meta[name="local-judge-token"]')?.content||""},
+      body:JSON.stringify({language:lang,problem:c.id,code:ed.value,submit:all})});
+    if(!response.ok)throw new Error("The local runner returned HTTP "+response.status+".");
+    const result=await response.json();
+    if(active!==run||cur!==c)return;
+    const rows=[];
+    for(const [i,row] of (result.rows||[]).entries()){
+      rows.push({...row,pass:!row.err&&same(c.d,row.o,tests[i][1])});
+      if(all&&!rows.at(-1).pass){result.tle=false;break}
+    }
+    report(all,tests,rows,result);
+  }catch(error){
+    if(active===run&&cur===c)report(all,tests,[],{fatal:error.message});
+  }finally{
+    if(active===run)cancel();
+  }
+}
 async function judge(all){
   if(!cur||active)return;
   const c=cur,{d}=c,tests=all?d.tests:d.tests.slice(0,d.ex),l=lang,r=RT[l];
+  if(isNative(l))return judgeNative(c,all,tests);
   busy(true);
-  if(r.state!=="ready"&&l==="py")out.innerHTML='<p class="verdict muted">Starting Python…</p><p class="muted">The first run downloads Python (about 10 MB); later runs start instantly.</p>';
+  if(r.state!=="ready"&&l==="py")out.innerHTML='<p class="verdict muted">Starting Python…</p>'+
+    (runner.offlinePython?"":'<p class="muted">The first run downloads Python (about 10 MB).</p>');
   const err=await whenReady(l);
   if(err){busy(false);out.innerHTML=`<p class="verdict bad">Error</p><p>${esc(err)}</p>`;return}
   if(cur!==c){busy(false);return}

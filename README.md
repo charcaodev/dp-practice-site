@@ -25,17 +25,38 @@ Each topic also has a **roadmap** (`<topic>-roadmap.html`, for example `dp-roadm
 
 Prefix sums also has a **Learn** tab (`prefix-learn.html`): an article on the basics (building the prefix array, the extra zero, range queries, prefix and suffix together) with step-through animations of the indices, common mistakes, and starter problems.
 
-## View the site
+## Download and run offline
 
-Extract the zip, open a terminal in the extracted folder, and start a local web server:
+Get a matching archive from the [GitHub Releases page](https://github.com/charcaodev/dp-practice-site/releases).
+Extract the whole archive. On Windows, run `Patterns.exe`. On macOS and Linux,
+open a terminal in the extracted directory and run `./Patterns`.
 
-```powershell
-python -m http.server 8765
-```
+The launcher opens `http://127.0.0.1:8765` in your browser. Python 3, JavaScript,
+Java 21, and C++20 work offline with the bundled runtime and toolchains. A web
+browser is the only prerequisite. Keep the launcher running while you practice.
+The first C++ compilation can take longer while the compiler fills its cache.
 
-Then open http://localhost:8765 in a browser.
+Releases target Windows x64, Linux x64 (Ubuntu 22.04 or compatible), and macOS
+on Intel and Apple Silicon. The macOS and Windows executables are unsigned.
+Run only Java and C++ solutions you trust. They run locally with your account's
+permissions. Links to LeetCode require internet access.
 
-Opening the pages directly from disk won't load the problems: the browser blocks the page from reading the `practice/` files. Python code runs in the browser through Pyodide, which downloads from a CDN the first time, so you need an internet connection. JavaScript runs in a plain browser worker and needs no download.
+### Run from source
+
+Use Python 3.12 or newer to run `python3 offline/launcher.py` from this directory.
+The source launcher uses an installed JDK and Zig or Clang if available.
+For static hosting, run `python3 -m http.server 8765` and open
+`http://localhost:8765`. The static site offers JavaScript and downloads Pyodide
+on demand for Python. Use a release archive for offline Python.
+
+### Build release downloads
+
+Run the **Offline release** GitHub Actions workflow to build and smoke-test
+archives, then download its artifacts. Supply an optional version such as
+`v1.0.0` to publish the archives after all platform checks pass. Pushing a
+version tag also starts the release workflow.
+To build for the current machine, install PyInstaller and run
+`python3 offline/package.py`. Build-time downloads require internet access.
 
 ## What's in the folder
 

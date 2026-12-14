@@ -183,7 +183,7 @@ home = f"""<!DOCTYPE html>
 </div></nav>
 <header class="band hero home-hero"><div class="wrap">
 <h1>LeetCode problems, sorted by pattern</h1>
-<p>Pick a topic, learn its patterns in order, and solve problems right here in Python or JavaScript.</p>
+<p>Pick a topic, learn its patterns in order, and solve problems right here. The offline app also supports Java and C++.</p>
 </div></header>
 <main class="band home"><div class="wrap topics">
 {card("dp", "dp.html", "Build answers from overlapping subproblems.")}
