@@ -82,7 +82,7 @@ def render(key, site, probs, solv, style, theme_head, theme_js, tabs):
         p = by_id[i]
         lc = f"https://leetcode.com/problems/{E(p[5])}/"
         go = (f'<a class="solve" href="{site["file"]}#p-{i}">Solve</a>' if i in S else
-              f'<a class="ext" href="{lc}" target="_blank" rel="noopener noreferrer" aria-label="Open {E(p[1])} on LeetCode (opens in a new tab)">LeetCode ↗</a>')
+              '')
         return (f'<tr data-row="{i}"><td class="ck"><input type="checkbox" data-id="{i}" aria-label="Mark {E(p[1])} done"></td>'
                 f'<td class="num id">{i}</td><td class="t"><a href="{lc}" target="_blank" rel="noopener noreferrer">{E(p[1])}</a></td>'
                 f'<td><span class="lv {p[3]}">{LV[p[3]]}</span></td><td class="go">{go}</td></tr>')
