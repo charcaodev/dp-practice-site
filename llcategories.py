@@ -17,7 +17,7 @@ CATS = {
    [86, 328, 143, 725, 2674]),
  "MATH": ("Arithmetic on digit lists", "Treat each node as a digit and walk the lists together with a carry; reverse the lists or use a stack when the most significant digit comes first.",
    [2, 445, 369, 2816, 1290, 1634]),
- "AUX": ("Lists with stacks, hash maps and heaps", "Pair the list with a helper structure: a monotonic stack for next-greater values, a hash map of prefix sums or counts, or a heap over live nodes.",
+ "HELPERS": ("Lists with stacks, hash maps and heaps", "Pair the list with a helper structure: a monotonic stack for next-greater values, a hash map of prefix sums or counts, or a heap over live nodes.",
    [1019, 2487, 1171, 817, 1836, 3063, 3507, 3510]),
  "PTR": ("Extra pointers and lists from trees", "Nodes carry more than one link (random, child, left/right): map old nodes to new ones or rewire the extra pointers while you traverse.",
    [138, 430, 426, 114, 116, 117, 109, 1367]),
