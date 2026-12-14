@@ -1,6 +1,6 @@
 # LeetCode Problems by Pattern
 
-A small site with a homepage and five topic pages:
+A small site with a homepage and thirteen topic pages:
 
 - **Dynamic programming** (`dp.html`): LeetCode's 687 DP problems in 23 patterns.
 - **Graphs** (`graph.html`): LeetCode's Graph Theory problems plus 26 classic grid problems, 216 in all, in 20 patterns (flood fill, BFS, Dijkstra, topological sort, Union-Find, MST, Eulerian paths and more).
@@ -8,9 +8,20 @@ A small site with a homepage and five topic pages:
 - **Backtracking** (`backtracking.html`): LeetCode's Backtracking problems, 114 in all, in 9 patterns (subsets, combinations, permutations, string partitioning, expressions, sequence generation, constraint puzzles, path search, distributing into buckets).
 - **Prefix sums** (`prefix.html`): LeetCode's Prefix Sum problems that aren't also tagged Dynamic Programming, 222 in all, in 14 levels from running sums through 2-D prefix sums, difference arrays, sweep lines and hash-map counting (Levels 7–10) to advanced combinations. Each level lists its problems Easy → Medium → Hard.
 
+Eight more pages each take a LeetCode tag and leave out anything also tagged Dynamic Programming (those are on the DP page):
+
+- **Two pointers & sliding window** (`window.html`): 391 problems in 18 patterns.
+- **Binary search** (`binary-search.html`): 310 problems in 17 patterns, from searching a sorted array to binary search on the answer.
+- **Stacks & monotonic stacks** (`stack.html`): 161 problems in 16 patterns.
+- **Heaps** (`heap.html`): 205 problems in 16 patterns.
+- **Linked lists** (`linked-list.html`): 81 problems in 9 patterns.
+- **Tries** (`trie.html`): 54 problems in 9 patterns.
+- **Bit manipulation** (`bits.html`): 207 problems in 14 patterns.
+- **Greedy** (`greedy.html`): 419 problems in 18 patterns.
+
 Most problems can be solved right in the page in Python or JavaScript, judged against hidden tests. The rest are LeetCode Premium-only or have many valid answers, so they're listed without tests. Progress ticks are shared between the pages.
 
-Each topic also has a **roadmap** (`dp-roadmap.html`, `graph-roadmap.html`, `tree-roadmap.html`, `backtracking-roadmap.html`, `prefix-roadmap.html`): its patterns in the order to learn them, grouped into stages, with why each step comes where it does, which earlier steps it builds on, and a few starter problems (the classics first). A Problems / Roadmap switch in the top bar moves between the two views.
+Each topic also has a **roadmap** (`<topic>-roadmap.html`, for example `dp-roadmap.html` or `heap-roadmap.html`): its patterns in the order to learn them, grouped into stages, with why each step comes where it does, which earlier steps it builds on, and a few starter problems (the classics first). A Problems / Roadmap switch in the top bar moves between the two views.
 
 Prefix sums also has a **Learn** tab (`prefix-learn.html`): an article on the basics (building the prefix array, the extra zero, range queries, prefix and suffix together) with step-through animations of the indices, common mistakes, and starter problems.
 
@@ -31,26 +42,27 @@ Opening the pages directly from disk won't load the problems: the browser blocks
 | Path | What it is |
 | --- | --- |
 | `index.html` | The homepage (built by `build.py`). |
-| `dp.html`, `graph.html`, `tree.html`, `backtracking.html`, `prefix.html` | The topic pages (built from `template.html`). |
-| `practice/`, `gpractice/`, `tpractice/`, `bkpractice/`, `pspractice/<PATTERN>.json` | Problem statements and hidden tests for the DP, graph, tree, backtracking and prefix-sum pages, one file per pattern, loaded when needed. |
+| `dp.html`, `graph.html`, `tree.html`, `backtracking.html`, `prefix.html`, `window.html`, `binary-search.html`, `stack.html`, `heap.html`, `linked-list.html`, `trie.html`, `bits.html`, `greedy.html` | The topic pages (built from `template.html`). |
+| `practice/`, `gpractice/`, `tpractice/`, `bkpractice/`, `pspractice/`, `wpractice/`, `bspractice/`, `skpractice/`, `hppractice/`, `llpractice/`, `trpractice/`, `bmpractice/`, `gypractice/` | Problem statements and hidden tests, one `<PATTERN>.json` per pattern, loaded when needed. Each folder has a matching `*solvable.json`. |
 | `*-roadmap.html` | The roadmap pages (built by `build.py` with `roadmap_page.py`). |
-| `roadmaps.py` | The learning order for each topic: stages, steps, why each step comes where it does, and what it builds on. |
+| `roadmaps.py`, `roadmap_<topic>.py` | The learning order for each topic: stages, steps, why each step comes where it does, and what it builds on. The first five topics are in `roadmaps.py`; the newer eight each have their own file. |
 | `roadmap_page.py` | Renders a roadmap page. |
 | `articles/prefix-basics.html`, `learn_page.py` | The prefix sum basics article and the code that wraps it into `prefix-learn.html`. |
 | `template.html` | The page source: layout, styles, editor, syntax highlighting, and the Python and JavaScript judges. |
-| `problems.txt`, `graph_problems.txt`, `tree_problems.txt`, `backtracking_problems.txt`, `prefix_problems.txt` | The problem lists: `id|title|acceptance|difficulty`. |
-| `categories.py`, `gcategories.py`, `tcategories.py`, `bkcategories.py`, `pscategories.py` | The patterns and which problems belong to each (`gcategories.py` also holds the 26 added grid classics). |
-| `pk.py` | Toolkit for writing problems (`P`, `check`, `dump`, input helpers, and `troot`/`tlist`/`rbst` for trees). |
+| `problems.txt`, `<topic>_problems.txt` | The problem lists: `id|title|acceptance|difficulty`. |
+| `categories.py`, `gcategories.py`, `tcategories.py`, `bkcategories.py`, `pscategories.py`, `wcategories.py`, `bscategories.py`, `skcategories.py`, `hpcategories.py`, `llcategories.py`, `trcategories.py`, `bmcategories.py`, `gycategories.py` | The patterns and which problems belong to each (`gcategories.py` also holds the 26 added grid classics). |
+| `pk.py` | Toolkit for writing problems (`P`, `check`, `dump`, input helpers, `troot`/`tlist`/`rbst` for trees, and `lnode`/`llist` for linked lists). |
 | `problems/core.py`, `b01.py` … `b37.py` | DP problem batches: reference solution, brute-force cross-check and tests for each problem. |
 | `problems/g01.py` … `g15.py` | Graph problem batches. |
 | `problems/t01.py` … `t12.py` | Tree problem batches. |
 | `problems/bk01.py` … `bk05.py` | Backtracking problem batches. |
 | `problems/ps01.py` … `ps06.py` | Prefix-sum problem batches. |
+| `problems/tw*.py`, `bs*.py`, `sk*.py`, `hp*.py`, `ll01.py`, `tr01.py`, `bm*.py`, `gy*.py` | Batches for the eight newer pages. A problem is written once, for the first page that lists it; later pages reuse it. |
 | `out/*.json` | Output of each batch. |
-| `merge.py` | Re-validates batch output. `python merge.py` writes `practice/` and `solvable.json`; `python merge.py graph` writes `gpractice/` and `gsolvable.json`; `python merge.py tree` writes `tpractice/` and `tsolvable.json`; `python merge.py backtracking` writes `bkpractice/` and `bksolvable.json`; `python merge.py prefix` writes `pspractice/` and `pssolvable.json`. Later pages reuse problems already written for earlier ones. |
-| `build.py` | Writes `index.html` and all five topic pages. |
+| `merge.py` | Re-validates batch output. `python merge.py` writes `practice/` and `solvable.json`; `python merge.py graph` writes `gpractice/` and `gsolvable.json`; `python merge.py tree` writes `tpractice/` and `tsolvable.json`; `python merge.py backtracking` writes `bkpractice/` and `bksolvable.json`; `python merge.py prefix` writes `pspractice/` and `pssolvable.json`; the newer pages use `window`, `bsearch`, `stack`, `heap`, `linked`, `trie`, `bits` and `greedy`. Every page reuses problems written for any other page, so run all the merges again after adding a batch. |
+| `build.py` | Writes `index.html`, all topic pages, the roadmaps and the prefix article. |
 | `specs.md`, `gspecs.md` | Restated statements for the newest DP and graph problems, read from LeetCode. |
-| `AGENT_BRIEF.md`, `GRAPH_BRIEF.md`, `TREE_BRIEF.md`, `BACKTRACKING_BRIEF.md`, `batches.json` | The briefs and batch plan used to write problems in parallel. |
+| `AGENT_BRIEF.md`, `GRAPH_BRIEF.md`, `TREE_BRIEF.md`, `BACKTRACKING_BRIEF.md`, `TOPICS_BRIEF.md`, `batches.json` | The briefs and batch plan used to write problems in parallel. |
 
 ## Rebuild after changes
 
@@ -63,6 +75,7 @@ python merge.py graph                 # graphs: validates out/g*.json, writes gp
 python merge.py tree                  # trees: validates out/t*.json, writes tpractice/*.json + tsolvable.json
 python merge.py backtracking          # backtracking: validates out/bk*.json, writes bkpractice/*.json + bksolvable.json
 python merge.py prefix                # prefix sums: validates out/ps*.json, writes pspractice/*.json + pssolvable.json
+python merge.py heap                  # likewise window, bsearch, stack, linked, trie, bits, greedy
 python build.py                       # writes index.html and all topic pages
 ```
 
@@ -92,4 +105,4 @@ dump(__file__)
 
 ## Judging
 
-Answers are compared in one of three ways: exact JSON equality (`eq`), ignoring the order of the outer list (`sorted`), or within 1e-5 (`float`). Float answers may be numbers or lists of numbers, compared element by element. Trees are passed in as LeetCode-style level-order lists and arrive as `TreeNode` objects in either language; a returned `TreeNode` is turned back into a level-order list before comparing. Pick the language above the editor; your code is saved in the browser's localStorage for each problem and language.
+Answers are compared in one of three ways: exact JSON equality (`eq`), ignoring the order of the outer list (`sorted`), or within 1e-5 (`float`). Float answers may be numbers or lists of numbers, compared element by element. Trees are passed in as LeetCode-style level-order lists and arrive as `TreeNode` objects in either language; a returned `TreeNode` is turned back into a level-order list before comparing. Linked lists work the same way with `ListNode`: they're passed in as arrays and a returned list is read back into an array. For cycle problems a `pos` argument says which node the tail links back to (-1 for none). Pick the language above the editor; your code is saved in the browser's localStorage for each problem and language.

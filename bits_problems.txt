@@ -1,0 +1,207 @@
+29|Divide Two Integers|20.6|M
+67|Add Binary|59.0|M
+78|Subsets|83.1|M
+89|Gray Code|66.8|M
+90|Subsets II|62.3|M
+136|Single Number|78.6|E
+137|Single Number II|68.3|M
+187|Repeated DNA Sequences|54.4|M
+190|Reverse Bits|69.8|E
+191|Number of 1 Bits|78.0|E
+201|Bitwise AND of Numbers Range|48.9|M
+222|Count Complete Tree Nodes|71.8|M
+231|Power of Two|50.9|E
+260|Single Number III|70.1|M
+266|Palindrome Permutation|68.7|E
+268|Missing Number|73.0|E
+287|Find the Duplicate Number|65.1|M
+318|Maximum Product of Word Lengths|61.8|M
+320|Generalized Abbreviation|61.0|M
+342|Power of Four|53.0|E
+371|Sum of Two Integers|55.7|M
+389|Find the Difference|60.9|E
+393|UTF-8 Validation|47.1|M
+401|Binary Watch|66.6|E
+405|Convert a Number to Hexadecimal|55.5|E
+411|Minimum Unique Word Abbreviation|40.7|H
+421|Maximum XOR of Two Numbers in an Array|53.9|M
+461|Hamming Distance|77.3|E
+476|Number Complement|70.7|E
+477|Total Hamming Distance|55.9|M
+491|Non-decreasing Subsequences|63.4|M
+645|Set Mismatch|43.1|E
+672|Bulb Switcher II|51.5|M
+693|Binary Number with Alternating Bits|70.1|E
+751|IP to CIDR|54.3|M
+756|Pyramid Transition Matrix|60.6|M
+762|Prime Number of Set Bits in Binary Representation|79.1|E
+779|K-th Symbol in Grammar|49.2|M
+782|Transform to Chessboard|52.0|H
+784|Letter Case Permutation|76.3|M
+810|Chalkboard XOR Game|67.5|H
+832|Flipping an Image|84.1|E
+861|Score After Flipping Matrix|80.3|M
+864|Shortest Path to Get All Keys|55.3|H
+868|Binary Gap|74.4|E
+957|Prison Cells After N Days|39.4|M
+980|Unique Paths III|83.1|H
+982|Triples with Bitwise AND Equal To Zero|60.9|H
+995|Minimum Number of K Consecutive Bit Flips|62.5|H
+1009|Complement of Base 10 Integer|63.4|E
+1016|Binary String With Substrings Representing 1 To N|58.9|M
+1018|Binary Prefix Divisible By 5|53.9|E
+1177|Can Make Palindrome from Substring|42.7|M
+1178|Number of Valid Words for Each Puzzle|48.4|H
+1238|Circular Permutation in Binary Representation|73.4|M
+1239|Maximum Length of a Concatenated String with Unique Characters|55.0|M
+1256|Encode Number|69.9|M
+1284|Minimum Number of Flips to Convert Binary Matrix to Zero Matrix|73.2|H
+1310|XOR Queries of a Subarray|77.9|M
+1318|Minimum Flips to Make a OR b Equal to c|72.2|M
+1342|Number of Steps to Reduce a Number to Zero|85.9|E
+1356|Sort Integers by The Number of 1 Bits|82.5|E
+1371|Find the Longest Substring Containing Vowels in Even Counts|75.6|M
+1386|Cinema Seat Allocation|57.0|M
+1404|Number of Steps to Reduce a Number in Binary Representation to One|63.7|M
+1442|Count Triplets That Can Form Two Arrays of Equal XOR|84.8|M
+1457|Pseudo-Palindromic Paths in a Binary Tree|68.4|M
+1461|Check If a String Contains All Binary Codes of Size K|61.7|M
+1486|XOR Operation in an Array|88.1|E
+1506|Find Root of N-Ary Tree|78.6|M
+1521|Find a Value of a Mysterious Function Closest to Target|48.6|H
+1542|Find Longest Awesome Substring|48.0|H
+1558|Minimum Numbers of Function Calls to Make Target Array|62.9|M
+1601|Maximum Number of Achievable Transfer Requests|64.9|H
+1680|Concatenation of Consecutive Binary Numbers|66.7|M
+1684|Count the Number of Consistent Strings|88.6|E
+1707|Maximum XOR With an Element From Array|59.9|H
+1720|Decode XORed Array|87.6|E
+1734|Decode XORed Permutation|67.6|M
+1738|Find Kth Largest XOR Coordinate Value|65.0|M
+1763|Longest Nice Substring|65.0|E
+1803|Count Pairs With XOR in a Range|47.0|H
+1829|Maximum XOR for Each Query|84.6|M
+1835|Find XOR Sum of All Pairs Bitwise AND|63.0|H
+1863|Sum of All Subset XOR Totals|90.1|E
+1915|Number of Wonderful Substrings|66.6|M
+1930|Unique Length-3 Palindromic Subsequences|73.7|M
+1938|Maximum Genetic Difference Query|48.8|H
+2032|Two Out of Three|77.8|E
+2044|Count Number of Maximum Bitwise-OR Subsets|89.4|M
+2128|Remove All Ones With Row and Column Flips|76.0|M
+2135|Count Words Obtained After Adding a Letter|44.3|M
+2151|Maximum Good People Based on Statements|53.4|H
+2157|Groups of Strings|28.6|H
+2174|Remove All Ones With Row and Column Flips II|66.9|M
+2206|Divide Array Into Equal Pairs|79.2|E
+2212|Maximum Points in an Archery Competition|52.8|M
+2220|Minimum Bit Flips to Convert Number|88.0|E
+2275|Largest Combination With Bitwise AND Greater Than Zero|80.7|M
+2306|Naming a Company|46.6|H
+2317|Maximum XOR After Operations |80.1|M
+2322|Minimum Score After Removals on a Tree|75.9|H
+2351|First Letter to Appear Twice|75.4|E
+2354|Number of Excellent Pairs|49.8|H
+2397|Maximum Rows Covered by Columns|58.6|M
+2401|Longest Nice Subarray|64.9|M
+2411|Smallest Subarrays With Maximum Bitwise OR|61.9|M
+2419|Longest Subarray With Maximum Bitwise AND|65.4|M
+2425|Bitwise XOR of All Pairings|66.9|M
+2429|Minimize XOR|62.2|M
+2433|Find The Original Array of Prefix Xor|88.4|M
+2438|Range Product Queries of Powers|61.1|M
+2505|Bitwise OR of All Subsequence Sums|63.5|M
+2506|Count Pairs Of Similar Strings|73.9|E
+2527|Find Xor-Beauty of Array|71.7|M
+2546|Apply Bitwise Operations to Make Strings Equal|43.2|M
+2564|Substring XOR Queries|36.3|M
+2568|Minimum Impossible OR|59.8|M
+2588|Count the Number of Beautiful Subarrays|54.9|M
+2595|Number of Even and Odd Bits|72.9|E
+2657|Find the Prefix Common Array of Two Arrays|87.5|M
+2680|Maximum OR|41.9|M
+2683|Neighboring Bitwise XOR|78.7|M
+2732|Find a Good Subset of the Matrix|46.2|H
+2749|Minimum Operations to Make the Integer Zero|58.0|M
+2791|Count Paths That Can Form a Palindrome in a Tree|52.9|H
+2802|Find The K-th Lucky Number|75.7|M
+2835|Minimum Operations to Form Subsequence With Target Sum|32.9|H
+2857|Count Pairs of Points With Distance k|33.0|M
+2859|Sum of Values at Indices With K Set Bits|86.0|E
+2869|Minimum Operations to Collect Elements|62.6|E
+2871|Split Array Into Maximum Number of Subarrays|42.3|M
+2897|Apply Operations on Array to Maximize Sum of Squares|73.9|H
+2917|Find the K-or of an Array|72.2|E
+2932|Maximum Strong Pair XOR I|76.1|E
+2935|Maximum Strong Pair XOR II|33.5|H
+2939|Maximum Xor Product|31.0|M
+2959|Number of Possible Sets of Closing Branches|51.6|H
+2980|Check if Bitwise OR Has Trailing Zeros|71.1|E
+2997|Minimum Number of Operations to Make Array XOR Equal to K|85.2|M
+3011|Find if Array Can Be Sorted|66.2|M
+3022|Minimize OR of Remaining Elements Using Operations|30.8|H
+3064|Guess the Number Using Bitwise Questions I|88.5|M
+3094|Guess the Number Using Bitwise Questions II|81.1|M
+3095|Shortest Subarray With OR at Least K I|45.1|E
+3097|Shortest Subarray With OR at Least K II|50.2|M
+3108|Minimum Cost Walk in Weighted Graph|68.0|H
+3116|Kth Smallest Amount With Single Denomination Combination|50.8|H
+3133|Minimum Array End|55.4|M
+3141|Maximum Hamming Distances|50.1|H
+3145|Find Products of Elements of Big Array|25.4|H
+3158|Find the XOR of Numbers Which Appear Twice|79.1|E
+3171|Find Subarray With Bitwise OR Closest to K|31.6|H
+3173|Bitwise OR of Adjacent Elements|94.5|E
+3191|Minimum Operations to Make Binary Array Elements Equal to One I|80.3|M
+3199|Count Triplets with Even XOR Set Bits I|82.8|E
+3209|Number of Subarrays With AND Value of K|35.8|H
+3211|Generate Binary Strings Without Adjacent Zeros|88.7|M
+3215|Count Triplets with Even XOR Set Bits II|61.7|M
+3226|Number of Bit Changes to Make Two Integers Equal|63.7|E
+3283|Maximum Number of Moves to Kill All Pawns|34.4|H
+3304|Find the K-th Character in String Game I|81.7|E
+3307|Find the K-th Character in String Game II|48.2|H
+3309|Maximum Possible Number by Binary Concatenation|65.1|M
+3314|Construct the Minimum Bitwise Array I|85.0|E
+3315|Construct the Minimum Bitwise Array II|66.4|M
+3344|Maximum Sized Array|51.0|M
+3370|Smallest Number With All Set Bits|80.2|E
+3435|Frequencies of Shortest Supersequences|23.2|H
+3495|Minimum Operations to Make Array Elements Zero|60.1|H
+3513|Number of Unique XOR Triplets I|57.6|M
+3514|Number of Unique XOR Triplets II|52.8|M
+3526|Range XOR Queries with Subarray Reversals|60.8|H
+3566|Partition Array into Two Equal Product Subsets|35.3|M
+3568|Minimum Moves to Clean the Classroom|58.5|M
+3594|Minimum Time to Transport All Individuals|29.1|H
+3595|Once Twice|74.7|M
+3630|Partition Array for Maximum XOR and AND|18.3|H
+3632|Subarrays with XOR at Least K|45.2|H
+3644|Maximum K to Sort a Permutation|58.0|M
+3646|Next Special Palindrome Number|28.2|H
+3674|Minimum Operations to Equalize Array|61.0|E
+3677|Count Binary Palindromic Numbers|33.4|H
+3681|Maximum XOR of Subsequences|50.0|H
+3688|Bitwise OR of Even Numbers in an Array|85.0|E
+3702|Longest Subsequence With Non-Zero Bitwise XOR|55.4|M
+3750|Minimum Number of Flips to Reverse Binary String|75.8|E
+3755|Find Maximum Balanced XOR Subarray Length|50.8|M
+3766|Minimum Operations to Make Binary Palindrome|51.2|M
+3806|Maximum Bitwise AND After Increment Operations|33.0|H
+3821|Find Nth Smallest Integer With K One Bits|34.8|H
+3825|Longest Strictly Increasing Subsequence With Non-Zero Bitwise AND|49.5|M
+3827|Count Monobit Integers|66.2|E
+3841|Palindromic Path Queries in a Tree|71.8|H
+3845|Maximum Subarray XOR with Bounded Range|32.6|H
+3849|Maximum Bitwise XOR After Rearrangement|70.3|M
+3858|Minimum Bitwise OR From Grid|27.6|M
+3878|Count Good Subarrays|26.7|H
+3910|Count Connected Subgraphs with Even Node Sum|59.2|H
+3950|Exactly One Consecutive Set Bits Pair|50.5|E
+3955|Valid Binary Strings With Cost Limit|78.6|M
+3990|Create Grid With Exactly K Paths II|65.7|H
+4030|Check ASCII Palindromic|59.7|E
+4033|Valid K-Unique Subarrays I|34.5|H
+4036|Lexicographically Largest String After Pair Transformations|42.1|M
+4042|Valid K-Unique Subarrays II|63.6|H
+4059|Lexicographically Largest Power Array|24.7|H

@@ -13,7 +13,7 @@ sys.setrecursionlimit(20000)
 R = random.Random(2026)
 MOD = 10**9 + 7
 OUT = {}
-TYPES = {"number", "number[]", "number[][]", "string", "string[]", "string[][]", "boolean", "boolean[]", "TreeNode"}
+TYPES = {"number", "number[]", "number[][]", "string", "string[]", "string[][]", "boolean", "boolean[]", "TreeNode", "ListNode"}
 CMPS = {"eq", "sorted", "float"}
 ID_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 BUDGET = 1.0   # seconds: reference solution over all tests (CPython)
@@ -32,7 +32,7 @@ def _soft(ok, msg):
     if os.environ.get("PK_WARN"): print("WARN", msg)
     else: raise AssertionError(msg)
 
-def P(pid, fn, params, ret, text, ref, cases, cmp="eq", ex=3):
+def P(pid, fn, params, ret, text, ref, cases, cmp="eq", ex=3, link=None):
     """pid: LeetCode number (int). fn: function name. params: [[name, type], ...].
     ret: return type. text: original statement (paragraphs split by blank lines, `code` in backticks),
     must end with a Constraints line. ref: reference solution. cases: list of argument lists."""
@@ -50,6 +50,8 @@ def P(pid, fn, params, ret, text, ref, cases, cmp="eq", ex=3):
         exp = ref(*json.loads(json.dumps(a)))
         if isinstance(exp, tuple): exp = list(exp)
         exp = json.loads(json.dumps(exp))
+        if ret == "ListNode":
+            assert isinstance(exp, list), f"{pid}: a ListNode answer must be a list of values (use llist)"
         if ret == "TreeNode":
             assert exp is None or (isinstance(exp, list) and (not exp or exp[-1] is not None)), \
                 f"{pid}: a TreeNode answer must be a level-order list with no trailing None (use tlist)"
@@ -59,6 +61,9 @@ def P(pid, fn, params, ret, text, ref, cases, cmp="eq", ex=3):
     _soft(dt < BUDGET, f"{pid}: reference took {dt:.2f}s over all tests; shrink inputs (budget {BUDGET}s)")
     ex = min(ex, len(tests))
     entry = dict(fn=fn, params=[list(p) for p in params], ret=ret, text=text.strip(), cmp=cmp, ex=ex, tests=tests)
+    if link is not None:
+        assert len(link) == 2 and params[link[0]][1] == "ListNode" and params[link[1]][1] == "number", f"{pid}: link = [ListNode param index, pos param index]"
+        entry["link"] = list(link)
     size = len(json.dumps(entry, separators=(",", ":")))
     _soft(size < MAX_BYTES, f"{pid}: {size} bytes of tests; keep under {MAX_BYTES}")
     OUT[pid] = entry
@@ -125,6 +130,22 @@ def tlist(root):
         if n is None: out.append(None); continue
         out.append(n.val); q.append(n.left); q.append(n.right)
     while out and out[-1] is None: out.pop()
+    return out
+# ---------- ListNode objects (for linked-list problems) ----------
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val; self.next = next
+def lnode(a, pos=-1):
+    """list of values -> head ListNode (same rules as the in-page judge); pos >= 0 links the tail back to node pos"""
+    h = None; nodes = []
+    for v in reversed(a): h = ListNode(v, h); nodes.append(h)
+    nodes.reverse()
+    if pos >= 0 and nodes: nodes[-1].next = nodes[pos]
+    return h
+def llist(h):
+    """head ListNode -> list of values. Return this when ret is ListNode."""
+    out = []
+    while h is not None: out.append(h.val); h = h.next
     return out
 def rbst(n, lo, hi):
     """random BST (level-order list) from n distinct values in [lo, hi], inserted in random order"""
