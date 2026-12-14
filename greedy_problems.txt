@@ -1,0 +1,419 @@
+11|Container With Most Water|61.2|M
+134|Gas Station|49.1|M
+135|Candy|49.6|H
+179|Largest Number|44.2|M
+253|Meeting Rooms II|52.9|M
+280|Wiggle Sort|68.5|M
+316|Remove Duplicate Letters|54.9|M
+321|Create Maximum Number|38.1|H
+324|Wiggle Sort II|38.8|M
+330|Patching Array|55.1|H
+334|Increasing Triplet Subsequence|39.8|M
+358|Rearrange String k Distance Apart|40.1|H
+402|Remove K Digits|38.1|M
+409|Longest Palindrome|56.4|E
+420|Strong Password Checker|17.1|H
+452|Minimum Number of Arrows to Burst Balloons|62.2|M
+455|Assign Cookies|55.7|E
+484|Find Permutation|66.7|M
+502|IPO|54.1|H
+517|Super Washing Machines|46.4|H
+527|Word Abbreviation|62.9|H
+555|Split Concatenated Strings|43.6|M
+561|Array Partition|82.4|E
+581|Shortest Unsorted Continuous Subarray|38.8|M
+605|Can Place Flowers|29.4|E
+611|Valid Triangle Number|57.4|M
+621|Task Scheduler|64.2|M
+624|Maximum Distance in Arrays|45.7|M
+625|Minimum Factorization|34.1|M
+630|Course Schedule III|42.5|H
+632|Smallest Range Covering Elements from K Lists|70.5|H
+649|Dota2 Senate|50.9|M
+659|Split Array into Consecutive Subsequences|52.7|M
+670|Maximum Swap|52.2|M
+680|Valid Palindrome II|45.1|E
+738|Monotone Increasing Digits|50.3|M
+757|Set Intersection Size At Least Two|58.3|H
+763|Partition Labels|82.1|M
+765|Couples Holding Hands|60.1|H
+767|Reorganize String|57.8|M
+768|Max Chunks To Make Sorted II|55.3|H
+769|Max Chunks To Make Sorted|64.5|M
+781|Rabbits in Forest|58.1|M
+807|Max Increase to Keep City Skyline|86.4|M
+826|Most Profit Assigning Work|56.5|M
+846|Hand of Straights|58.5|M
+857|Minimum Cost to Hire K Workers|64.0|H
+860|Lemonade Change|59.7|E
+861|Score After Flipping Matrix|80.3|M
+870|Advantage Shuffle|55.3|M
+881|Boats to Save People|62.8|M
+910|Smallest Range II|38.6|M
+921|Minimum Add to Make Parentheses Valid|74.4|M
+936|Stamping The Sequence|62.4|H
+942|DI String Match|81.5|E
+945|Minimum Increment to Make Array Unique|60.9|M
+948|Bag of Tokens|60.0|M
+954|Array of Doubled Pairs|40.1|M
+955|Delete Columns to Make Sorted II|49.8|M
+969|Pancake Sorting|72.0|M
+976|Largest Perimeter Triangle|62.7|E
+984|String Without AAA or BBB|45.8|M
+991|Broken Calculator|56.7|M
+1005|Maximize Sum Of Array After K Negations|54.6|E
+1007|Minimum Domino Rotations For Equal Row|56.5|M
+1013|Partition Array Into Three Parts With Equal Sum|43.3|E
+1029|Two City Scheduling|69.2|M
+1053|Previous Permutation With One Swap|49.4|M
+1054|Distant Barcodes|50.0|M
+1055|Shortest Way to Form String|61.9|M
+1058|Minimize Rounding Error to Meet Target|45.9|M
+1081|Smallest Subsequence of Distinct Characters|70.8|M
+1090|Largest Values From Labels|64.9|M
+1144|Decrease Elements To Make Array Zigzag|50.0|M
+1167|Minimum Cost to Connect Sticks|72.2|M
+1183|Maximum Number of Ones|70.2|H
+1196|How Many Apples Can You Put into the Basket|67.1|E
+1199|Minimum Time to Build Blocks|49.4|H
+1217|Minimum Cost to Move Chips to The Same Position|73.4|E
+1221|Split a String in Balanced Strings|87.7|E
+1247|Minimum Swaps to Make Strings Equal|65.8|M
+1253|Reconstruct a 2-Row Binary Matrix|49.7|M
+1282|Group the People Given the Group Size They Belong To|87.6|M
+1296|Divide Array in Sets of K Consecutive Numbers|59.6|M
+1323|Maximum 69 Number|84.6|E
+1328|Break a Palindrome|51.7|M
+1330|Reverse Subarray To Maximize Array Value|45.1|H
+1338|Reduce Array Size to The Half|69.5|M
+1353|Maximum Number of Events That Can Be Attended|39.2|M
+1382|Balance a Binary Search Tree|86.3|M
+1383|Maximum Performance of a Team|48.2|H
+1386|Cinema Seat Allocation|57.0|M
+1400|Construct K Palindrome Strings|68.5|M
+1403|Minimum Subsequence in Non-Increasing Order|74.3|E
+1405|Longest Happy String|65.7|M
+1414|Find the Minimum Number of Fibonacci Numbers Whose Sum Is K|64.6|M
+1432|Max Difference You Can Get From Changing an Integer|48.5|M
+1433|Check If a String Can Break Another String|71.4|M
+1465|Maximum Area of a Piece of Cake After Horizontal and Vertical Cuts|41.6|M
+1481|Least Number of Unique Integers after K Removals|64.0|M
+1488|Avoid Flood in The City|39.0|M
+1505|Minimum Possible Integer After at Most K Adjacent Swaps On Digits|42.4|H
+1509|Minimum Difference Between Largest and Smallest Value in Three Moves|59.2|M
+1520|Maximum Number of Non-Overlapping Substrings|65.0|H
+1529|Minimum Suffix Flips|74.0|M
+1536|Minimum Swaps to Arrange a Binary Grid|70.2|M
+1541|Minimum Insertions to Balance a Parentheses String|62.0|M
+1546|Maximum Number of Non-Overlapping Subarrays With Sum Equals Target|49.6|M
+1558|Minimum Numbers of Function Calls to Make Target Array|62.9|M
+1561|Maximum Number of Coins You Can Get|84.9|M
+1564|Put Boxes Into the Warehouse I|68.0|M
+1580|Put Boxes Into the Warehouse II|66.3|M
+1585|Check If String Is Transformable With Substring Sort Operations|51.9|H
+1589|Maximum Sum Obtained of Any Permutation|41.9|M
+1605|Find Valid Matrix Given Row and Column Sums|82.5|M
+1642|Furthest Building You Can Reach|51.3|M
+1647|Minimum Deletions to Make Character Frequencies Unique|61.6|M
+1648|Sell Diminishing-Valued Colored Balls|30.5|M
+1663|Smallest String With A Given Numeric Value|67.7|M
+1665|Minimum Initial Energy to Finish Tasks|76.4|H
+1673|Find the Most Competitive Subsequence|53.8|M
+1675|Minimize Deviation in Array|54.1|H
+1686|Stone Game VI|62.1|M
+1689|Partitioning Into Minimum Number Of Deci-Binary Numbers|90.5|M
+1702|Maximum Binary String After Change|48.2|M
+1703|Minimum Adjacent Swaps for K Consecutive Ones|42.9|H
+1705|Maximum Number of Eaten Apples|44.9|M
+1708|Largest Subarray Length K|65.9|E
+1710|Maximum Units on a Truck|75.5|E
+1713|Minimum Operations to Make a Subsequence|50.5|H
+1717|Maximum Score From Removing Substrings|66.4|M
+1727|Largest Submatrix With Rearrangements|80.1|M
+1733|Minimum Number of People to Teach|67.2|M
+1736|Latest Time by Replacing Hidden Digits|44.2|E
+1739|Building Boxes|52.8|H
+1753|Maximum Score From Removing Stones|68.8|M
+1754|Largest Merge Of Two Strings|55.0|M
+1764|Form Array by Concatenating Subarrays of Another Array|55.3|M
+1775|Equal Sum Arrays With Minimum Number of Operations|55.0|M
+1785|Minimum Elements to Add to Form a Given Sum|45.6|M
+1788|Maximize the Beauty of the Garden|62.3|H
+1792|Maximum Average Pass Ratio|74.1|M
+1794|Count Pairs of Equal Substrings With Minimum Difference|62.8|M
+1798|Maximum Number of Consecutive Values You Can Make|64.8|M
+1802|Maximum Value at a Given Index in a Bounded Array|38.9|M
+1827|Minimum Operations to Make the Array Increasing|82.6|E
+1833|Maximum Ice Cream Bars|77.3|M
+1838|Frequency of the Most Frequent Element|45.3|M
+1846|Maximum Element After Decreasing and Rearranging|69.2|M
+1850|Minimum Adjacent Swaps to Reach the Kth Smallest Number|71.9|M
+1864|Minimum Number of Swaps to Make the Binary String Alternating|44.3|M
+1874|Minimize Product Sum of Two Arrays|89.7|M
+1877|Minimize Maximum Pair Sum in Array|83.2|M
+1881|Maximum Value after Insertion|39.9|M
+1899|Merge Triplets to Form Target Triplet|69.6|M
+1903|Largest Odd Number in String|68.3|E
+1921|Eliminate Maximum Number of Monsters|51.4|M
+1927|Sum Game|63.2|M
+1936|Add Minimum Number of Rungs|44.4|M
+1946|Largest Number After Mutating Substring|38.6|M
+1953|Maximum Number of Weeks for Which You Can Work|43.0|M
+1962|Remove Stones to Minimize the Total|66.4|M
+1963|Minimum Number of Swaps to Make the String Balanced|78.1|M
+1968|Array With Elements Not Equal to Average of Neighbors|50.9|M
+1969|Minimum Non-Zero Product of the Array Elements|37.8|M
+1974|Minimum Time to Type Word Using Special Typewriter|79.1|E
+1975|Maximum Matrix Sum|67.5|M
+1989|Maximum Number of People That Can Be Caught in Tag|49.6|M
+1996|The Number of Weak Characters in the Game|44.7|M
+2007|Find Original Array From Doubled Array|41.0|M
+2027|Minimum Moves to Convert String|58.6|E
+2029|Stone Game IX|57.5|M
+2030|Smallest K-Length Subsequence With Occurrences of a Letter|40.4|H
+2037|Minimum Number of Moves to Seat Everyone|87.1|E
+2038|Remove Colored Pieces if Both Neighbors are the Same Color|63.2|M
+2064|Minimized Maximum of Products Distributed to Any Store|63.2|M
+2071|Maximum Number of Tasks You Can Assign|49.9|H
+2078|Two Furthest Houses With Different Colors|71.6|E
+2087|Minimum Cost Homecoming of a Robot in a Grid|51.9|M
+2091|Removing Minimum and Maximum From Array|67.7|M
+2098|Subsequence of Size K With the Largest Even Sum|35.5|M
+2116|Check if a Parentheses String Can Be Valid|45.4|M
+2126|Destroying Asteroids|59.9|M
+2131|Longest Palindrome by Concatenating Two Letter Words|53.4|M
+2132|Stamping the Grid|36.6|H
+2136|Earliest Possible Day of Full Bloom|71.0|H
+2139|Minimum Moves to Reach Target Score|52.8|M
+2141|Maximum Running Time of N Computers|56.3|H
+2144|Minimum Cost of Buying Candies With Discount|71.6|E
+2160|Minimum Sum of Four Digit Number After Splitting Digits|86.4|E
+2170|Minimum Operations to Make the Array Alternating|36.1|M
+2171|Removing Minimum Number of Magic Beans|45.3|M
+2178|Maximum Split of Positive Even Integers|60.0|M
+2182|Construct String With Repeat Limit|70.7|M
+2193|Minimum Number of Moves to Make Palindrome|53.2|H
+2195|Append K Integers With Minimal Sum|27.5|M
+2202|Maximize the Topmost Element After K Moves|24.3|M
+2207|Maximize Number of Subsequences in a String|36.5|M
+2208|Minimum Operations to Halve Array Sum|50.7|M
+2214|Minimum Health to Beat Game|58.8|M
+2216|Minimum Deletions to Make Array Beautiful|50.7|M
+2224|Minimum Number of Operations to Convert Time|66.7|E
+2233|Maximum Product After K Increments|44.5|M
+2234|Maximum Total Beauty of the Gardens|30.8|H
+2241|Design an ATM Machine|46.9|M
+2244|Minimum Rounds to Complete All Tasks|63.5|M
+2259|Remove Digit From Number to Maximize Result|49.0|E
+2268|Minimum Number of Keypresses|71.4|M
+2271|Maximum White Tiles Covered by a Carpet|37.1|M
+2279|Maximum Bags With Full Capacity of Rocks|68.4|M
+2285|Maximum Total Importance of Roads|69.2|M
+2294|Partition Array Such That Maximum Difference Is K|81.7|M
+2323|Find Minimum Time to Finish All Jobs II|65.9|M
+2333|Minimum Sum of Squared Difference|42.6|M
+2335|Minimum Amount of Time to Fill Cups|60.8|E
+2340|Minimum Adjacent Swaps to Make a Valid Array|72.3|M
+2350|Shortest Impossible Sequence of Rolls|69.4|H
+2357|Make Array Zero by Subtracting Equal Amounts|74.1|E
+2358|Maximum Number of Groups Entering a Competition|68.8|M
+2366|Minimum Replacements to Sort the Array|53.0|H
+2375|Construct Smallest Number From DI String|85.5|M
+2383|Minimum Hours of Training to Win a Competition|43.0|E
+2384|Largest Palindromic Number|37.6|M
+2389|Longest Subsequence With Limited Sum|73.9|E
+2405|Optimal Partition of String|78.5|M
+2406|Divide Intervals Into Minimum Number of Groups|63.4|M
+2410|Maximum Matching of Players With Trainers|75.6|M
+2412|Minimum Money Required Before Transactions|42.7|H
+2422|Merge Operations to Turn Array Into a Palindrome|68.9|M
+2429|Minimize XOR|62.2|M
+2434|Using a Robot to Print the Lexicographically Smallest String|62.1|M
+2448|Minimum Cost to Make Array Equal|47.1|H
+2449|Minimum Number of Operations to Make Arrays Similar|61.8|H
+2457|Minimum Addition to Make Integer Beautiful|39.2|M
+2486|Append Characters to String to Make Subsequence|73.2|M
+2497|Maximum Star Sum of a Graph|43.2|M
+2498|Frog Jump II|62.6|M
+2499|Minimum Total Cost to Make Arrays Unequal|41.9|H
+2517|Maximum Tastiness of Candy Basket|69.0|M
+2528|Maximize the Minimum Powered City|61.2|H
+2530|Maximal Score After Applying K Operations|64.3|M
+2541|Minimum Operations to Make Array Equal II|33.6|M
+2542|Maximum Subsequence Score|55.2|M
+2548|Maximum Price to Fill a Bag|64.8|M
+2551|Put Marbles in Bags|72.1|H
+2554|Maximum Number of Integers to Choose From a Range I|68.1|M
+2557|Maximum Number of Integers to Choose From a Range II|35.1|M
+2561|Rearranging Fruits|57.2|H
+2566|Maximum Difference by Remapping a Digit|75.4|E
+2567|Minimum Score by Changing Two Elements|67.1|M
+2576|Find the Maximum Number of Marked Indices|42.0|M
+2578|Split With Minimum Sum|74.1|E
+2587|Rearrange Array to Maximize Prefix Score|42.5|M
+2589|Minimum Time to Complete All Tasks|39.0|H
+2591|Distribute Money to Maximum Children|20.5|E
+2592|Maximize Greatness of an Array|61.1|M
+2598|Smallest Missing Non-negative Integer After Operations|55.4|M
+2599|Make the Prefix Sum Non-negative|51.9|M
+2600|K Items With the Maximum Sum|59.5|E
+2601|Prime Subtraction Operation|55.3|M
+2607|Make K-Subarray Sums Equal|39.0|M
+2611|Mice and Cheese|49.0|M
+2656|Maximum Sum With Exactly K Elements |77.8|E
+2659|Make Array Empty|27.6|H
+2663|Lexicographically Smallest Beautiful String|36.9|H
+2680|Maximum OR|41.9|M
+2697|Lexicographically Smallest Palindrome|76.3|E
+2706|Buy Two Chocolates|67.7|E
+2734|Lexicographically Smallest String After Substring Operation|35.2|M
+2789|Largest Element in an Array after Merge Operations|48.0|M
+2790|Maximum Number of Groups With Increasing Length|22.9|H
+2800|Shortest String That Contains Three Strings|30.2|M
+2813|Maximum Elegance of a K-Length Subsequence|27.8|H
+2818|Apply Operations to Maximize Score|53.4|H
+2829|Determine the Minimum Sum of a k-avoiding Array|59.3|M
+2834|Find the Minimum Possible Sum of a Beautiful Array|34.6|M
+2835|Minimum Operations to Form Subsequence With Target Sum|32.9|H
+2842|Count K-Subsequences of a String With Maximum Beauty|30.8|H
+2844|Minimum Operations to Make a Special Number|38.8|M
+2847|Smallest Number With Given Digit Product|43.5|M
+2856|Minimum Array Length After Pair Removals|28.5|M
+2864|Maximum Odd Binary Number|82.8|E
+2868|The Wording Game|54.1|H
+2870|Minimum Number of Operations to Make Array Empty|62.4|M
+2871|Split Array Into Maximum Number of Subarrays|42.3|M
+2895|Minimum Processing Time|70.6|M
+2897|Apply Operations on Array to Maximize Sum of Squares|73.9|H
+2910|Minimum Number of Groups to Create a Valid Assignment|25.7|M
+2918|Minimum Equal Sum of Two Arrays After Replacing Zeros|50.1|M
+2931|Maximum Spending After Buying Items|60.5|H
+2938|Separate Black and White Balls|63.9|M
+2939|Maximum Xor Product|31.0|M
+2952|Minimum Number of Coins to be Added|58.4|M
+2966|Divide Array Into Arrays With Max Difference|78.9|M
+2967|Minimum Cost to Make Array Equalindromic|23.9|M
+2971|Find Polygon With the Largest Perimeter|65.4|M
+3002|Maximum Size of a Set After Removals|46.6|M
+3012|Minimize Length of Array Using Operations|36.4|M
+3014|Minimum Number of Pushes to Type Word I|77.5|E
+3016|Minimum Number of Pushes to Type Word II|83.1|M
+3022|Minimize OR of Remaining Elements Using Operations|30.8|H
+3035|Maximum Palindromes After Operations|47.8|M
+3049|Earliest Second to Mark Indices II|22.8|H
+3074|Apple Redistribution into Boxes|78.5|E
+3075|Maximize Happiness of Selected Children|58.7|M
+3081|Replace Question Marks in String to Minimize Its Value|29.9|M
+3085|Minimum Deletions to Make String K-Special|66.9|M
+3086|Minimum Moves to Pick K Ones|21.7|H
+3088|Make String Anti-palindrome|46.3|H
+3091|Apply Operations to Make Sum of Array Greater Than or Equal to k|44.7|M
+3106|Lexicographically Smallest String After Operations With Constraint|62.7|M
+3107|Minimum Operations to Make Median of Array Equal to K|48.2|M
+3111|Minimum Rectangles to Cover Points|63.5|M
+3119|Maximum Number of Potholes That Can Be Fixed|54.0|M
+3125|Maximum Number That Makes Result of Bitwise AND Zero|70.7|M
+3139|Minimum Cost to Equalize Array|19.3|H
+3170|Lexicographically Minimum String After Removing Stars|50.9|M
+3189|Minimum Moves to Get a Peaceful Board|75.3|M
+3207|Maximum Points After Enemy Battles|33.7|M
+3216|Lexicographically Smallest String After a Swap|54.8|E
+3219|Minimum Cost for Cutting Cake II|54.5|H
+3221|Maximum Array Hopping Score II|59.9|M
+3228|Maximum Number of Operations to Move Ones to the End|66.9|M
+3244|Shortest Distance After Road Addition Queries II|27.1|H
+3273|Minimum Amount of Damage Dealt to Bob|39.9|H
+3281|Maximize Score of Numbers in Ranges|36.1|M
+3282|Reach End of Array With Max Score|34.2|M
+3296|Minimum Number of Seconds to Make Mountain Height Zero|58.3|M
+3301|Maximize the Total Height of Unique Towers|38.0|M
+3326|Minimum Division Operations to Make Array Non Decreasing|29.5|M
+3348|Smallest Divisible Digit Product II|44.9|H
+3357|Minimize the Maximum Adjacent Element Difference|20.4|H
+3362|Zero Array Transformation III|54.4|M
+3397|Maximum Number of Distinct Elements After Operations|52.1|M
+3402|Minimum Operations to Make Columns Strictly Increasing|72.2|E
+3413|Maximum Coins From K Consecutive Bags|30.2|M
+3424|Minimum Cost to Make Arrays Identical|38.1|M
+3439|Reschedule Meetings for Maximum Free Time I|53.9|M
+3440|Reschedule Meetings for Maximum Free Time II|60.1|M
+3449|Maximize the Minimum Game Score|26.6|H
+3457|Eat Pizzas!|33.9|M
+3462|Maximum Sum With at Most K Elements|60.8|M
+3474|Lexicographically Smallest Generated String|53.5|H
+3476|Maximize Profit from Task Assignment|65.3|M
+3487|Maximum Unique Subarray Sum After Deletion|40.6|E
+3496|Maximize Score After Pair Deletions|52.3|M
+3506|Find Time Required to Eliminate Bacterial Strains|63.0|H
+3511|Make a Positive Array|37.1|M
+3523|Make Array Non-decreasing|57.7|M
+3542|Minimum Operations to Convert All Elements to Zero|52.9|M
+3545|Minimum Deletions for At Most K Distinct Characters|72.5|E
+3547|Maximum Sum of Edge Values in a Graph|35.6|H
+3555|Smallest Subarray to Sort in Every Sliding Window|58.6|M
+3572|Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values|63.0|M
+3576|Transform Array to All Equal Elements|33.6|M
+3587|Minimum Adjacent Swaps to Alternate Parity|42.2|M
+3588|Find Maximum Area of a Triangle|29.9|M
+3600|Maximize Spanning Tree Stability with Upgrades|65.6|H
+3605|Minimum Stability Factor of Array|21.0|H
+3627|Maximum Median Sum of Subsequences of Size 3|64.8|M
+3630|Partition Array for Maximum XOR and AND|18.3|H
+3633|Earliest Finish Time for Land and Water Rides I|72.7|E
+3635|Earliest Finish Time for Land and Water Rides II|64.2|M
+3645|Maximum Total from Optimal Activation Order|33.4|M
+3675|Minimum Operations to Transform String|61.6|M
+3680|Generate Schedule|26.0|M
+3681|Maximum XOR of Subsequences|50.0|H
+3684|Maximize Sum of At Most K Distinct Elements|77.0|E
+3689|Maximum Total Subarray Value I|71.8|M
+3691|Maximum Total Subarray Value II|41.7|H
+3695|Maximize Alternating Sum Using Swaps|63.2|H
+3711|Maximum Transactions Without Negative Balance|46.1|M
+3720|Lexicographically Smallest Permutation Greater Than Target|48.4|M
+3723|Maximize Sum of Squares of Digits|70.9|M
+3724|Minimum Operations to Transform Array|40.1|M
+3727|Maximum Alternating Sum of Squares|75.9|M
+3730|Maximum Calories Burnt from Jumps|71.7|M
+3732|Maximum Product of Three Elements After One Replacement|65.5|M
+3745|Maximize Expression of Three Elements|72.4|E
+3752|Lexicographically Smallest Negated Permutation that Sums to Target|31.4|M
+3763|Maximum Total Sum with Threshold Constraints|80.5|M
+3767|Maximize Points After Choosing K Tasks|59.5|M
+3776|Minimum Moves to Balance Circular Array|40.2|M
+3780|Maximum Sum of Three Numbers Divisible by Three|46.9|M
+3781|Maximum Score After Binary Swaps|35.8|M
+3785|Minimum Swaps to Avoid Forbidden Values|30.6|H
+3789|Minimum Cost to Acquire Required Items|53.6|M
+3796|Find Maximum Value in a Constrained Sequence|60.6|M
+3800|Minimum Cost to Make Two Binary Strings Equal|39.4|M
+3806|Maximum Bitwise AND After Increment Operations|33.0|H
+3810|Minimum Operations to Reach Target Array|63.2|M
+3816|Lexicographically Smallest String After Deleting Duplicate Characters|21.5|H
+3849|Maximum Bitwise XOR After Rearrangement|70.3|M
+3851|Maximum Requests Without Violating the Limit|62.3|M
+3854|Minimum Operations to Make Array Parity Alternating|17.6|M
+3858|Minimum Bitwise OR From Grid|27.6|M
+3868|Minimum Cost to Equalize Arrays Using Swaps|48.5|M
+3897|Maximum Value of Concatenated Binary Segments|26.9|H
+3914|Minimum Operations to Make Array Non Decreasing|55.5|M
+3919|Minimum Cost to Move Between Indices|49.5|M
+3927|Minimize Array Sum Using Divisible Replacements|32.2|M
+3947|Maximum Number of Items From Sale II|63.5|M
+3948|Lexicographically Maximum MEX Array|54.5|H
+3961|Maximize Sum of Device Ratings|40.0|M
+3962|Maximum Subarray Sum After at Most K Swaps|15.0|H
+3971|Maximum Total Value|30.2|H
+3974|Maximum Total Sum of K Selected Elements|49.2|M
+3993|Maximum Value of an Alternating Sequence|31.3|M
+3994|Minimum Adjacent Swaps to Partition Array|55.6|M
+3998|Transform Binary String Using Subsequence Sort|37.5|M
+4000|Largest Integer With Given Digit Sum|61.4|E
+4008|Minimum Initial Strength to Defeat All Monsters|49.2|M
+4014|Minimum Total Price After Applying Discounts|71.6|M
+4025|Minimize the Maximum Waiting Time at Synchronized Traffic Lights|64.3|M
+4026|Maximum Gap Between Stations|51.3|M
+4036|Lexicographically Largest String After Pair Transformations|42.1|M
+4059|Lexicographically Largest Power Array|24.7|H
+4098|Minimize the Maximum Value of GCD-Connected Array|24.9|M
+4099|Minimum Operations to Sort With Locked Indices|44.8|M

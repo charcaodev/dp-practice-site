@@ -1,23 +1,33 @@
-"""Merge out/*.json into practice/ (DP, out/b<n>* and core), gpractice/ (graph, out/g*), tpractice/ (tree, out/t*)
-bkpractice/ (backtracking, out/bk*) or pspractice/ (prefix sums, out/ps*), re-validating everything."""
+"""Merge out/*.json into one page's practice folder (see MODES), re-validating everything. Usage: python merge.py <mode>"""
 import json, glob, os, re, shutil, sys
-MODE = sys.argv[1] if len(sys.argv) > 1 else "dp"   # dp | graph | tree | backtracking | prefix
-assert MODE in ("dp", "graph", "tree", "backtracking", "prefix"), "usage: python merge.py [graph|tree|backtracking|prefix]"
+# mode -> (categories module, output dir, solvable file, out/ batch-name pattern). Page order matters:
+# problems written for one page are reused by later pages, so merge in this order.
+MODES = {
+    "dp": ("categories", "practice", "solvable.json", r"(b\d|core)"),
+    "graph": ("gcategories", "gpractice", "gsolvable.json", r"g\d"),
+    "tree": ("tcategories", "tpractice", "tsolvable.json", r"t\d"),
+    "backtracking": ("bkcategories", "bkpractice", "bksolvable.json", r"bk\d"),
+    "prefix": ("pscategories", "pspractice", "pssolvable.json", r"ps\d"),
+    "window": ("wcategories", "wpractice", "wsolvable.json", r"tw\d"),
+    "bsearch": ("bscategories", "bspractice", "bssolvable.json", r"bs\d"),
+    "stack": ("skcategories", "skpractice", "sksolvable.json", r"sk\d"),
+    "heap": ("hpcategories", "hppractice", "hpsolvable.json", r"hp\d"),
+    "linked": ("llcategories", "llpractice", "llsolvable.json", r"ll\d"),
+    "trie": ("trcategories", "trpractice", "trsolvable.json", r"tr\d"),
+    "bits": ("bmcategories", "bmpractice", "bmsolvable.json", r"bm\d"),
+    "greedy": ("gycategories", "gypractice", "gysolvable.json", r"gy\d"),
+}
+MODE = sys.argv[1] if len(sys.argv) > 1 else "dp"
+assert MODE in MODES, "usage: python merge.py [" + "|".join(MODES) + "|all]"
 GRAPH = MODE == "graph"
-if MODE == "graph": from gcategories import CATS
-elif MODE == "tree": from tcategories import CATS
-elif MODE == "backtracking": from bkcategories import CATS
-elif MODE == "prefix": from pscategories import CATS
-else: from categories import CATS
-PDIR, SOLV = {"dp": ("practice", "solvable.json"), "graph": ("gpractice", "gsolvable.json"),
-              "tree": ("tpractice", "tsolvable.json"), "backtracking": ("bkpractice", "bksolvable.json"),
-              "prefix": ("pspractice", "pssolvable.json")}[MODE]
-PREFIX = {"graph": r"g\d", "tree": r"t\d", "backtracking": r"bk\d", "prefix": r"ps\d", "dp": r"(b\d|core)"}[MODE]
+import importlib
+CATS = importlib.import_module(MODES[MODE][0]).CATS
+PDIR, SOLV, PREFIX = MODES[MODE][1:]
 FILES = sorted(f for f in glob.glob("out/*.json") if re.match(PREFIX, os.path.basename(f)))
 
-TYPES = {"number", "number[]", "number[][]", "string", "string[]", "string[][]", "boolean", "boolean[]", "TreeNode"}
+TYPES = {"number", "number[]", "number[][]", "string", "string[]", "string[][]", "boolean", "boolean[]", "TreeNode", "ListNode"}
 ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-KW = {"False","None","True","and","as","assert","async","await","break","class","continue","def","del","elif","else","except","finally","for","from","global","if","import","in","is","lambda","nonlocal","not","or","pass","raise","return","try","while","with","yield","self","List","Optional","TreeNode"}
+KW = {"False","None","True","and","as","assert","async","await","break","class","continue","def","del","elif","else","except","finally","for","from","global","if","import","in","is","lambda","nonlocal","not","or","pass","raise","return","try","while","with","yield","self","List","Optional","TreeNode","ListNode"}
 cat_of = {i: k for k, v in CATS.items() for i in v[2]}
 allp, problems, src = {}, [], {}
 bad = []
@@ -38,9 +48,9 @@ for f in FILES:
         if why: bad.append((pid, f, why)); continue
         allp[pid] = v; src[pid] = os.path.basename(f)
 
-if MODE != "dp":   # problems already written for earlier pages are reused as they are
-    earlier = {"graph": ["practice"], "tree": ["practice", "gpractice"], "backtracking": ["practice", "gpractice", "tpractice"],
-              "prefix": ["practice", "gpractice", "tpractice", "bkpractice"]}[MODE]
+if MODE != "dp":   # problems already written for other pages are reused as they are
+    order = list(MODES)
+    earlier = [MODES[k][1] for k in order[:order.index(MODE)]] + [MODES[k][1] for k in order[order.index(MODE) + 1:]]
     for f in [g for d in earlier for g in sorted(glob.glob(f"{d}/*.json"))]:
         for k, v in json.load(open(f, encoding="utf-8")).items():
             if int(k) in cat_of and int(k) not in allp: allp[int(k)] = v; src[int(k)] = f"reused from {os.path.dirname(f)}"

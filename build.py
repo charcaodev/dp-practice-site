@@ -1,6 +1,6 @@
 """Build the site: index.html (homepage), dp.html, graph.html, tree.html, backtracking.html and prefix.html, all from template.html."""
 import json, re, os, html
-import categories, gcategories, tcategories, bkcategories, pscategories
+import categories, gcategories, tcategories, bkcategories, pscategories, importlib
 import roadmap_page, learn_page
 
 def slug(t):
@@ -73,6 +73,28 @@ SITES = {
              "checked against reference solutions; their input limits are often smaller than LeetCode's."),
 }
 
+# The newer topic pages share one shape: problem list, categories module, practice folder and LeetCode tag lists.
+NOTE_NEW = ("Patterns are ordered from basic to advanced and are my own grouping by solution technique; many problems mix two "
+            "patterns and sit under the main one. Problems numbered roughly 3300 and above are newer, and their placement is a "
+            "best guess from the title. Problems shared with other pages reuse the same write-ups. The in-page problems are my "
+            "own write-ups, with my own tests checked against reference solutions; their input limits are often smaller than LeetCode's.")
+for key, file, mod, pdir, title, name, noun, tags in [
+    ("window", "window.html", "wcategories", "wpractice", "Two Pointer and Sliding Window Problems by Pattern", "Two pointers & sliding window", "two pointer and sliding window",
+     [("two-pointers", "Two Pointers"), ("sliding-window", "Sliding Window")]),
+    ("bsearch", "binary-search.html", "bscategories", "bspractice", "Binary Search Problems by Pattern", "Binary search", "binary search", [("binary-search", "Binary Search")]),
+    ("stack", "stack.html", "skcategories", "skpractice", "Stack Problems by Pattern", "Stacks", "stack", [("stack", "Stack"), ("monotonic-stack", "Monotonic Stack")]),
+    ("heap", "heap.html", "hpcategories", "hppractice", "Heap Problems by Pattern", "Heaps", "heap", [("heap-priority-queue", "Heap (Priority Queue)")]),
+    ("linked", "linked-list.html", "llcategories", "llpractice", "Linked List Problems by Pattern", "Linked lists", "linked list", [("linked-list", "Linked List")]),
+    ("trie", "trie.html", "trcategories", "trpractice", "Trie Problems by Pattern", "Tries", "trie", [("trie", "Trie")]),
+    ("bits", "bits.html", "bmcategories", "bmpractice", "Bit Manipulation Problems by Pattern", "Bit manipulation", "bit manipulation", [("bit-manipulation", "Bit Manipulation")]),
+    ("greedy", "greedy.html", "gycategories", "gypractice", "Greedy Problems by Pattern", "Greedy", "greedy", [("greedy", "Greedy")]),
+]:
+    links = " and ".join(f'<a href="https://leetcode.com/problem-list/{t}/" target="_blank" rel="noopener noreferrer">{n}</a>' for t, n in tags)
+    SITES[key] = dict(file=file, mod=importlib.import_module(mod), rows=rows_from(f"{key}_problems.txt"), dir=pdir,
+                      solv=f"{pdir[:-8]}solvable.json", title=title, name=name, noun=noun,
+                      lead_html=f"Every problem on LeetCode's {links} list{'s' if len(tags) > 1 else ''} that isn't also tagged Dynamic Programming (those are on the DP page)",
+                      note=NOTE_NEW)
+
 def tabs(key, s, current):
     links = [(s["file"], "Problems"), (f"{key}-roadmap.html", "Roadmap")]
     if "learn" in s:
@@ -92,8 +114,8 @@ for key, s in SITES.items():
     cats = [[k, (f"Level {n} · " if s.get("levels") else "") + v[0], v[1]] for n, (k, v) in enumerate(CATS.items(), 1)]
     solv = sorted(int(k) for k in json.load(open(s["solv"]))) if os.path.exists(s["solv"]) else []
     n, nc, ns = len(probs), len(cats), len(solv)
-    link = f'<a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>'
-    lead = s["lead"].replace(s["list_name"], link) if "lead" in s else f"Every problem on LeetCode's {link}"
+    link = f'<a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>' if "list_url" in s else ""
+    lead = s["lead_html"] if "lead_html" in s else s["lead"].replace(s["list_name"], link) if "lead" in s else f"Every problem on LeetCode's {link}"
     intro = (f'{lead}, filed under the technique that solves it. '
              'Problems labelled <b>Classic</b> are the ones to do first in each pattern. Problems with a <b>Solve</b> button '
              f'({ns} of {n}) can be solved right here in Python or JavaScript, judged against hidden tests. '
@@ -111,37 +133,34 @@ for key, s in SITES.items():
 # ---------- homepage ----------
 style = TEMPLATE[TEMPLATE.index("<style>"):TEMPLATE.index("</style>") + len("</style>")]
 style = style.replace("</style>", """
-.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:16px}
-.topic{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:26px 28px 24px;text-decoration:none;color:var(--ink);
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.topic{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px;color:var(--ink);
 background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:border-color .15s}
 .topic:hover{border-color:var(--line2)}
 .topic:has(.stretch:focus-visible){box-shadow:0 0 0 3px var(--coSoft);border-color:var(--co)}
 .stretch{color:inherit;text-decoration:none}.stretch:focus-visible{outline:none}
-.stretch::after{content:"";position:absolute;inset:0;border-radius:14px}
-.topic h2{font-size:22px;letter-spacing:-.02em}
-.topic .stats{color:var(--faint);font-size:13px;margin:4px 0 18px;font-variant-numeric:tabular-nums}
-.topic p{color:var(--mute);margin:0 0 18px;font-size:14.5px}
-.topic ul{columns:2;column-gap:24px;margin:0;padding:16px 0 0;border-top:1px solid var(--line);list-style:none;font-size:13px;color:var(--ink2)}
-.topic li{break-inside:avoid;padding:3px 0}
-.topic .go{margin:auto 0 0;padding-top:20px;display:flex;align-items:center;gap:16px;color:var(--ink2);font-size:13.5px;font-weight:500}
-.rml{position:relative;z-index:1;color:var(--mute);text-decoration:none;padding:4px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel)}
+.stretch::after{content:"";position:absolute;inset:0;border-radius:12px}
+.topic h2{font-size:17px;letter-spacing:-.015em}
+.topic p{color:var(--mute);margin:6px 0 14px;font-size:13.5px;line-height:1.5}
+.topic .foot{margin:auto 0 0;display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.topic .foot span{flex:1}
+.rml{position:relative;z-index:1;color:var(--mute);text-decoration:none;padding:3px 9px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-weight:500}
 .rml:hover{color:var(--ink);border-color:var(--co)}
-.topic:hover .go{color:var(--coText)}
-.dots{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin-bottom:18px}
+.dots{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden;margin-bottom:12px}
 .dots i{display:block;height:100%;border-radius:2px}
+.hero.home-hero{padding-bottom:36px}
 main.home{padding-top:0}
-@media(max-width:560px){.topic ul{columns:1}}
 </style>""")
 
 def card(key, href, blurb):
     n, nc, ns, cats, probs = summary[key]
     cnt = {d: sum(1 for p in probs if p[3] == d) for d in "EMH"}
     bar = "".join(f'<i class="i{d.lower()}" style="width:{100 * cnt[d] / n:.2f}%"></i>' for d in "EMH")
-    items = "".join(f"<li>{html.escape(SITES[key]['mod'].CATS[c[0]][0])}</li>" for c in cats)
+    unit = "levels" if SITES[key].get("levels") else "patterns"
     return (f'<div class="topic"><h2><a class="stretch" href="{href}">{SITES[key]["name"]}</a></h2>'
-            f'<p class="stats">{n} problems · {nc} {"levels" if SITES[key].get("levels") else "patterns"} · {ns} solvable here</p>'
-            f'<div class="dots" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
-            f'<p>{blurb}</p><ul>{items}</ul><p class="go"><span>Open problems</span><a class="rml" href="{key}-roadmap.html">Roadmap</a></p></div>')
+            f'<p>{blurb}</p>'
+            f'<div class="dots" role="img" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
+            f'<p class="foot"><span>{n} problems · {nc} {unit}</span><a class="rml" href="{key}-roadmap.html">Roadmap</a></p></div>')
 
 THEME_HEAD = '<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>'
 THEME_JS = '<script>{const thb=document.getElementById("theme");\nconst curT=()=>document.documentElement.dataset.theme||"dark";\nconst setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();\nthb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()})}</script>'
@@ -162,16 +181,24 @@ home = f"""<!DOCTYPE html>
 <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a>
 <button class="theme" id="theme" type="button">Light</button>
 </div></nav>
-<header class="band hero"><div class="wrap">
+<header class="band hero home-hero"><div class="wrap">
 <h1>LeetCode problems, sorted by pattern</h1>
-<p>Pick a topic. Each one files every problem under the technique that solves it, marks the classics to do first, and lets you solve most of them right in the page in Python or JavaScript.</p>
+<p>Pick a topic, learn its patterns in order, and solve problems right here in Python or JavaScript.</p>
 </div></header>
 <main class="band home"><div class="wrap topics">
-{card("dp", "dp.html", "Break a problem into overlapping subproblems and build the answer from smaller ones.")}
-{card("graph", "graph.html", "Nodes and edges: traverse, find shortest paths, order dependencies, connect components.")}
-{card("tree", "tree.html", "Binary trees, BSTs and rooted trees: traversals, postorder aggregates, construction, LCA, tree DP.")}
-{card("backtracking", "backtracking.html", "Try a choice, recurse, undo: subsets, combinations, permutations, partitions, puzzles and path search.")}
-{card("prefix", "prefix.html", "Precompute running totals so any range costs O(1): from running sums through 2-D grids and difference arrays to hash-map counting.")}
+{card("dp", "dp.html", "Build answers from overlapping subproblems.")}
+{card("graph", "graph.html", "Traversal, shortest paths, topological order, union-find.")}
+{card("tree", "tree.html", "Traversals, subtree aggregates, construction, LCA.")}
+{card("backtracking", "backtracking.html", "Choose, recurse, undo: subsets, permutations, puzzles.")}
+{card("prefix", "prefix.html", "Running totals, 2-D sums, difference arrays, hash-map counts.")}
+{card("window", "window.html", "Pairs from both ends, fast and slow pointers, sliding windows.")}
+{card("bsearch", "binary-search.html", "Sorted arrays, rotated arrays, binary search on the answer.")}
+{card("stack", "stack.html", "Bracket matching, expressions, monotonic stacks.")}
+{card("heap", "heap.html", "Top k, merging sorted inputs, medians, scheduling.")}
+{card("linked", "linked-list.html", "Dummy heads, reversal, fast and slow pointers, merging.")}
+{card("trie", "trie.html", "Prefix lookups, wildcard search, binary tries for XOR.")}
+{card("bits", "bits.html", "XOR tricks, masks as sets, building answers bit by bit.")}
+{card("greedy", "greedy.html", "Sorting, intervals and exchange arguments.")}
 </div></main>
 {THEME_JS}
 </body>

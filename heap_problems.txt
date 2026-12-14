@@ -1,0 +1,205 @@
+23|Merge k Sorted Lists|61.1|H
+215|Kth Largest Element in an Array|69.5|M
+218|The Skyline Problem|46.4|H
+239|Sliding Window Maximum|49.5|H
+253|Meeting Rooms II|52.9|M
+272|Closest Binary Search Tree Value II|61.5|H
+295|Find Median from Data Stream|55.3|H
+332|Reconstruct Itinerary|45.3|H
+347|Top K Frequent Elements|67.8|M
+355|Design Twitter|46.0|M
+358|Rearrange String k Distance Apart|40.1|H
+373|Find K Pairs with Smallest Sums|42.7|M
+378|Kth Smallest Element in a Sorted Matrix|65.3|M
+407|Trapping Rain Water II|64.4|H
+420|Strong Password Checker|17.1|H
+451|Sort Characters By Frequency|76.0|M
+480|Sliding Window Median|39.4|H
+499|The Maze III|52.8|H
+502|IPO|54.1|H
+505|The Maze II|55.3|M
+506|Relative Ranks|75.5|E
+621|Task Scheduler|64.2|M
+630|Course Schedule III|42.5|H
+632|Smallest Range Covering Elements from K Lists|70.5|H
+642|Design Search Autocomplete System|50.2|H
+658|Find K Closest Elements|50.3|M
+659|Split Array into Consecutive Subsequences|52.7|M
+675|Cut Off Trees for Golf Event|37.3|H
+683|K Empty Slots|38.1|H
+692|Top K Frequent Words|60.9|M
+703|Kth Largest Element in a Stream|61.8|E
+743|Network Delay Time|62.0|M
+759|Employee Free Time|73.0|H
+767|Reorganize String|57.8|M
+778|Swim in Rising Water|68.5|H
+786|K-th Smallest Prime Fraction|69.5|M
+855|Exam Room|44.0|M
+857|Minimum Cost to Hire K Workers|64.0|H
+862|Shortest Subarray with Sum at Least K|33.5|H
+882|Reachable Nodes In Subdivided Graph|53.2|H
+912|Sort an Array|55.5|M
+973|K Closest Points to Origin|69.6|M
+1046|Last Stone Weight|66.9|E
+1054|Distant Barcodes|50.0|M
+1057|Campus Bikes|59.1|M
+1086|High Five|74.2|E
+1094|Car Pooling|56.6|M
+1102|Path With Maximum Minimum Value|54.8|M
+1135|Connecting Cities With Minimum Cost|63.8|M
+1167|Minimum Cost to Connect Sticks|72.2|M
+1168|Optimize Water Distribution in a Village|65.7|H
+1172|Dinner Plate Stacks|34.4|H
+1183|Maximum Number of Ones|70.2|H
+1199|Minimum Time to Build Blocks|49.4|H
+1263|Minimum Moves to Move a Box to Their Target Location|50.3|H
+1268|Search Suggestions System|65.3|M
+1337|The K Weakest Rows in a Matrix|74.7|E
+1338|Reduce Array Size to The Half|69.5|M
+1353|Maximum Number of Events That Can Be Attended|39.2|M
+1354|Construct Target Array With Multiple Sums|37.4|H
+1368|Minimum Cost to Make at Least One Valid Path in a Grid|71.3|H
+1383|Maximum Performance of a Team|48.2|H
+1405|Longest Happy String|65.7|M
+1424|Diagonal Traverse II|58.4|M
+1438|Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit|58.3|M
+1439|Find the Kth Smallest Sum of a Matrix With Sorted Rows|62.7|H
+1464|Maximum Product of Two Elements in an Array|85.0|E
+1488|Avoid Flood in The City|39.0|M
+1499|Max Value of Equation|45.4|H
+1500|Design a File Sharing System|42.1|M
+1514|Path with Maximum Probability|65.9|M
+1606|Find Servers That Handled Most Number of Requests|62.7|H
+1631|Path With Minimum Effort|64.3|M
+1642|Furthest Building You Can Reach|51.3|M
+1648|Sell Diminishing-Valued Colored Balls|30.5|M
+1675|Minimize Deviation in Array|54.1|H
+1686|Stone Game VI|62.1|M
+1705|Maximum Number of Eaten Apples|44.9|M
+1724|Checking Existence of Edge Length Limited Paths II|50.6|H
+1738|Find Kth Largest XOR Coordinate Value|65.0|M
+1753|Maximum Score From Removing Stones|68.8|M
+1776|Car Fleet II|58.4|H
+1792|Maximum Average Pass Ratio|74.1|M
+1801|Number of Orders in the Backlog|55.1|M
+1810|Minimum Path Cost in a Hidden Grid|59.3|M
+1825|Finding MK Average|39.2|H
+1834|Single-Threaded CPU|48.4|M
+1845|Seat Reservation Manager|67.6|M
+1851|Minimum Interval to Include Each Query|55.6|H
+1878|Get Biggest Three Rhombus Sums in a Grid|71.3|M
+1882|Process Tasks Using Servers|52.7|M
+1912|Design Movie Rental System|62.0|H
+1942|The Number of the Smallest Unoccupied Chair|60.3|M
+1962|Remove Stones to Minimize the Total|66.4|M
+1985|Find the Kth Largest Integer in the Array|48.6|M
+2015|Average Height of Buildings in Each Segment|58.1|M
+2034|Stock Price Fluctuation |49.7|M
+2093|Minimum Cost to Reach City With Discounts|62.3|M
+2099|Find Subsequence of Length K With the Largest Sum|57.3|E
+2102|Sequentially Ordinal Rank Tracker|61.3|H
+2146|K Highest Ranked Items Within a Price Range|47.6|M
+2182|Construct String With Repeat Limit|70.7|M
+2203|Minimum Weighted Subgraph With the Required Paths|44.4|H
+2208|Minimum Operations to Halve Array Sum|50.7|M
+2231|Largest Number After Digit Swaps by Parity|65.9|E
+2233|Maximum Product After K Increments|44.5|M
+2254|Design Video Sharing Platform|63.7|H
+2285|Maximum Total Importance of Roads|69.2|M
+2290|Minimum Obstacle Removal to Reach Corner|71.3|H
+2333|Minimum Sum of Squared Difference|42.6|M
+2335|Minimum Amount of Time to Fill Cups|60.8|E
+2336|Smallest Number in Infinite Set|70.7|M
+2342|Max Sum of a Pair With Equal Sum of Digits|65.9|M
+2343|Query Kth Smallest Trimmed Number|48.5|M
+2344|Minimum Deletions to Make Array Divisible|61.9|H
+2349|Design a Number Container System|57.1|M
+2353|Design a Food Rating System|52.9|M
+2357|Make Array Zero by Subtracting Equal Amounts|74.1|E
+2386|Find the K-Sum of an Array|42.2|H
+2398|Maximum Number of Robots Within Budget|39.5|H
+2402|Meeting Rooms III|51.3|H
+2406|Divide Intervals Into Minimum Number of Groups|63.4|M
+2424|Longest Uploaded Prefix|55.9|M
+2454|Next Greater Element IV|43.5|H
+2456|Most Popular Video Creator|45.8|M
+2462|Total Cost to Hire K Workers|44.1|M
+2473|Minimum Cost to Buy Apples|67.4|M
+2497|Maximum Star Sum of a Graph|43.2|M
+2500|Delete Greatest Value in Each Row|80.7|E
+2503|Maximum Number of Points From Grid Queries|59.2|H
+2512|Reward Top K Students|47.9|M
+2530|Maximal Score After Applying K Operations|64.3|M
+2532|Time to Cross a Bridge|45.2|H
+2542|Maximum Subsequence Score|55.2|M
+2551|Put Marbles in Bags|72.1|H
+2558|Take Gifts From the Richest Pile|75.4|E
+2577|Minimum Time to Visit a Cell In a Grid|56.1|H
+2593|Find Score of an Array After Marking All Elements|63.9|M
+2599|Make the Prefix Sum Non-negative|51.9|M
+2611|Mice and Cheese|49.0|M
+2642|Design Graph With Shortest Path Calculator|65.9|H
+2662|Minimum Cost of a Path With Special Roads|42.9|M
+2679|Sum in a Matrix|60.7|M
+2699|Modify Graph Edge Weights|54.8|H
+2714|Find Shortest Path with K Hops|68.8|H
+2737|Find the Closest Marked Node|65.7|M
+2762|Continuous Subarrays|57.5|M
+2812|Find the Safest Path in a Grid|57.3|M
+2813|Maximum Elegance of a K-Length Subsequence|27.8|H
+2931|Maximum Spending After Buying Items|60.5|H
+2940|Find Building Where Alice and Bob Can Meet|52.6|H
+2959|Number of Possible Sets of Closing Branches|51.6|H
+2974|Minimum Number Game|85.7|E
+3013|Divide an Array Into Subarrays With Minimum Cost II|54.5|H
+3049|Earliest Second to Mark Indices II|22.8|H
+3066|Minimum Operations to Exceed Threshold Value II|45.8|M
+3080|Mark Elements on Array by Performing Queries|49.5|M
+3081|Replace Question Marks in String to Minimize Its Value|29.9|M
+3092|Most Frequent IDs|43.7|M
+3112|Minimum Time to Visit Disappearing Nodes|38.6|M
+3123|Find Edges in Shortest Paths|47.2|H
+3170|Lexicographically Minimum String After Removing Stars|50.9|M
+3264|Final Array State After K Multiplication Operations I|86.7|E
+3266|Final Array State After K Multiplication Operations II|14.4|H
+3275|K-th Nearest Obstacle Queries|49.3|M
+3286|Find a Safe Walk Through a Grid|55.6|M
+3296|Minimum Number of Seconds to Make Mountain Height Zero|58.3|M
+3318|Find X-Sum of All K-Long Subarrays I|75.8|E
+3321|Find X-Sum of All K-Long Subarrays II|41.2|H
+3341|Find Minimum Time to Reach Last Room I|55.3|M
+3342|Find Minimum Time to Reach Last Room II|67.2|M
+3362|Zero Array Transformation III|54.4|M
+3369|Design an Array Statistics Tracker |35.9|H
+3377|Digit Operations to Make Two Integers Equal|31.8|M
+3391|Design a 3D Binary Matrix with Efficient Layer Tracking|66.2|M
+3408|Design Task Manager|48.7|M
+3422|Minimum Operations to Make Subarray Elements Equal|46.6|M
+3462|Maximum Sum With at Most K Elements|60.8|M
+3476|Maximize Profit from Task Assignment|65.3|M
+3478|Choose K Elements With Maximum Sum|34.9|M
+3506|Find Time Required to Eliminate Bacterial Strains|63.0|H
+3507|Minimum Pair Removal to Sort Array I|65.2|E
+3510|Minimum Pair Removal to Sort Array II|38.8|H
+3572|Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values|63.0|M
+3594|Minimum Time to Transport All Individuals|29.1|H
+3604|Minimum Time to Reach Destination in Directed Graph|46.0|M
+3607|Power Grid Maintenance|55.9|M
+3645|Maximum Total from Optimal Activation Order|33.4|M
+3650|Minimum Cost Path with Edge Reversals|61.6|M
+3691|Maximum Total Subarray Value II|41.7|H
+3711|Maximum Transactions Without Negative Balance|46.1|M
+3763|Maximum Total Sum with Threshold Constraints|80.5|M
+3767|Maximize Points After Choosing K Tasks|59.5|M
+3780|Maximum Sum of Three Numbers Divisible by Three|46.9|M
+3781|Maximum Score After Binary Swaps|35.8|M
+3815|Design Auction System|42.3|M
+3885|Design Event Manager|50.5|M
+3928|Minimum Cost to Buy Apples II|32.1|H
+3935|Power Update After K-th Largest Insertion I|64.4|M
+3947|Maximum Number of Items From Sale II|63.5|M
+3962|Maximum Subarray Sum After at Most K Swaps|15.0|H
+3970|Shortest Path With At Most K Consecutive Identical Characters|63.2|M
+4003|Minimum Cost Path with Alternating Directions III|59.4|H
+4046|Minimum Cost Path With At Most K Turns|51.8|H
+4065|Rearrange Array by Removing Distinct Values|74.4|E

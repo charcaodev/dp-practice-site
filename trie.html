@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trie Problems by Pattern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
+TYPE: Inter only, tight tracking on display sizes; headline set in a white-to-grey gradient.
+LIST: problems read like an issue list: round status circle, id, title, label pill, signal-bar difficulty.
+LAYOUT: blurred top bar, hero, pattern index panel, sticky filter bar, grouped list panels.
+*/
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#08090a);--panel:light-dark(#fbfbfc,#0f1011);--raise:light-dark(#f3f3f5,#16171a);
+--hover:light-dark(#f0f0f3,#18191c);--line:light-dark(#e6e6ea,#1f2023);--line2:light-dark(#d6d6dc,#2b2d31);
+--ink:light-dark(#18191b,#f7f8f8);--ink2:light-dark(#3c3f45,#d0d6e0);--mute:light-dark(#6b6f76,#8a8f98);--faint:light-dark(#9a9ea6,#62666d);
+--co:#5e6ad2;--coText:light-dark(#4f5bc4,#8f98ff);--coSoft:light-dark(#5e6ad21a,#5e6ad226);
+--zone:var(--raise);
+--e:light-dark(#2f9e6e,#4cb782);--m:light-dark(#c48a10,#f2c94c);--h:light-dark(#d9534f,#eb5757);
+--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03";overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.012em}
+a{color:var(--coText)}
+::selection{background:color-mix(in srgb,var(--co) 40%,transparent)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
+.top .sep{color:var(--faint)}
+.top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin-left:14px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.tabs a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:3px 10px;border-radius:5px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+@media(max-width:600px){.top .sep,.top .here{display:none}.tabs{margin-left:4px}}
+.theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.theme:hover{color:var(--ink);background:var(--hover)}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 70% at 50% -10%,color-mix(in srgb,var(--co) 22%,transparent),transparent 70%)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:18ch;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:20px 0 0;max-width:64ch;color:var(--mute);font-size:16px;line-height:1.65}
+.hero p a{color:var(--ink2);text-decoration-color:var(--line2);text-underline-offset:3px}
+.hero p b{color:var(--ink2);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}}
+
+/* pattern index */
+.index{padding-top:0}
+.index>.wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 14px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:0 28px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.5em;align-items:center;gap:14px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);min-height:38px}
+.bar:hover,.bar:focus-visible{background:var(--hover);color:var(--ink);outline:none}
+.bar .n{font-size:13.5px;line-height:1.35}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--faint)}
+.track{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px}
+.track i[style*="width:0.00%"]{display:none}
+.ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:12px 10px 0;padding-top:12px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--k)}
+
+/* filter bar */
+.tools{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:56px}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+input[type=search]{font:inherit;font-size:14px;padding:0 12px 0 32px;height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel) no-repeat 11px 50%/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);flex:1 1 240px;max-width:340px}
+input[type=search]::placeholder{color:var(--faint)}
+input[type=search]:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--coSoft)}
+.seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:13px;font-weight:500;height:28px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.btn{height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.btn:hover{background:var(--hover);color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);height:34px;padding:0 10px 0 8px;border:1px dashed var(--line2);border-radius:var(--r);cursor:pointer;user-select:none}
+label.chk:hover{color:var(--ink);background:var(--hover)}
+label.chk:has(input:checked){border-style:solid;border-color:color-mix(in srgb,var(--co) 55%,transparent);background:var(--coSoft);color:var(--ink)}
+.chk input{appearance:none;margin:0;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.chk input:checked{background:var(--co);border-color:var(--co)}
+.chk input:checked::after{content:"";width:8px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+:focus-visible{outline:2px solid var(--coText);outline-offset:2px}
+.stat{font-size:13px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){input[type=search],.btn,label.chk{height:44px}.seg button{height:38px}}
+
+/* grouped list */
+main.band{padding-top:20px}
+section.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;overflow:hidden;scroll-margin-top:120px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 18px;background:var(--raise);border-bottom:1px solid transparent}
+details[open]>summary{border-bottom-color:var(--line)}
+details>summary:hover{background:var(--hover)}
+details>summary::-webkit-details-marker{display:none}
+summary h2{font-size:15px;line-height:1.35;letter-spacing:-.006em;display:flex;align-items:baseline}
+summary h2::before{content:"";flex:none;width:0;height:0;margin:0 12px 2px 0;border-style:solid;border-width:4.5px 0 4.5px 6px;border-color:transparent transparent transparent var(--mute);transition:transform .15s;align-self:center}
+details[open] summary h2::before{transform:rotate(90deg)}
+summary .idea{color:var(--mute);font-size:13.5px;flex:1 1 300px}
+summary .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+td{padding:0 10px;height:44px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{color:var(--faint);width:4.6em;font-size:13px}
+td.ck{width:42px;padding-left:18px}
+td.t a{text-decoration:none;color:var(--ink);font-weight:500}
+td.t a:hover{color:var(--coText)}
+tr.done td.t a{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+td.ck input{appearance:none;margin:0;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-content:center;cursor:pointer;background:transparent}
+td.ck input:hover{border-color:var(--mute)}
+td.ck input:checked{background:var(--co);border-color:var(--co)}
+td.ck input:checked::after{content:"";width:9px;height:9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:1px 8px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:1px}
+.star::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--co)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);--b1:var(--faint);--b2:var(--faint);--b3:var(--faint)}
+.lv::before{content:"";width:14px;height:12px;flex:none;opacity:.95;
+background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 5px no-repeat,linear-gradient(var(--b2),var(--b2)) 5.5px 100%/3px 8.5px no-repeat,linear-gradient(var(--b3),var(--b3)) 11px 100%/3px 12px no-repeat}
+.lv.E{--b1:var(--e);--b2:var(--line2);--b3:var(--line2)}
+.lv.M{--b1:var(--m);--b2:var(--m);--b3:var(--line2)}
+.lv.H{--b1:var(--h);--b2:var(--h);--b3:var(--h)}
+td:has(>.lv){width:8.5em}
+.empty{color:var(--mute);padding:48px 0;text-align:center}
+.note{font-size:13px;color:var(--faint);max-width:75ch;margin-top:28px}
+@media(max-width:600px){td{font-size:13.5px;padding:6px 6px}td.id{width:3.4em}td.ck{padding-left:12px;width:32px}td.go{width:auto;padding-right:12px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em}.stat{margin-left:0;width:100%}.star{display:none}td:has(>.lv){width:auto}.lv{font-size:0;gap:0}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+.solve{font:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.solve:hover,tr:hover .solve{background:var(--co);border-color:var(--co);color:#fff}
+td.go{width:6.5em;text-align:right;padding-right:18px}
+.ext{font-size:12.5px;color:var(--faint);text-decoration:none;white-space:nowrap}
+.ext:hover{color:var(--ink2)}
+
+/* practice view */
+#pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#pr.on{display:flex}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,16px);min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prh h2{font-size:16px;flex:1 1 260px;letter-spacing:-.01em}
+.prh a{color:var(--mute);font-size:13px;text-decoration:none}
+.prh a:hover{color:var(--ink)}
+.prh .x{font:inherit;font-size:13px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer}
+.prh .x:hover{color:var(--ink);background:var(--hover)}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
+.desc{overflow:auto;padding:24px max(3vw,16px);color:var(--ink2)}
+.prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
+.split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.35}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--co),var(--co));background-size:2px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--co);opacity:1}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
+.desc p{margin:0 0 14px;max-width:70ch}
+.desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
+.work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.edw:focus-within{border-color:color-mix(in srgb,var(--co) 70%,transparent);box-shadow:0 0 0 3px var(--coSoft)}
+.edw{--gw:3.4em}
+#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--faint);border-right:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
+#ed::selection{background:color-mix(in srgb,var(--co) 35%,transparent);color:transparent}
+#ed:focus,#ed:focus-visible{outline:none}
+#hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
+.tk{color:light-dark(#6e3fd0,#b4a2ff);font-weight:500}.ts{color:light-dark(#2f8a5b,#8fd6a8)}.tn{color:light-dark(#b3661a,#f5b97a)}
+.tc{color:var(--faint);font-style:italic}.tb{color:light-dark(#1f7a94,#7fd0e3)}.tf{color:light-dark(#4f5bc4,#a3abff);font-weight:500}
+.td{color:light-dark(#b0306a,#f59ac4)}.tv{color:light-dark(#c2410c,#ffab85)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+.lang{font:inherit;font-size:13px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);cursor:pointer}
+.run{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:var(--raise);color:var(--ink2)}
+.run:hover{color:var(--ink);background:var(--hover)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.run.pri:hover{background:color-mix(in srgb,var(--co) 88%,#fff)}
+.run:disabled{opacity:.55;cursor:progress}
+@media(pointer:coarse){.lang,.run{height:44px}}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;font-size:14px;min-height:140px}
+.verdict{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.ok{color:var(--e)}.bad{color:var(--h)}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case pre{margin:4px 0 0;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--faint);font-size:12.5px}
+.muted{color:var(--mute)}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+</style>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Tries</span>
+<nav class="tabs" aria-label="View"><a href="trie.html" aria-current="page">Problems</a><a href="trie-roadmap.html">Roadmap</a></nav>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<header class="band hero"><div class="wrap">
+<h1>54 trie problems, sorted into 9 patterns</h1>
+<p>Every problem on LeetCode's <a href="https://leetcode.com/problem-list/trie/" target="_blank" rel="noopener noreferrer">Trie</a> list that isn't also tagged Dynamic Programming (those are on the DP page), filed under the technique that solves it. Problems labelled <b>Classic</b> are the ones to do first in each pattern. Problems with a <b>Solve</b> button (53 of 54) can be solved right here in Python or JavaScript, judged against hidden tests. Tick problems off as you go: progress and your code are saved in this browser.</p>
+</div></header>
+
+<section class="band index" aria-label="Pattern index"><div class="wrap">
+<div class="idx" id="idx"></div>
+<div class="legend"><span style="--k:var(--e)">Easy</span><span style="--k:var(--m)">Medium</span><span style="--k:var(--h)">Hard</span><span style="--k:transparent">Bar length = problems in pattern</span></div>
+</div></section>
+
+<div class="tools"><div class="wrap">
+<input type="search" id="q" placeholder="Search by title or number" aria-label="Search problems">
+<div class="seg" role="group" aria-label="Difficulty">
+<button data-d="" aria-pressed="true">All</button><button data-d="E" aria-pressed="false">Easy</button><button data-d="M" aria-pressed="false">Medium</button><button data-d="H" aria-pressed="false">Hard</button>
+</div>
+<label class="chk"><input type="checkbox" id="sv"> Solvable here</label>
+<label class="chk"><input type="checkbox" id="cl"> Classics only</label>
+<label class="chk"><input type="checkbox" id="hd"> Hide done</label>
+<button class="btn" id="tg">Collapse all</button>
+<span class="stat" id="st"></span>
+</div></div>
+
+<main class="band" style="padding-top:12px"><div class="wrap" id="list"></div>
+<div class="wrap"><p class="note">Patterns are ordered from basic to advanced and are my own grouping by solution technique; many problems mix two patterns and sit under the main one. Problems numbered roughly 3300 and above are newer, and their placement is a best guess from the title. Problems shared with other pages reuse the same write-ups. The in-page problems are my own write-ups, with my own tests checked against reference solutions; their input limits are often smaller than LeetCode's.</p></div>
+</main>
+
+<div id="pr" role="dialog" aria-modal="true" aria-labelledby="prt">
+<div class="prh"><h2 id="prt"></h2><span id="prl" class="lv"></span><a id="prx" href="#" target="_blank" rel="noopener noreferrer">Open on LeetCode ↗</a><button class="x" id="prc">Close (Esc)</button></div>
+<div class="prb">
+<div class="desc" id="prd"></div>
+<div class="split" id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="prd" aria-label="Resize the problem description" aria-valuemin="0" aria-valuemax="75" title="Drag to resize · double-click to hide or show the description"></div>
+<div class="work">
+<div class="edw"><pre id="ln" aria-hidden="true"></pre><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your solution in Python"></textarea></div>
+<div class="bar2"><select class="lang" id="lang" aria-label="Language"><option value="py">Python 3</option><option value="js">JavaScript</option></select><button class="run" id="brun">Run examples</button><button class="run pri" id="bsub">Submit</button><button class="run" id="brst">Reset code</button><span class="hint"><span id="pys"></span> · Ctrl+Enter runs · Tab indents · <span id="lhint">print()</span> shows below</span></div>
+<div id="out" aria-live="polite"><p class="muted">Write your solution, then Run the examples or Submit against all tests.</p></div>
+</div></div></div>
+
+<script>
+{
+const P=[[14, "Longest Common Prefix", 0, "E", "BASIC", "longest-common-prefix", 1], [208, "Implement Trie (Prefix Tree)", 0, "M", "BASIC", "implement-trie-prefix-tree", 1], [211, "Design Add and Search Words Data Structure", 0, "M", "WILD", "design-add-and-search-words-data-structure", 1], [212, "Word Search II", 0, "H", "SEARCH", "word-search-ii", 1], [336, "Palindrome Pairs", 0, "H", "SUF", "palindrome-pairs", 1], [386, "Lexicographical Numbers", 0, "M", "LEX", "lexicographical-numbers", 1], [421, "Maximum XOR of Two Numbers in an Array", 0, "M", "XOR", "maximum-xor-of-two-numbers-in-an-array", 1], [425, "Word Squares", 0, "H", "SEARCH", "word-squares", 1], [440, "K-th Smallest in Lexicographical Order", 0, "H", "LEX", "k-th-smallest-in-lexicographical-order", 1], [527, "Word Abbreviation", 0, "H", "COUNT", "word-abbreviation", 0], [588, "Design In-Memory File System", 0, "H", "PATH", "design-in-memory-file-system", 1], [616, "Add Bold Tag in String", 0, "M", "MATCH", "add-bold-tag-in-string", 1], [642, "Design Search Autocomplete System", 0, "H", "COUNT", "design-search-autocomplete-system", 1], [648, "Replace Words", 0, "M", "BASIC", "replace-words", 1], [676, "Implement Magic Dictionary", 0, "M", "WILD", "implement-magic-dictionary", 1], [677, "Map Sum Pairs", 0, "M", "COUNT", "map-sum-pairs", 1], [692, "Top K Frequent Words", 0, "M", "COUNT", "top-k-frequent-words", 0], [720, "Longest Word in Dictionary", 0, "M", "BASIC", "longest-word-in-dictionary", 1], [745, "Prefix and Suffix Search", 0, "H", "SUF", "prefix-and-suffix-search", 1], [758, "Bold Words in String", 0, "M", "MATCH", "bold-words-in-string", 0], [820, "Short Encoding of Words", 0, "M", "SUF", "short-encoding-of-words", 1], [1023, "Camelcase Matching", 0, "M", "WILD", "camelcase-matching", 0], [1032, "Stream of Characters", 0, "H", "SUF", "stream-of-characters", 1], [1065, "Index Pairs of a String", 0, "E", "MATCH", "index-pairs-of-a-string", 1], [1166, "Design File System", 0, "M", "PATH", "design-file-system", 1], [1178, "Number of Valid Words for Each Puzzle", 0, "H", "SEARCH", "number-of-valid-words-for-each-puzzle", 0], [1233, "Remove Sub-Folders from the Filesystem", 0, "M", "PATH", "remove-sub-folders-from-the-filesystem", 1], [1268, "Search Suggestions System", 0, "M", "COUNT", "search-suggestions-system", 1], [1316, "Distinct Echo Substrings", 0, "H", "SUF", "distinct-echo-substrings", 0], [1698, "Number of Distinct Substrings in a String", 0, "M", "SUF", "number-of-distinct-substrings-in-a-string", 0], [1707, "Maximum XOR With an Element From Array", 0, "H", "XOR", "maximum-xor-with-an-element-from-array", 1], [1803, "Count Pairs With XOR in a Range", 0, "H", "XOR", "count-pairs-with-xor-in-a-range", 1], [1804, "Implement Trie II (Prefix Tree)", 0, "M", "COUNT", "implement-trie-ii-prefix-tree", 1], [1858, "Longest Word With All Prefixes", 0, "M", "BASIC", "longest-word-with-all-prefixes", 0], [1938, "Maximum Genetic Difference Query", 0, "H", "XOR", "maximum-genetic-difference-query", 0], [1948, "Delete Duplicate Folders in System", 0, "H", "PATH", "delete-duplicate-folders-in-system", 0], [2227, "Encrypt and Decrypt Strings", 0, "H", "WILD", "encrypt-and-decrypt-strings", 0], [2261, "K Divisible Elements Subarrays", 0, "M", "SUF", "k-divisible-elements-subarrays", 0], [2416, "Sum of Prefix Scores of Strings", 0, "H", "COUNT", "sum-of-prefix-scores-of-strings", 0], [2452, "Words Within Two Edits of Dictionary", 0, "M", "WILD", "words-within-two-edits-of-dictionary", 0], [2479, "Maximum XOR of Two Non-Overlapping Subtrees", 0, "H", "XOR", "maximum-xor-of-two-non-overlapping-subtrees", 0], [2932, "Maximum Strong Pair XOR I", 0, "E", "XOR", "maximum-strong-pair-xor-i", 0], [2935, "Maximum Strong Pair XOR II", 0, "H", "XOR", "maximum-strong-pair-xor-ii", 0], [3042, "Count Prefix and Suffix Pairs I", 0, "E", "SUF", "count-prefix-and-suffix-pairs-i", 0], [3043, "Find the Length of the Longest Common Prefix", 0, "M", "BASIC", "find-the-length-of-the-longest-common-prefix", 0], [3045, "Count Prefix and Suffix Pairs II", 0, "H", "SUF", "count-prefix-and-suffix-pairs-ii", 0], [3076, "Shortest Uncommon Substring in an Array", 0, "M", "SUF", "shortest-uncommon-substring-in-an-array", 0], [3093, "Longest Common Suffix Queries", 0, "H", "SUF", "longest-common-suffix-queries", 0], [3485, "Longest Common Prefix of K Strings After Removal", 0, "H", "COUNT", "longest-common-prefix-of-k-strings-after-removal", 0], [3491, "Phone Number Prefix", 0, "E", "BASIC", "phone-number-prefix", 0], [3597, "Partition String ", 0, "M", "MATCH", "partition-string", 0], [3632, "Subarrays with XOR at Least K", 0, "H", "XOR", "subarrays-with-xor-at-least-k", 0], [3758, "Convert Number Words to Digits", 0, "M", "MATCH", "convert-number-words-to-digits", 0], [3845, "Maximum Subarray XOR with Bounded Range", 0, "H", "XOR", "maximum-subarray-xor-with-bounded-range", 0]];const C=[["BASIC", "Build a trie and look up prefixes", "Insert each word one character at a time into nested child maps and mark word ends; a lookup walks the same path and stops at the first missing child."], ["PATH", "Path tries for file systems", "Split each path on '/' and store the folder names as trie levels, so creating, listing or pruning a folder is a walk down that path."], ["COUNT", "Prefix counts and autocomplete", "Store a counter (or sum, or best candidates) on every node passed during insert, so one walk to the end of a prefix answers how many or which words start with it."], ["WILD", "Wildcard and fuzzy search with DFS", "When a query character can match several letters, branch into every matching child with DFS, carrying how many wildcards or edits are still allowed."], ["MATCH", "Matching dictionary words inside a text", "Start a trie walk at each position of the text and follow it as far as it goes, recording every word end you pass on the way."], ["LEX", "Lexicographic order on a number trie", "Numbers form an implicit 10-ary trie; a preorder walk lists them in dictionary order, and counting the nodes under a prefix lets you skip whole subtrees."], ["SUF", "Suffix tries and reversed words", "Insert words reversed, or insert every suffix (or substring) of a string, so suffix questions and distinct-substring counts become prefix walks."], ["SEARCH", "Trie-guided backtracking", "Run a backtracking search (over a grid, a square, or letter sets) while walking the trie in step, and cut off any branch whose prefix is not in the trie."], ["XOR", "Binary tries for maximum XOR", "Insert numbers bit by bit from the highest bit; to maximise XOR with x, greedily take the child with the opposite bit at each level, and keep counts to handle ranges and removals."]];const S=[14, 208, 211, 212, 336, 386, 421, 425, 440, 527, 588, 616, 642, 648, 676, 677, 692, 720, 745, 758, 820, 1023, 1032, 1065, 1166, 1178, 1233, 1268, 1316, 1698, 1707, 1803, 1804, 1858, 1938, 1948, 2227, 2261, 2416, 2452, 2479, 2932, 2935, 3042, 3043, 3045, 3076, 3093, 3485, 3491, 3597, 3632, 3845];
+const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
+thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()});
+
+const LV={E:"Easy",M:"Medium",H:"Hard"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let done={};try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(e){}};
+const by={};for(const p of P)(by[p[4]]=by[p[4]]||[]).push(p);
+const max=Math.max(...C.map(c=>by[c[0]].length));
+const state={q:"",d:"",cl:false,hd:false};
+
+document.getElementById("idx").innerHTML=C.map(([k,name])=>{
+  const a=by[k],n=a.length,f=d=>a.filter(p=>p[3]===d).length;
+  const w=x=>(x/max*100).toFixed(2)+"%";
+  return `<a class="bar" href="#c-${k}"><span class="n">${esc(name)}</span><span class="track"><i class="ie" style="width:${w(f("E"))}"></i><i class="im" style="width:${w(f("M"))}"></i><i class="ih" style="width:${w(f("H"))}"></i></span><span class="c">${n}</span></a>`}).join("");
+
+const list=document.getElementById("list");
+const SV=new Set(S);
+state.sv=false;
+const stat=()=>{let dn=0;for(const p of P)if(done[p[0]])dn++;return dn};
+function render(){
+  const q=state.q.trim().toLowerCase();let shown=0;
+  const html=C.map(([k,name,idea])=>{
+    const rows=by[k].filter(p=>(!state.d||p[3]===state.d)&&(!state.cl||p[6])&&(!state.sv||SV.has(p[0]))&&(!state.hd||!done[p[0]])&&(!q||p[1].toLowerCase().includes(q)||String(p[0])===q));
+    if(!rows.length)return"";
+    shown+=rows.length;
+    const d=by[k].filter(p=>done[p[0]]).length;
+    return `<section class="cat" id="c-${k}"><details open><summary><h2>${esc(name)}</h2><span class="idea">${esc(idea)}</span><span class="cnt">${rows.length} shown · ${d}/${by[k].length} done</span></summary>
+<table><thead><tr><th class="ck"><span style="position:absolute;left:-9999px">Done</span></th><th class="num">#</th><th>Problem</th><th>Difficulty</th><th class="go"><span style="position:absolute;left:-9999px">Practice</span></th></tr></thead><tbody>${rows.map(p=>`<tr class="${done[p[0]]?"done":""}" data-row="${p[0]}"><td class="ck"><input type="checkbox" data-id="${p[0]}" ${done[p[0]]?"checked":""} aria-label="Mark ${esc(p[1])} done"></td><td class="num id">${p[0]}</td><td class="t"><a href="https://leetcode.com/problems/${esc(p[5])}/" target="_blank" rel="noopener noreferrer">${esc(p[1])}</a>${p[6]?'<span class="star">Classic</span>':""}</td><td><span class="lv ${p[3]}">${LV[p[3]]}</span></td><td class="go">${SV.has(p[0])?`<button class="solve" data-solve="${p[0]}">Solve</button>`:""}</td></tr>`).join("")}</tbody></table></details></section>`}).join("");
+  list.innerHTML=html||'<p class="empty">No problems match. Clear the search or filters.</p>';
+  document.getElementById("st").textContent=`${shown} of ${P.length} shown · ${stat()} done`;
+}
+const setDone=(id,on)=>{if(on)done[id]=1;else delete done[id];save();
+  const tr=list.querySelector(`tr[data-row="${id}"]`);if(tr){tr.classList.toggle("done",on);const c=tr.querySelector("input");if(c)c.checked=on}
+  document.getElementById("st").textContent=document.getElementById("st").textContent.replace(/\d+ done$/,stat()+" done")};
+document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value;render()});
+for(const b of document.querySelectorAll(".seg button"))b.addEventListener("click",()=>{state.d=b.dataset.d;for(const x of document.querySelectorAll(".seg button"))x.setAttribute("aria-pressed",x===b);render()});
+document.getElementById("cl").addEventListener("change",e=>{state.cl=e.target.checked;render()});
+document.getElementById("sv").addEventListener("change",e=>{state.sv=e.target.checked;render()});
+document.getElementById("hd").addEventListener("change",e=>{state.hd=e.target.checked;render()});
+const tg=document.getElementById("tg");
+tg.addEventListener("click",()=>{const open=tg.textContent==="Expand all";for(const d of list.querySelectorAll("details"))d.open=open;tg.textContent=open?"Collapse all":"Expand all"});
+list.addEventListener("change",e=>{const c=e.target.closest("input[data-id]");if(c)setDone(c.dataset.id,c.checked)});
+list.addEventListener("click",e=>{const b=e.target.closest("[data-solve]");if(b)openP(+b.dataset.solve)});
+
+/* ---------- practice mode ---------- */
+const $=id=>document.getElementById(id);
+const pr=$("pr"),ed=$("ed"),out=$("out");
+let cur=null,lastFocus=null,runId=0,active=null;
+const DATA={},CATOF={};for(const p of P)CATOF[p[0]]=p[4];
+const getProblem=id=>{const c=CATOF[id];if(DATA[c])return Promise.resolve(DATA[c][id]);
+  return fetch(`trpractice/${c}.json`).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{DATA[c]=d;return d[id]})};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* language: Python (Pyodide) or JavaScript (a plain worker); code is saved per problem and per language */
+let lang=store.get("dpLang")==="js"?"js":"py";
+const LANGS={py:{name:"Python",key:"dpPy:",log:"print()"},js:{name:"JavaScript",key:"dpJs:",log:"console.log()"}};
+const codeKey=id=>LANGS[lang].key+id;
+const fmt=(v,max=400)=>{let s;try{s=JSON.stringify(v)}catch(e){s=String(v)}if(s===undefined)s="null";if(lang==="py")s=s.replace(/\bnull\b/g,"None").replace(/\btrue\b/g,"True").replace(/\bfalse\b/g,"False");return s.length>max?s.slice(0,max)+` … (${s.length.toLocaleString()} chars)`:s};
+const md=t=>t.split(/\n\n+/).map(p=>"<p>"+esc(p).replace(/`([^`]+)`/g,"<code>$1</code>")+"</p>").join("");
+const PYT={"number":"int","number[]":"List[int]","number[][]":"List[List[int]]","string":"str","string[]":"List[str]","string[][]":"List[List[str]]","boolean":"bool","boolean[]":"List[bool]","TreeNode":"Optional[TreeNode]","ListNode":"Optional[ListNode]"};
+function starter(d){
+  const usesTree=d.ret==="TreeNode"||d.params.some(p=>p[1]==="TreeNode");
+  const usesList=d.ret==="ListNode"||d.params.some(p=>p[1]==="ListNode");
+  if(lang==="js"){
+    const tree=(usesTree?"// TreeNode is provided: new TreeNode(val, left = null, right = null)\n":"")+(usesList?"// ListNode is provided: new ListNode(val, next = null)\n":"");
+    return tree+"/**\n"+d.params.map(([n,t])=>` * @param {${t}} ${n}\n`).join("")+` * @return {${d.cmp==="float"?"number":d.ret}}\n */\nvar ${d.fn} = function(${d.params.map(p=>p[0]).join(", ")}) {\n    \n};\n`;
+  }
+  const ret=d.cmp==="float"?"float":PYT[d.ret];
+  const tree=(usesTree?"# TreeNode is provided: TreeNode(val, left=None, right=None)\n":"")+(usesList?"# ListNode is provided: ListNode(val, next=None)\n":"");
+  return tree+`class Solution:\n    def ${d.fn}(self, ${d.params.map(([n,t])=>`${n}: ${PYT[t]}`).join(", ")}) -> ${ret}:\n        \n`;
+}
+/* put the saved (or starter) code for this problem and language in the editor, caret on the first blank body line */
+function loadCode(){if(!cur)return;ed.value=store.get(codeKey(cur.id))||starter(cur.d);hl();ed.focus();
+  const m=/\n( +)\n/.exec(ed.value),k=m?m.index+1+m[1].length:0;ed.setSelectionRange(k,k);histReset()}
+function descHTML(d){
+  const ex=d.tests.slice(0,d.ex).map((t,i)=>`<div class="ex"><b>Example ${i+1}</b>\n${esc(d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j],300)).join(", "))}\n<b>Output:</b> ${esc(fmt(t[1],300))}</div>`).join("");
+  return md(d.text)+ex+`<p class="muted">${d.tests.length} tests in total. ${d.cmp==="sorted"?"Order of the returned list does not matter.":d.cmp==="float"?"Answers within 1e-5 are accepted.":""}</p>`}
+function openP(id){
+  const meta=P.find(p=>p[0]===id);if(!meta||!SV.has(id))return;
+  lastFocus=document.activeElement;cur=null;
+  $("prt").textContent=`${id}. ${meta[1]}`;
+  $("prl").className="lv "+meta[3];$("prl").textContent=LV[meta[3]];
+  $("prx").href=`https://leetcode.com/problems/${meta[5]}/`;
+  $("prd").innerHTML='<p class="muted">Loading problem…</p>';ed.value="";hl();
+  out.innerHTML=`<p class="muted">Write your solution, then Run the examples or Submit against all tests.</p>`;
+  pr.classList.add("on");document.body.style.overflow="hidden";
+  if(location.hash!=="#p-"+id)location.hash="p-"+id;
+  boot(lang);
+  getProblem(id).then(d=>{
+    if(!d)throw new Error("problem not found");
+    cur={id,d,meta};
+    $("prd").innerHTML=descHTML(d);
+    loadCode();
+  }).catch(err=>{$("prd").innerHTML=`<p class="bad">Couldn't load the problem (${esc(err.message)}). Reload the page and try again.</p>`});
+}
+/* draggable bar between description and editor: drag to resize, drag far left (or double-click / Enter) to hide the description; remembered per browser */
+const prb=document.querySelector(".prb"),sp=$("split"),SPMAX=75,SPDEF=41.667;
+let split=SPDEF,lastSplit=SPDEF;{const s=parseFloat(store.get("dpSplit"));if(s>=0&&s<=SPMAX)split=s}
+function applySplit(v,save){v=Math.max(0,Math.min(SPMAX,v));if(v<8)v=0;split=v;if(v>0)lastSplit=v;
+  prb.style.setProperty("--split",v+"%");prb.classList.toggle("min",v===0);
+  sp.setAttribute("aria-valuenow",Math.round(v));sp.setAttribute("aria-valuetext",v===0?"Description hidden":Math.round(v)+"% description");
+  if(save)store.set("dpSplit",String(v))}
+applySplit(split,false);
+const toggleSplit=()=>applySplit(split===0?lastSplit:0,true);
+sp.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add("drag");document.body.classList.add("resizing");
+  const r=prb.getBoundingClientRect(),move=m=>{const px=m.clientX-r.left;applySplit(px<140?0:px/r.width*100,false)},
+  up=()=>{sp.removeEventListener("pointermove",move);sp.removeEventListener("pointerup",up);sp.removeEventListener("pointercancel",up);
+    sp.classList.remove("drag");document.body.classList.remove("resizing");applySplit(split,true)};
+  sp.addEventListener("pointermove",move);sp.addEventListener("pointerup",up);sp.addEventListener("pointercancel",up)});
+sp.addEventListener("dblclick",toggleSplit);
+sp.addEventListener("keydown",e=>{const k=e.key;
+  if(k==="ArrowLeft"||k==="ArrowRight"){e.preventDefault();applySplit(k==="ArrowLeft"?split-5:Math.max(split+5,split===0?10:0),true)}
+  else if(k==="Home"||k==="End"){e.preventDefault();applySplit(k==="Home"?0:SPMAX,true)}
+  else if(k==="Enter"||k===" "){e.preventDefault();toggleSplit()}});
+function closeP(){if(active)cancel();pr.classList.remove("on");document.body.style.overflow="";cur=null;if(location.hash.startsWith("#p-"))location.hash="list";if(lastFocus)lastFocus.focus()}
+$("prc").addEventListener("click",closeP);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pr.classList.contains("on"))closeP()});
+window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#p-(\d+)$/);if(m){if(!cur||cur.id!==+m[1])openP(+m[1])}else if(pr.classList.contains("on"))closeP()});
+
+
+/* syntax highlighting: a <pre> under a transparent textarea, kept in step on every edit and scroll */
+const hlEl=$("hl");
+const KW=new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
+const CONST=new Set(["self","True","False","None","cls"]);
+const BI=new Set("abs all any bin bool chr dict divmod enumerate filter float frozenset getattr hasattr hash hex int isinstance len list map max min next object ord pow print range repr reversed round set slice sorted str sum super tuple type zip deque defaultdict Counter OrderedDict heapq heappush heappop heapify heapreplace nlargest nsmallest bisect bisect_left bisect_right insort cache lru_cache inf math List Optional Dict Tuple Set TreeNode ListNode gcd comb factorial isqrt sqrt accumulate product permutations combinations reduce".split(" "));
+const TOKPY=/(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(@[A-Za-z_][\w.]*)|(\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?\b)|([A-Za-z_]\w*)/g;
+const lnEl=$("ln");let lnCount=0;
+function lines(){const n=ed.value.split("\n").length;if(n!==lnCount){lnCount=n;let s="";for(let i=1;i<=n;i++)s+=i+"\n";lnEl.textContent=s+" "}}
+function syncScroll(){hlEl.scrollTop=ed.scrollTop;hlEl.scrollLeft=ed.scrollLeft;lnEl.scrollTop=ed.scrollTop}
+const TOKJS=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?)|((?!))|(\b0[xXoObB][\da-fA-F_]+n?\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?n?\b)|([A-Za-z_$][\w$]*)/g;
+const KWJS=new Set("break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new of return switch throw try typeof var void while with yield async await static".split(" "));
+const CONSTJS=new Set("true false null undefined this NaN Infinity".split(" "));
+const BIJS=new Set("Math Array Map Set WeakMap Object String Number BigInt Boolean JSON console Symbol Date RegExp Error isNaN isFinite parseInt parseFloat TreeNode ListNode".split(" "));
+function hl(){
+  const js=lang==="js",TOK=js?TOKJS:TOKPY,K=js?KWJS:KW,CN=js?CONSTJS:CONST,B=js?BIJS:BI,DEF=js?["function","class"]:["def","class"];
+  const s=ed.value;let o="",last=0,prev="",m;TOK.lastIndex=0;
+  while((m=TOK.exec(s))){
+    if(!m[0]){TOK.lastIndex++;continue}
+    o+=esc(s.slice(last,m.index));const w=m[0];let c="";
+    if(m[1])c="tc";else if(m[2])c="ts";else if(m[3])c="td";else if(m[4])c="tn";
+    else if(m[5])c=DEF.includes(prev)?"tf":CN.has(w)?"tv":K.has(w)?"tk":B.has(w)?"tb":"";
+    prev=m[5]?w:"";
+    o+=c?`<span class="${c}">${esc(w)}</span>`:esc(w);last=TOK.lastIndex;
+  }
+  hlEl.innerHTML=o+esc(s.slice(last))+"\n ";lines();syncScroll();
+}
+ed.addEventListener("input",hl);
+ed.addEventListener("scroll",syncScroll);
+ed.addEventListener("input",()=>{if(cur)store.set(codeKey(cur.id),ed.value)});
+/* editor keys: indents snap to 4-space stops; Tab/Shift+Tab indent and dedent selected lines; Backspace in leading spaces removes one indent level */
+const IND=4;
+function rep(a,b,t){ed.focus();ed.setSelectionRange(a,b);histForced=true;try{if(!document.execCommand("insertText",false,t)){ed.setRangeText(t,a,b,"end");ed.dispatchEvent(new Event("input"))}}finally{histForced=false}}
+/* undo history: the browser's own undo goes back one keystroke at a time once the editor rewrites text itself, so the editor keeps
+   its own. Typing is grouped into words (a word and the space after it are one step), a run of deletes is one step, and each
+   bracket, indent or Enter action is a step of its own. Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z or Ctrl+Y redoes. */
+let hist=[],hi=-1,lastKind="",lastT=0,pendKind="other",histForced=false;
+const snap=()=>({v:ed.value,a:ed.selectionStart,b:ed.selectionEnd});
+function histReset(){hist=[snap()];hi=0;lastKind=""}
+function undoRedo(d){const j=hi+d;if(j<0||j>=hist.length)return;hi=j;const s=hist[j];ed.value=s.v;ed.setSelectionRange(s.a,s.b);lastKind="";hl();if(cur)store.set(codeKey(cur.id),ed.value)}
+ed.addEventListener("beforeinput",e=>{const t=e.inputType||"";
+  if(t==="historyUndo"||t==="historyRedo"){e.preventDefault();undoRedo(t==="historyUndo"?-1:1);return}
+  pendKind=histForced?"edit":t==="insertText"?(/\s/.test(e.data||"")?"space":"type"):t.startsWith("delete")?"del":"other";
+  if(hist[hi]&&(ed.selectionStart!==hist[hi].a||ed.selectionEnd!==hist[hi].b))lastKind=""});
+ed.addEventListener("input",()=>{const kind=pendKind,now=Date.now(),s=snap();pendKind="other";
+  if(!hist.length){histReset();return}
+  if(hist[hi].v===s.v){hist[hi]=s;return}
+  hist.length=hi+1;
+  const merge=hi>0&&now-lastT<1500&&((kind==="type"&&lastKind==="type")||(kind==="space"&&lastKind==="type")||(kind==="del"&&lastKind==="del"));
+  if(merge)hist[hi]=s;else{hist.push(s);hi++;if(hist.length>500){hist.shift();hi--}}
+  lastKind=kind;lastT=now});
+function shiftLines(dir){
+  const v=ed.value,a=ed.selectionStart,b=ed.selectionEnd;
+  const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",b>a&&v[b-1]==="\n"?b-1:b);if(le<0)le=v.length;
+  const lines=v.slice(ls,le).split("\n");let da=0,db=0;
+  const out=lines.map((l,i)=>{const lead=l.match(/^ */)[0].length;
+    const d=dir>0?(l.trim()||lines.length===1?IND-lead%IND:0):-(lead?((lead-1)%IND)+1:0);
+    if(i===0)da=a===ls&&a!==b?0:Math.max(d,-(a-ls));db+=d;return d>0?" ".repeat(d)+l:l.slice(-d)});
+  rep(ls,le,out.join("\n"));
+  ed.setSelectionRange(Math.max(ls,a+da),Math.max(ls,b+db));hl();
+}
+/* brackets: typing ( [ { inserts the pair with the cursor between (or wraps a selection); typing the closer next to it steps over;
+   Backspace inside an empty pair removes both; Enter inside a pair opens an indented line between them */
+const OPEN={"(":")","[":"]","{":"}"},CLOSE=new Set([")","]","}"]);
+ed.addEventListener("keydown",e=>{
+  const a=ed.selectionStart,b=ed.selectionEnd,v=ed.value,ls=v.lastIndexOf("\n",a-1)+1,before=v.slice(ls,a);
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey){const k=e.key.toLowerCase();
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
+    else if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k==="z"||(k==="y"&&e.ctrlKey))){e.preventDefault();undoRedo(k==="z"&&!e.shiftKey?-1:1)}
+    return}
+  if(OPEN[e.key]){
+    if(a!==b){e.preventDefault();rep(a,b,e.key+v.slice(a,b)+OPEN[e.key]);ed.setSelectionRange(a+1,b+1);return}
+    if(a===v.length||/[\s)\]},:;]/.test(v[a])){e.preventDefault();rep(a,b,e.key+OPEN[e.key]);ed.setSelectionRange(a+1,a+1);return}
+  }
+  if(CLOSE.has(e.key)&&a===b&&v[a]===e.key){e.preventDefault();ed.setSelectionRange(a+1,a+1);return}
+  if(e.key==="Backspace"&&a===b&&a>0&&OPEN[v[a-1]]&&v[a]===OPEN[v[a-1]]){e.preventDefault();rep(a-1,a+1,"");return}
+  if(e.key==="Enter"&&!e.shiftKey&&a===b&&OPEN[v[a-1]]&&v[a]===OPEN[v[a-1]]){
+    e.preventDefault();const ind=before.match(/^ */)[0];rep(a,b,"\n"+ind+" ".repeat(IND)+"\n"+ind);const p=a+1+ind.length+IND;ed.setSelectionRange(p,p);return}
+  if(e.key==="Tab"&&(e.ctrlKey||e.altKey||e.metaKey))return;
+  if(e.key==="Tab"){e.preventDefault();
+    if(e.shiftKey||v.slice(a,b).includes("\n"))shiftLines(e.shiftKey?-1:1);
+    else rep(a,b," ".repeat(IND-before.length%IND));}
+  else if(e.key==="Backspace"&&a===b&&a>ls&&/^ +$/.test(before)){e.preventDefault();rep(a-(((before.length-1)%IND)+1),a,"")}
+  else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
+  else if(e.key==="Enter"&&!e.shiftKey){const line=before,ind=line.match(/^ */)[0]+((lang==="js"?/[{[(]\s*(\/\/.*)?$/:/:\s*(#.*)?$/).test(line)?" ".repeat(IND):"");e.preventDefault();rep(a,b,"\n"+ind)}
+});
+function ins(t){const a=ed.selectionStart,b=ed.selectionEnd;ed.value=ed.value.slice(0,a)+t+ed.value.slice(b);ed.selectionStart=ed.selectionEnd=a+t.length;ed.dispatchEvent(new Event("input"));return true}
+$("brst").addEventListener("click",()=>{if(!cur)return;const before=snap();ed.value=starter(cur.d);hl();store.del(codeKey(cur.id));ed.focus();
+  if(before.v!==ed.value){hist.length=hi+1;hist.push(snap());hi++;lastKind=""}});
+$("brun").addEventListener("click",()=>judge(false));
+$("bsub").addEventListener("click",()=>judge(true));
+
+/* Python runs in a worker with Pyodide; the worker stays warm between runs and is restarted after a time-out. */
+const PYODIDE="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const PRELUDE=`
+import sys, io, json, time, math, traceback, string, re, random, operator
+import collections, heapq, bisect, itertools, functools
+from typing import *
+from collections import *
+from functools import *
+from itertools import *
+from heapq import *
+from bisect import *
+from math import inf, gcd, comb, factorial, isqrt, sqrt, log2, ceil, floor
+sys.setrecursionlimit(3000)
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val; self.left = left; self.right = right
+    def __repr__(self): return f"TreeNode({self.val})"
+def _tree(a):
+    if not a or a[0] is None: return None
+    r = TreeNode(a[0]); q = deque([r]); i = 1
+    while q and i < len(a):
+        n = q.popleft()
+        if i < len(a) and a[i] is not None: n.left = TreeNode(a[i]); q.append(n.left)
+        i += 1
+        if i < len(a) and a[i] is not None: n.right = TreeNode(a[i]); q.append(n.right)
+        i += 1
+    return r
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val; self.next = next
+    def __repr__(self): return f"ListNode({self.val})"
+def _list(a):
+    h = None
+    for v in reversed(a or []): h = ListNode(v, h)
+    return h
+def _nodes(h):
+    out = []
+    while h is not None: out.append(h); h = h.next
+    return out
+def _llist(h):
+    out = []
+    while h is not None:
+        out.append(h.val); h = h.next
+        if len(out) > 10**6: raise ValueError("cycle")
+    return out
+_BASE = dict(globals())
+def _load(code, fn):
+    global _make
+    ns = dict(_BASE)
+    try:
+        exec(compile(code, "solution.py", "exec"), ns)
+    except SyntaxError as e:
+        return f"SyntaxError on line {e.lineno}: {e.msg}" + (f"\\n    {e.text.rstrip()}" if e.text else "")
+    except BaseException:
+        return _tb()
+    S = ns.get("Solution")
+    if isinstance(S, type) and callable(getattr(S, fn, None)):
+        _make = lambda: getattr(S(), fn)
+    elif callable(ns.get(fn)):
+        _make = lambda: ns[fn]
+    else:
+        return f"No method named {fn} was found. Keep class Solution and the method name from the starter code."
+    return ""
+def _tb():
+    et, ev, tb = sys.exc_info()
+    fr = [f for f in traceback.extract_tb(tb) if f.filename == "solution.py"]
+    where = f" (line {fr[-1].lineno})" if fr else ""
+    if et is RecursionError: return "RecursionError: maximum recursion depth exceeded" + where + ". Try an iterative approach or a smaller recursion depth."
+    return f"{et.__name__}: {ev}{where}"
+def _tlist(root):
+    out, q = [], deque([root])
+    while q:
+        n = q.popleft()
+        if n is None: out.append(None); continue
+        out.append(n.val); q.append(n.left); q.append(n.right)
+    while out and out[-1] is None: out.pop()
+    return out
+def _run(args_json, types_json, ret="", link_json="null"):
+    args = json.loads(args_json); types = json.loads(types_json); link = json.loads(link_json)
+    raw = args
+    args = [_tree(a) if t == "TreeNode" else _list(a) if t == "ListNode" else a for a, t in zip(args, types)]
+    if link and raw[link[1]] >= 0 and args[link[0]] is not None:
+        ns = _nodes(args[link[0]]); ns[-1].next = ns[raw[link[1]]]
+    buf = io.StringIO(); old = sys.stdout; sys.stdout = buf
+    err = None; out = None; t0 = time.perf_counter()
+    try:
+        out = _make()(*args)
+    except BaseException:
+        err = _tb()
+    finally:
+        sys.stdout = old
+    ms = (time.perf_counter() - t0) * 1000
+    if ret == "TreeNode" and err is None and (out is None or isinstance(out, TreeNode)):
+        try: out = _tlist(out)
+        except BaseException: err = "Could not read the returned tree (is there a cycle?)"
+    if ret == "ListNode" and err is None and (out is None or isinstance(out, ListNode)):
+        try: out = _llist(out)
+        except BaseException: err = "Could not read the returned list (is there a cycle?)"
+    if isinstance(out, (set, frozenset, tuple)): out = list(out)
+    try: o = json.dumps(out)
+    except Exception: o = json.dumps(repr(out))
+    return json.dumps({"err": err, "ms": ms, "logs": buf.getvalue()[-3000:]})[:-1] + ', "o": ' + o + "}"
+`;
+const WORKER=`importScripts(${JSON.stringify(PYODIDE+"pyodide.js")});
+let py=null;
+loadPyodide({indexURL:${JSON.stringify(PYODIDE)}}).then(p=>{py=p;py.runPython(${JSON.stringify(PRELUDE)});self.postMessage({ready:true})})
+ .catch(e=>self.postMessage({loadError:String(e&&e.message||e)}));
+self.onmessage=e=>{const {id,code,fn,types,ret,cases,link}=e.data;
+ const load=py.globals.get("_load"),run=py.globals.get("_run");
+ const msg=load(code,fn);if(msg){self.postMessage({id,fatal:msg});return}
+ self.postMessage({id,start:true});
+ const tj=JSON.stringify(types);
+ for(let i=0;i<cases.length;i++){const r=JSON.parse(run(JSON.stringify(cases[i]),tj,ret||"",JSON.stringify(link||null)));r.id=id;r.i=i;self.postMessage(r);if(e.data.stopOnFail&&r.err)break}
+ self.postMessage({id,end:true})};`;
+/* JavaScript runs in a plain worker built from this function's source. It speaks the same messages as the Python worker. */
+function jsWorkerMain(){
+  function TreeNode(val,left,right){this.val=val===undefined?0:val;this.left=left===undefined?null:left;this.right=right===undefined?null:right}
+  function tree(a){if(!a||!a.length||a[0]==null)return null;const r=new TreeNode(a[0]),q=[r];let i=1,h=0;
+    while(h<q.length&&i<a.length){const n=q[h++];
+      if(i<a.length&&a[i]!=null){n.left=new TreeNode(a[i]);q.push(n.left)}i++;
+      if(i<a.length&&a[i]!=null){n.right=new TreeNode(a[i]);q.push(n.right)}i++}
+    return r}
+  function tlist(root){const out=[],q=[root];let h=0;
+    while(h<q.length){if(h>2e6)throw new Error("Could not read the returned tree (is there a cycle?)");const n=q[h++];
+      if(n==null){out.push(null);continue}out.push(n.val);q.push(n.left===undefined?null:n.left,n.right===undefined?null:n.right)}
+    while(out.length&&out[out.length-1]===null)out.pop();return out}
+  function ListNode(val,next){this.val=val===undefined?0:val;this.next=next===undefined?null:next}
+  function list(a){let h=null;for(let i=(a||[]).length-1;i>=0;i--)h=new ListNode(a[i],h);return h}
+  function llist(h){const out=[];while(h!=null){out.push(h.val);h=h.next===undefined?null:h.next;if(out.length>1e6)throw new Error("Could not read the returned list (is there a cycle?)")}return out}
+  const plain=v=>JSON.parse(JSON.stringify(v===undefined?null:v,(k,x)=>typeof x==="bigint"?Number(x):x instanceof Set?[...x]:x instanceof Map?[...x]:ArrayBuffer.isView(x)?Array.from(x):x));
+  const show=v=>typeof v==="string"?v:(()=>{try{return JSON.stringify(v,(k,x)=>typeof x==="bigint"?x+"n":x instanceof Set?[...x]:x instanceof Map?[...x]:x)}catch(e){return String(v)}})();
+  /* the line offset new Function adds before the user's first line, measured once */
+  let OFF=0;try{const st=new Function("return new Error().stack\n//# sourceURL=probe.js")();const m=/probe\.js:(\d+)/.exec(st);if(m)OFF=+m[1]-1}catch(e){}
+  const where=e=>{const m=/solution\.js:(\d+)/.exec(e&&e.stack||"");return m?` (line ${+m[1]-OFF})`:""};
+  const errText=e=>e instanceof RangeError&&/call stack/i.test(e.message)?"RangeError: maximum call stack size exceeded"+where(e)+". Try an iterative approach or a smaller recursion depth.":(e&&e.name?e.name+": "+e.message:String(e))+where(e);
+  let fn=null,logs="";
+  const cap=(...a)=>{if(logs.length<6000)logs+=a.map(show).join(" ")+"\n"};
+  console.log=console.info=console.warn=console.error=console.debug=cap;
+  self.onmessage=e=>{const {id,code,fn:name,types,ret,cases,stopOnFail,link}=e.data;
+    try{const f=new Function("TreeNode","ListNode",code+"\n;return typeof "+name+"==='function'?"+name+":(typeof Solution==='function'&&typeof Solution.prototype."+name+"==='function'?(...a)=>new Solution()."+name+"(...a):null);\n//# sourceURL=solution.js");
+      fn=f(TreeNode,ListNode)}
+    catch(err){self.postMessage({id,fatal:errText(err)});return}
+    if(typeof fn!=="function"){self.postMessage({id,fatal:"No function named "+name+" was found. Keep the function name from the starter code."});return}
+    self.postMessage({id,start:true});
+    for(let i=0;i<cases.length;i++){
+      const raw=JSON.parse(JSON.stringify(cases[i])),args=raw.map((a,j)=>types[j]==="TreeNode"?tree(a):types[j]==="ListNode"?list(a):a);
+      if(link&&raw[link[1]]>=0&&args[link[0]]){const ns=[];for(let n=args[link[0]];n;n=n.next)ns.push(n);ns[ns.length-1].next=ns[raw[link[1]]]}
+      logs="";let err=null,o=null;const t0=performance.now();
+      try{o=fn(...args)}catch(x){err=errText(x)}
+      const ms=performance.now()-t0;
+      if(!err){try{if(ret==="TreeNode"&&(o==null||typeof o==="object"&&"val" in o))o=tlist(o);else if(ret==="ListNode"&&(o==null||typeof o==="object"&&"val" in o))o=llist(o);o=plain(o)}catch(x){err=errText(x);o=null}}
+      self.postMessage({id,i,err,ms,logs:logs.slice(-3000),o});
+      if(stopOnFail&&err)break}
+    self.postMessage({id,end:true})};
+  self.postMessage({ready:true});
+}
+/* one runtime per language: started on demand, kept warm between runs, restarted after a time-out */
+const RT={
+  py:{src:()=>WORKER,loading:"Loading Python… (about 10 MB the first time, then cached)",ready:"Python 3.12 ready",w:null,state:"none",waiters:[]},
+  js:{src:()=>"("+jsWorkerMain.toString()+")()",loading:"Starting JavaScript…",ready:"JavaScript ready",w:null,state:"none",waiters:[]}};
+function setStatus(t){const s=$("pys");if(s)s.textContent=t}
+function boot(l){const r=RT[l];if(r.w)return;
+  r.state="loading";if(l===lang)setStatus(r.loading);
+  const name=LANGS[l].name,fail=msg=>{r.state="error";if(l===lang)setStatus(msg);const w=r.waiters;r.waiters=[];w.forEach(f=>f(msg))};
+  try{r.w=new Worker(URL.createObjectURL(new Blob([r.src()],{type:"text/javascript"})))}
+  catch(e){fail(name+" could not start in this browser: "+e.message);return}
+  r.w.onmessage=e=>{const m=e.data;
+    if(m.ready){r.state="ready";if(l===lang)setStatus(r.ready);const w=r.waiters;r.waiters=[];w.forEach(f=>f());return}
+    if(m.loadError){fail(name+" failed to load ("+m.loadError+"). Check your connection and reload.");return}
+    if(active&&active.lang===l&&m.id===active.id)active.on(m)};
+  r.w.onerror=e=>{e.preventDefault();if(r.state!=="ready")fail(name+" failed to load. Check your connection and reload.")};
+}
+const whenReady=l=>new Promise(res=>{const r=RT[l];boot(l);if(r.state==="ready")res();else if(r.state==="error")res(LANGS[l].name+" failed to load. Reload the page to try again.");else r.waiters.push(res)});
+function cancel(){if(active){clearTimeout(active.timer);active=null}busy(false)}
+function restart(l){const r=RT[l];if(r.w)r.w.terminate();r.w=null;r.state="none";boot(l)}
+/* switching language keeps each language's code; the examples are redrawn in that language's spelling (None/null) */
+const langSel=$("lang");langSel.value=lang;
+function applyLang(){const L=LANGS[lang];$("lhint").textContent=L.log;ed.setAttribute("aria-label","Your solution in "+L.name);
+  const r=RT[lang];setStatus(r.state==="ready"?r.ready:r.state==="loading"?r.loading:"")}
+applyLang();
+langSel.addEventListener("change",()=>{if(active){langSel.value=lang;return}
+  lang=langSel.value;store.set("dpLang",lang);applyLang();
+  if(cur){$("prd").innerHTML=descHTML(cur.d);loadCode();boot(lang);out.innerHTML='<p class="muted">Write your solution, then Run the examples or Submit against all tests.</p>'}});
+function busy(on){$("brun").disabled=$("bsub").disabled=langSel.disabled=on}
+function same(d,o,e){
+  if(d.cmp==="float"){const near=(x,y)=>Array.isArray(y)?Array.isArray(x)&&x.length===y.length&&y.every((v,i)=>near(x[i],v)):typeof x==="number"&&Math.abs(x-y)<=1e-5;return near(o,e)}
+  if(d.cmp==="sorted"){if(!Array.isArray(o))return false;const k=x=>JSON.stringify(x);return k(o.map(k).sort())===k(e.map(k).sort())}
+  return JSON.stringify(o)===JSON.stringify(e);
+}
+async function judge(all){
+  if(!cur||active)return;
+  const c=cur,{d}=c,tests=all?d.tests:d.tests.slice(0,d.ex),l=lang,r=RT[l];
+  busy(true);
+  if(r.state!=="ready"&&l==="py")out.innerHTML='<p class="verdict muted">Starting Python…</p><p class="muted">The first run downloads Python (about 10 MB); later runs start instantly.</p>';
+  const err=await whenReady(l);
+  if(err){busy(false);out.innerHTML=`<p class="verdict bad">Error</p><p>${esc(err)}</p>`;return}
+  if(cur!==c){busy(false);return}
+  out.innerHTML=`<p class="verdict muted">Running ${tests.length} test${tests.length>1?"s":""}…</p>`;
+  const id=++runId,res=[],LIMIT=all?20000:10000;
+  const finish=m=>{clearTimeout(active&&active.timer);active=null;busy(false);if(cur===c)report(all,tests,res,m)};
+  active={id,lang:l,timer:0,on:m=>{
+    if(m.fatal)return finish({fatal:m.fatal});
+    if(m.start){active.timer=setTimeout(()=>{active=null;restart(l);busy(false);if(cur===c)report(all,tests,res,{tle:true})},LIMIT);return}
+    if(m.end)return finish({});
+    const r={...m,pass:!m.err&&same(d,m.o,tests[m.i][1])};res.push(r);
+    if(all&&!r.pass)finish({})
+  }};
+  r.w.postMessage({id,code:ed.value,fn:d.fn,types:d.params.map(p=>p[1]),ret:d.ret,link:d.link||null,cases:tests.map(t=>t[0]),stopOnFail:all});
+}
+function caseHTML(t,r,d,i){
+  const inp=d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j])).join("\n");
+  return `<div class="case"><span class="${r?r.pass?"ok":"bad":"muted"}">${r?r.pass?"✓ Passed":"✗ Failed":"— Not run"}</span> <span class="k">Test ${i+1}${r?` · ${r.ms.toFixed(1)} ms`:""}</span>
+<pre><span class="k">Input</span>\n${esc(inp)}</pre>${r?`<pre><span class="k">Expected</span>\n${esc(fmt(t[1]))}</pre><pre><span class="k">Your output</span>\n${esc(r.err?r.err:fmt(r.o))}</pre>`:""}${r&&r.logs?`<pre><span class="k">Printed output</span>\n${esc(r.logs.slice(-2000))}</pre>`:""}</div>`;
+}
+function report(all,tests,res,m){
+  const {d,id}=cur||{};if(!d)return;
+  if(m.fatal){out.innerHTML=`<p class="verdict bad">Error</p><pre class="case">${esc(m.fatal)}</pre>`;return}
+  const passed=res.filter(r=>r.pass).length;
+  if(m.tle){const i=res.length;out.innerHTML=`<p class="verdict bad">Time limit exceeded</p><p>Passed ${passed} of ${tests.length} before test ${i+1} ran too long (limit ${all?20:10}s for the whole run). Look for an infinite loop or a slower-than-needed approach.</p>`+(i<tests.length?caseHTML(tests[i],null,d,i):"");return}
+  const ms=res.reduce((a,r)=>a+r.ms,0);
+  if(all){
+    if(passed===tests.length){out.innerHTML=`<p class="verdict ok">Accepted</p><p>All ${tests.length} tests passed in ${ms.toFixed(0)} ms total. Marked as done.</p>`;setDone(String(id),true)}
+    else{const i=res.findIndex(r=>!r.pass);out.innerHTML=`<p class="verdict bad">Wrong answer</p><p>Passed ${passed} of ${tests.length} tests. First failure:</p>`+caseHTML(tests[i],res[i],d,i)}
+  }else{
+    out.innerHTML=`<p class="verdict ${passed===tests.length?"ok":"bad"}">${passed} / ${tests.length} examples passed</p>`+tests.map((t,i)=>caseHTML(t,res[i],d,i)).join("")+(passed===tests.length?'<p class="muted">Now Submit to run every test.</p>':"");
+  }
+}
+render();
+{const m=location.hash.match(/^#p-(\d+)$/);if(m)openP(+m[1])}
+}
+</script>
+</body>
+</html>

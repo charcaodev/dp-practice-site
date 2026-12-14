@@ -1,0 +1,54 @@
+14|Longest Common Prefix|48.7|E
+208|Implement Trie (Prefix Tree)|70.3|M
+211|Design Add and Search Words Data Structure|49.3|M
+212|Word Search II|39.2|H
+336|Palindrome Pairs|37.9|H
+386|Lexicographical Numbers|76.5|M
+421|Maximum XOR of Two Numbers in an Array|53.9|M
+425|Word Squares|54.8|H
+440|K-th Smallest in Lexicographical Order|46.9|H
+527|Word Abbreviation|62.9|H
+588|Design In-Memory File System|48.4|H
+616|Add Bold Tag in String|51.6|M
+642|Design Search Autocomplete System|50.2|H
+648|Replace Words|69.1|M
+676|Implement Magic Dictionary|58.4|M
+677|Map Sum Pairs|57.6|M
+692|Top K Frequent Words|60.9|M
+720|Longest Word in Dictionary|55.7|M
+745|Prefix and Suffix Search|41.4|H
+758|Bold Words in String|53.6|M
+820|Short Encoding of Words|61.1|M
+1023|Camelcase Matching|66.3|M
+1032|Stream of Characters|53.2|H
+1065|Index Pairs of a String|68.8|E
+1166|Design File System|65.3|M
+1178|Number of Valid Words for Each Puzzle|48.4|H
+1233|Remove Sub-Folders from the Filesystem|78.6|M
+1268|Search Suggestions System|65.3|M
+1316|Distinct Echo Substrings|54.2|H
+1698|Number of Distinct Substrings in a String|64.5|M
+1707|Maximum XOR With an Element From Array|59.9|H
+1803|Count Pairs With XOR in a Range|47.0|H
+1804|Implement Trie II (Prefix Tree)|63.7|M
+1858|Longest Word With All Prefixes|73.2|M
+1938|Maximum Genetic Difference Query|48.8|H
+1948|Delete Duplicate Folders in System|77.1|H
+2227|Encrypt and Decrypt Strings|39.4|H
+2261|K Divisible Elements Subarrays|55.4|M
+2416|Sum of Prefix Scores of Strings|60.9|H
+2452|Words Within Two Edits of Dictionary|73.1|M
+2479|Maximum XOR of Two Non-Overlapping Subtrees|52.4|H
+2932|Maximum Strong Pair XOR I|76.1|E
+2935|Maximum Strong Pair XOR II|33.5|H
+3042|Count Prefix and Suffix Pairs I|77.7|E
+3043|Find the Length of the Longest Common Prefix|62.3|M
+3045|Count Prefix and Suffix Pairs II|28.9|H
+3076|Shortest Uncommon Substring in an Array|51.4|M
+3093|Longest Common Suffix Queries|52.4|H
+3485|Longest Common Prefix of K Strings After Removal|24.7|H
+3491|Phone Number Prefix|69.0|E
+3597|Partition String |59.4|M
+3632|Subarrays with XOR at Least K|45.2|H
+3758|Convert Number Words to Digits|66.2|M
+3845|Maximum Subarray XOR with Bounded Range|32.6|H

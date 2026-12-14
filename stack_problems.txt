@@ -1,0 +1,161 @@
+20|Valid Parentheses|45.5|E
+71|Simplify Path|51.9|M
+84|Largest Rectangle in Histogram|51.3|H
+94|Binary Tree Inorder Traversal|80.9|E
+114|Flatten Binary Tree to Linked List|71.8|M
+143|Reorder List|66.8|M
+144|Binary Tree Preorder Traversal|77.1|E
+145|Binary Tree Postorder Traversal|79.4|E
+150|Evaluate Reverse Polish Notation|59.2|M
+155|Min Stack|59.0|M
+173|Binary Search Tree Iterator|77.2|M
+224|Basic Calculator|47.4|H
+225|Implement Stack using Queues|70.5|E
+227|Basic Calculator II|47.4|M
+232|Implement Queue using Stacks|70.4|E
+234|Palindrome Linked List|59.1|E
+255|Verify Preorder Sequence in Binary Search Tree|51.9|M
+272|Closest Binary Search Tree Value II|61.5|H
+316|Remove Duplicate Letters|54.9|M
+321|Create Maximum Number|38.1|H
+331|Verify Preorder Serialization of a Binary Tree|48.3|M
+341|Flatten Nested List Iterator|66.0|M
+364|Nested List Weight Sum II|67.3|M
+385|Mini Parser|44.5|M
+388|Longest Absolute File Path|50.3|M
+394|Decode String|63.6|M
+402|Remove K Digits|38.1|M
+426|Convert Binary Search Tree to Sorted Doubly Linked List|65.6|M
+439|Ternary Expression Parser|62.8|M
+445|Add Two Numbers II|63.1|M
+456|132 Pattern|35.3|M
+484|Find Permutation|66.7|M
+496|Next Greater Element I|77.1|E
+503|Next Greater Element II|69.5|M
+536|Construct Binary Tree from String|58.8|M
+581|Shortest Unsorted Continuous Subarray|38.8|M
+589|N-ary Tree Preorder Traversal|77.1|E
+590|N-ary Tree Postorder Traversal|81.3|E
+591|Tag Validator|42.3|H
+636|Exclusive Time of Functions|66.3|M
+654|Maximum Binary Tree|85.9|M
+682|Baseball Game|81.4|E
+716|Max Stack|46.1|H
+726|Number of Atoms|65.3|H
+735|Asteroid Collision|49.6|M
+736|Parse Lisp Expression|54.3|H
+739|Daily Temperatures|69.4|M
+768|Max Chunks To Make Sorted II|55.3|H
+769|Max Chunks To Make Sorted|64.5|M
+770|Basic Calculator IV|49.8|H
+772|Basic Calculator III|53.6|H
+844|Backspace String Compare|50.4|E
+853|Car Fleet|56.0|M
+856|Score of Parentheses|66.0|M
+880|Decoded String at Index|37.7|M
+895|Maximum Frequency Stack|67.3|H
+897|Increasing Order Search Tree|79.2|E
+901|Online Stock Span|70.1|M
+921|Minimum Add to Make Parentheses Valid|74.4|M
+936|Stamping The Sequence|62.4|H
+946|Validate Stack Sequences|71.0|M
+962|Maximum Width Ramp|56.0|M
+1003|Check If Word Is Valid After Substitutions|61.6|M
+1006|Clumsy Factorial|62.4|M
+1008|Construct Binary Search Tree from Preorder Traversal|84.7|M
+1019|Next Greater Node In Linked List|65.1|M
+1021|Remove Outermost Parentheses|88.4|E
+1047|Remove All Adjacent Duplicates In String|74.5|E
+1063|Number of Valid Subarrays|79.8|H
+1081|Smallest Subsequence of Distinct Characters|70.8|M
+1087|Brace Expansion|66.9|M
+1096|Brace Expansion II|79.4|H
+1106|Parsing A Boolean Expression|69.9|H
+1111|Maximum Nesting Depth of Two Valid Parentheses Strings|83.0|M
+1124|Longest Well-Performing Interval|38.6|M
+1172|Dinner Plate Stacks|34.4|H
+1190|Reverse Substrings Between Each Pair of Parentheses|75.3|M
+1209|Remove All Adjacent Duplicates in String II|62.2|M
+1214|Two Sum BSTs|68.2|M
+1249|Minimum Remove to Make Valid Parentheses|71.7|M
+1265|Print Immutable Linked List in Reverse|94.1|M
+1381|Design a Stack With Increment Operation|79.9|M
+1441|Build an Array With Stack Operations|80.8|M
+1472|Design Browser History|78.6|M
+1475|Final Prices With a Special Discount in a Shop|84.4|E
+1541|Minimum Insertions to Balance a Parentheses String|62.0|M
+1544|Make The String Great|68.9|E
+1574|Shortest Subarray to be Removed to Make Array Sorted|51.3|M
+1586|Binary Search Tree Iterator II|63.3|M
+1597|Build Binary Expression Tree From Infix Expression|62.8|H
+1598|Crawler Log Folder|71.8|E
+1614|Maximum Nesting Depth of the Parentheses|86.2|E
+1628|Design an Expression Tree With Evaluate Function|82.5|M
+1673|Find the Most Competitive Subsequence|53.8|M
+1700|Number of Students Unable to Eat Lunch|80.3|E
+1717|Maximum Score From Removing Substrings|66.4|M
+1762|Buildings With an Ocean View|80.9|M
+1776|Car Fleet II|58.4|H
+1793|Maximum Score of a Good Subarray|64.2|H
+1856|Maximum Subarray Min-Product|41.3|M
+1910|Remove All Occurrences of a Substring|78.8|M
+1944|Number of Visible People in a Queue|74.0|H
+1950|Maximum of Minimum Values in All Subarrays|48.1|M
+1963|Minimum Number of Swaps to Make the String Balanced|78.1|M
+1966|Binary Searchable Numbers in an Unsorted Array|63.9|M
+1996|The Number of Weak Characters in the Game|44.7|M
+2000|Reverse Prefix of Word|86.6|E
+2030|Smallest K-Length Subsequence With Occurrences of a Letter|40.4|H
+2104|Sum of Subarray Ranges|62.3|M
+2116|Check if a Parentheses String Can Be Valid|45.4|M
+2130|Maximum Twin Sum of a Linked List|83.3|M
+2197|Replace Non-Coprime Numbers in Array|57.6|H
+2211|Count Collisions on a Road|58.0|M
+2216|Minimum Deletions to Make Array Beautiful|50.7|M
+2281|Sum of Total Strength of Wizards|30.4|H
+2282|Number of People That Can Be Seen in a Grid|47.6|M
+2296|Design a Text Editor|52.6|H
+2334|Subarray With Elements Greater Than Varying Threshold|46.5|H
+2345|Finding the Number of Visible Mountains|37.5|M
+2375|Construct Smallest Number From DI String|85.5|M
+2390|Removing Stars From a String|80.1|M
+2434|Using a Robot to Print the Lexicographically Smallest String|62.1|M
+2454|Next Greater Element IV|43.5|H
+2487|Remove Nodes From Linked List|75.4|M
+2524|Maximum Frequency Score of a Subarray|35.9|H
+2589|Minimum Time to Complete All Tasks|39.0|H
+2696|Minimum String Length After Removing Substrings|76.6|E
+2736|Maximum Sum Queries|30.8|H
+2751|Robot Collisions|61.2|H
+2764|Is Array a Preorder of Some ‌Binary Tree|67.8|M
+2813|Maximum Elegance of a K-Length Subsequence|27.8|H
+2816|Double a Number Represented as a Linked List|61.2|M
+2818|Apply Operations to Maximize Score|53.4|H
+2832|Maximal Range That Each Element Is Maximum in It|75.3|M
+2863|Maximum Length of Semi-Decreasing Subarrays|70.0|M
+2865|Beautiful Towers I|44.9|M
+2866|Beautiful Towers II|37.3|M
+2940|Find Building Where Alice and Bob Can Meet|52.6|H
+3113|Find the Number of Subarrays Where Boundary Elements Are Maximum|34.4|H
+3170|Lexicographically Minimum String After Removing Stars|50.9|M
+3174|Clear Digits|82.8|E
+3221|Maximum Array Hopping Score II|59.9|M
+3359|Find Sorted Submatrices With Maximum Element at Most K|52.3|H
+3412|Find Mirror Score of a String|36.4|M
+3420|Count Non-Decreasing Subarrays After K Operations|64.5|H
+3430|Maximum and Minimum Sums of at Most Size K Subarrays|26.6|H
+3523|Make Array Non-decreasing|57.7|M
+3542|Minimum Operations to Convert All Elements to Zero|52.9|M
+3555|Smallest Subarray to Sort in Every Sliding Window|58.6|M
+3561|Resulting String After Adjacent Removals|71.4|M
+3676|Count Bowl Subarrays|48.5|M
+3703|Remove K-Balanced Substrings|33.1|M
+3746|Minimum String Length After Balanced Removals|77.8|M
+3749|Evaluate Valid Expressions|68.8|H
+3816|Lexicographically Smallest String After Deleting Duplicate Characters|21.5|H
+3834|Merge Adjacent Equal Elements|42.7|M
+3878|Count Good Subarrays|26.7|H
+4045|Count Robot Groups|31.9|M
+4054|Count Shadow Pairs I|41.2|M
+4055|Count Shadow Pairs II|18.1|H
+4103|Remove Elements by Type and Color|64.0|M
