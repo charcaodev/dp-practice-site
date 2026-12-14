@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import secrets
 import signal
@@ -45,7 +46,14 @@ def commands():
     javac = locate("jdk/bin/javac", "javac")
     java = locate("jdk/bin/java", "java")
     zig = locate("zig/zig", "zig")
-    compiler = [zig, "c++"] if zig else [locate("zig/zig", "clang++")]
+    if zig:
+        machine = {"arm64": "aarch64", "AMD64": "x86_64"}.get(platform.machine(), platform.machine())
+        # An explicit macOS target uses Zig's bundled libSystem stubs and avoids
+        # probing the user's SDK. GNU on Windows and musl on Linux are bundled.
+        target_os = {"darwin": "macos.13.0", "win32": "windows-gnu", "linux": "linux-musl"}[sys.platform]
+        compiler = [zig, "c++", "-target", f"{machine}-{target_os}"]
+    else:
+        compiler = [locate("zig/zig", "clang++")]
     return {"java": [javac, java] if javac and java else None,
             "cpp": compiler if compiler[0] else None}
 

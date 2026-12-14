@@ -37,7 +37,7 @@ browser is the only prerequisite. Keep the launcher running while you practice.
 The first C++ compilation can take longer while the compiler fills its cache.
 
 Releases target Windows x64, Linux x64 (Ubuntu 22.04 or compatible), and macOS
-on Intel and Apple Silicon. The macOS and Windows executables are unsigned.
+13 or newer on Intel and Apple Silicon. The macOS and Windows executables are unsigned.
 Run only Java and C++ solutions you trust. They run locally with your account's
 permissions. Links to LeetCode require internet access.
 
