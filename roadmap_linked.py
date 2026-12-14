@@ -10,8 +10,8 @@ ROADMAP = [
         ("MATH", "Walking two lists side by side with a carry is the merge loop again; the reversed-digit versions reuse reversal.", ["REV", "MERGE"]),
     ]),
     ("Lists inside bigger structures", "Use linked lists together with other structures, or as the core of a design.", [
-        ("AUX", "Once plain pointer work is easy, add a stack, hash map or heap to handle questions the list alone cannot answer quickly.", ["TRAV"]),
-        ("PTR", "Random, child and tree pointers mean each node has several links to keep straight; a hash map from old to new nodes often helps.", ["TRAV", "AUX"]),
-        ("DESIGN", "Design problems put everything together: a doubly linked list for order and a hash map for O(1) access.", ["TRAV", "AUX", "PTR"]),
+        ("HELPERS", "Once plain pointer work is easy, add a stack, hash map or heap to handle questions the list alone cannot answer quickly.", ["TRAV"]),
+        ("PTR", "Random, child and tree pointers mean each node has several links to keep straight; a hash map from old to new nodes often helps.", ["TRAV", "HELPERS"]),
+        ("DESIGN", "Design problems put everything together: a doubly linked list for order and a hash map for O(1) access.", ["TRAV", "HELPERS", "PTR"]),
     ]),
 ]
