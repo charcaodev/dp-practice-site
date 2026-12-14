@@ -1,5 +1,7 @@
 # Patterns
 
+![Examples of patterns and subpatterns. Dynamic programming includes 0/1 knapsack, unbounded knapsack, and grid or matrix DP. Sliding window includes fixed-size, longest valid, and shortest covering windows.](docs/images/patterns-and-subpatterns.png)
+
 ## Choose your setup
 
 ### Python and JavaScript
