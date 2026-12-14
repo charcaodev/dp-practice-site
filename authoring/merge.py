@@ -1,5 +1,9 @@
 """Merge out/*.json into one page's practice folder (see MODES), re-validating everything. Usage: python merge.py <mode>"""
 import json, glob, os, re, shutil, sys
+from pathlib import Path
+
+AUTHORING = Path(__file__).resolve().parent
+SITE = AUTHORING.parent / "site"
 # mode -> (categories module, output dir, solvable file, out/ batch-name pattern). Page order matters:
 # problems written for one page are reused by later pages, so merge in this order.
 MODES = {
@@ -18,12 +22,14 @@ MODES = {
     "greedy": ("gycategories", "gypractice", "gysolvable.json", r"gy\d"),
 }
 MODE = sys.argv[1] if len(sys.argv) > 1 else "dp"
-assert MODE in MODES, "usage: python merge.py [" + "|".join(MODES) + "|all]"
+assert MODE in MODES, "usage: python authoring/merge.py [" + "|".join(MODES) + "]"
 GRAPH = MODE == "graph"
 import importlib
 CATS = importlib.import_module(MODES[MODE][0]).CATS
 PDIR, SOLV, PREFIX = MODES[MODE][1:]
-FILES = sorted(f for f in glob.glob("out/*.json") if re.match(PREFIX, os.path.basename(f)))
+PDIR = SITE / PDIR
+SOLV = AUTHORING / SOLV
+FILES = sorted(f for f in glob.glob(str(AUTHORING / "out" / "*.json")) if re.match(PREFIX, os.path.basename(f)))
 
 TYPES = {"number", "number[]", "number[][]", "string", "string[]", "string[][]", "boolean", "boolean[]", "TreeNode", "ListNode"}
 ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -51,7 +57,7 @@ for f in FILES:
 if MODE != "dp":   # problems already written for other pages are reused as they are
     order = list(MODES)
     earlier = [MODES[k][1] for k in order[:order.index(MODE)]] + [MODES[k][1] for k in order[order.index(MODE) + 1:]]
-    for f in [g for d in earlier for g in sorted(glob.glob(f"{d}/*.json"))]:
+    for f in [g for d in earlier for g in sorted(glob.glob(str(SITE / d / "*.json")))]:
         for k, v in json.load(open(f, encoding="utf-8")).items():
             if int(k) in cat_of and int(k) not in allp: allp[int(k)] = v; src[int(k)] = f"reused from {os.path.dirname(f)}"
 shutil.rmtree(PDIR, ignore_errors=True); os.makedirs(PDIR)

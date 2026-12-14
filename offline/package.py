@@ -15,6 +15,7 @@ from urllib.request import urlopen
 OFFLINE = Path(__file__).resolve().parent
 REPO = OFFLINE.parent
 DIST = REPO / "dist"
+SITE = REPO / "site"
 ZIG = "0.15.2"
 JDK = "21.0.13.1"
 JDK_BUILD = "2"
@@ -70,20 +71,18 @@ def toolchains(bundle, work, system, machine):
 
 
 def site_files(bundle, work):
-    subprocess.run([sys.executable, "build.py"], cwd=REPO, check=True)
+    subprocess.run([sys.executable, "authoring/build.py"], cwd=REPO, check=True)
     site = bundle / "site"
     site.mkdir()
-    for page in REPO.glob("*.html"):
-        if page.name == "template.html":
-            continue
+    for page in SITE.glob("*.html"):
         # Browser system fonts keep the release independent of Google Fonts.
         html = page.read_text(encoding="utf-8")
         html = "\n".join(line for line in html.split("\n") if "fonts.googleapis.com" not in line)
         (site / page.name).write_text(html, encoding="utf-8")
-    for folder in REPO.glob("*practice"):
+    for folder in SITE.glob("*practice"):
         if folder.is_dir():
             shutil.copytree(folder, site / folder.name, ignore=shutil.ignore_patterns(".*"))
-    shutil.copy2(REPO / "runner-config.js", site)
+    shutil.copy2(SITE / "runner-config.js", site)
 
     npm = metadata(f"https://registry.npmjs.org/pyodide/{PYODIDE}")["dist"]
     algorithm, checksum = npm["integrity"].split("-", 1)

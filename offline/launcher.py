@@ -19,7 +19,7 @@ import webbrowser
 
 HERE = Path(__file__).resolve().parent
 PACKAGE = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else HERE
-SITE = PACKAGE / "site" if getattr(sys, "frozen", False) else HERE.parent
+SITE = PACKAGE / "site" if getattr(sys, "frozen", False) else HERE.parent / "site"
 TOOLS = PACKAGE / "toolchains"
 WINDOWS = os.name == "nt"
 EXE = ".exe" if WINDOWS else ""

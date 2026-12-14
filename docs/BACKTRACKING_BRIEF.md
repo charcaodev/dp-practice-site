@@ -2,8 +2,8 @@
 
 Everything in `AGENT_BRIEF.md` applies, with these changes. `TREE_BRIEF.md` (trees as input or output) and `GRAPH_BRIEF.md` (design classes, graphs as input) also apply where your problems need them.
 
-- **Files:** write `problems/bkNN.py` (your batch name, e.g. `problems/bk03.py`). Running it writes `out/bkNN.json`. Touch no other file. Other agents are writing other batches at the same time.
-- **Run:** `cd <project root> && PYTHONPATH=. python3 problems/bkNN.py`. It must finish with no assertion errors and without `PK_WARN`.
+- **Files:** write `authoring/problems/bkNN.py` (your batch name, e.g. `authoring/problems/bk03.py`). Running it writes `authoring/out/bkNN.json`. Touch no other file. Other agents are writing other batches at the same time.
+- **Run:** `cd <project root> && PYTHONPATH=authoring python3 authoring/problems/bkNN.py`. It must finish with no assertion errors and without `PK_WARN`.
 
 ## Answers that are lists of solutions
 Most backtracking problems return every solution: all subsets, all permutations, all boards. The judge compares with `cmp="sorted"`, which ignores the order of the outer list only. The order inside each solution is still compared exactly. So:

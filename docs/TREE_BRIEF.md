@@ -2,9 +2,9 @@
 
 Everything in `AGENT_BRIEF.md` applies, with these changes.
 
-- **Files:** write `problems/tNN.py` (your batch name, e.g. `problems/t04.py`). Running it writes `out/tNN.json`. Touch no other file. Other agents are writing other batches at the same time.
-- **Run:** `cd <project root> && PYTHONPATH=. python3 problems/tNN.py`. It must finish with no assertion errors and without `PK_WARN`.
-- **Style:** look at the tree problems in `problems/core.py` (search for `"TreeNode"`) for the house style.
+- **Files:** write `authoring/problems/tNN.py` (your batch name, e.g. `authoring/problems/t04.py`). Running it writes `authoring/out/tNN.json`. Touch no other file. Other agents are writing other batches at the same time.
+- **Run:** `cd <project root> && PYTHONPATH=authoring python3 authoring/problems/tNN.py`. It must finish with no assertion errors and without `PK_WARN`.
+- **Style:** look at the tree problems in `authoring/problems/core.py` (search for `"TreeNode"`) for the house style.
 
 ## Trees in and out
 - **Tree inputs** are type `TreeNode`, passed as LeetCode level-order lists with `None` gaps. Your reference receives the raw list: call `troot(a)` (TreeNode objects) or `build(a)` (nested `[val, left, right]`). The empty tree is `[]` (do not call `rtree(0)`; it fails).
