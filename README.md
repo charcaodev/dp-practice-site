@@ -10,6 +10,10 @@ A small site with a homepage and five topic pages:
 
 Most problems can be solved right in the page in Python or JavaScript, judged against hidden tests. The rest are LeetCode Premium-only or have many valid answers, so they're listed without tests. Progress ticks are shared between the pages.
 
+Each topic also has a **roadmap** (`dp-roadmap.html`, `graph-roadmap.html`, `tree-roadmap.html`, `backtracking-roadmap.html`, `prefix-roadmap.html`): its patterns in the order to learn them, grouped into stages, with why each step comes where it does, which earlier steps it builds on, and a few starter problems (the classics first). A Problems / Roadmap switch in the top bar moves between the two views.
+
+Prefix sums also has a **Learn** tab (`prefix-learn.html`): an article on the basics (building the prefix array, the extra zero, range queries, prefix and suffix together) with step-through animations of the indices, common mistakes, and starter problems.
+
 ## View the site
 
 Extract the zip, open a terminal in the extracted folder, and start a local web server:
@@ -29,6 +33,10 @@ Opening the pages directly from disk won't load the problems: the browser blocks
 | `index.html` | The homepage (built by `build.py`). |
 | `dp.html`, `graph.html`, `tree.html`, `backtracking.html`, `prefix.html` | The topic pages (built from `template.html`). |
 | `practice/`, `gpractice/`, `tpractice/`, `bkpractice/`, `pspractice/<PATTERN>.json` | Problem statements and hidden tests for the DP, graph, tree, backtracking and prefix-sum pages, one file per pattern, loaded when needed. |
+| `*-roadmap.html` | The roadmap pages (built by `build.py` with `roadmap_page.py`). |
+| `roadmaps.py` | The learning order for each topic: stages, steps, why each step comes where it does, and what it builds on. |
+| `roadmap_page.py` | Renders a roadmap page. |
+| `articles/prefix-basics.html`, `learn_page.py` | The prefix sum basics article and the code that wraps it into `prefix-learn.html`. |
 | `template.html` | The page source: layout, styles, editor, syntax highlighting, and the Python and JavaScript judges. |
 | `problems.txt`, `graph_problems.txt`, `tree_problems.txt`, `backtracking_problems.txt`, `prefix_problems.txt` | The problem lists: `id|title|acceptance|difficulty`. |
 | `categories.py`, `gcategories.py`, `tcategories.py`, `bkcategories.py`, `pscategories.py` | The patterns and which problems belong to each (`gcategories.py` also holds the 26 added grid classics). |

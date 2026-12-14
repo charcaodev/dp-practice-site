@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtracking roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
+TYPE: Inter only, tight tracking on display sizes; headline set in a white-to-grey gradient.
+LIST: problems read like an issue list: round status circle, id, title, label pill, signal-bar difficulty.
+LAYOUT: blurred top bar, hero, pattern index panel, sticky filter bar, grouped list panels.
+*/
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#08090a);--panel:light-dark(#fbfbfc,#0f1011);--raise:light-dark(#f3f3f5,#16171a);
+--hover:light-dark(#f0f0f3,#18191c);--line:light-dark(#e6e6ea,#1f2023);--line2:light-dark(#d6d6dc,#2b2d31);
+--ink:light-dark(#18191b,#f7f8f8);--ink2:light-dark(#3c3f45,#d0d6e0);--mute:light-dark(#6b6f76,#8a8f98);--faint:light-dark(#9a9ea6,#62666d);
+--co:#5e6ad2;--coText:light-dark(#4f5bc4,#8f98ff);--coSoft:light-dark(#5e6ad21a,#5e6ad226);
+--zone:var(--raise);
+--e:light-dark(#2f9e6e,#4cb782);--m:light-dark(#c48a10,#f2c94c);--h:light-dark(#d9534f,#eb5757);
+--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03";overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.012em}
+a{color:var(--coText)}
+::selection{background:color-mix(in srgb,var(--co) 40%,transparent)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
+.top .sep{color:var(--faint)}
+.top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin-left:14px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.tabs a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:3px 10px;border-radius:5px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+@media(max-width:600px){.top .sep,.top .here{display:none}.tabs{margin-left:4px}}
+.theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.theme:hover{color:var(--ink);background:var(--hover)}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 70% at 50% -10%,color-mix(in srgb,var(--co) 22%,transparent),transparent 70%)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:18ch;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:20px 0 0;max-width:64ch;color:var(--mute);font-size:16px;line-height:1.65}
+.hero p a{color:var(--ink2);text-decoration-color:var(--line2);text-underline-offset:3px}
+.hero p b{color:var(--ink2);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}}
+
+/* pattern index */
+.index{padding-top:0}
+.index>.wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 14px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:0 28px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.5em;align-items:center;gap:14px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);min-height:38px}
+.bar:hover,.bar:focus-visible{background:var(--hover);color:var(--ink);outline:none}
+.bar .n{font-size:13.5px;line-height:1.35}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--faint)}
+.track{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px}
+.track i[style*="width:0.00%"]{display:none}
+.ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:12px 10px 0;padding-top:12px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--k)}
+
+/* filter bar */
+.tools{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:56px}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+input[type=search]{font:inherit;font-size:14px;padding:0 12px 0 32px;height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel) no-repeat 11px 50%/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);flex:1 1 240px;max-width:340px}
+input[type=search]::placeholder{color:var(--faint)}
+input[type=search]:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--coSoft)}
+.seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:13px;font-weight:500;height:28px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.btn{height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.btn:hover{background:var(--hover);color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);height:34px;padding:0 10px 0 8px;border:1px dashed var(--line2);border-radius:var(--r);cursor:pointer;user-select:none}
+label.chk:hover{color:var(--ink);background:var(--hover)}
+label.chk:has(input:checked){border-style:solid;border-color:color-mix(in srgb,var(--co) 55%,transparent);background:var(--coSoft);color:var(--ink)}
+.chk input{appearance:none;margin:0;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.chk input:checked{background:var(--co);border-color:var(--co)}
+.chk input:checked::after{content:"";width:8px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+:focus-visible{outline:2px solid var(--coText);outline-offset:2px}
+.stat{font-size:13px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){input[type=search],.btn,label.chk{height:44px}.seg button{height:38px}}
+
+/* grouped list */
+main.band{padding-top:20px}
+section.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;overflow:hidden;scroll-margin-top:120px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 18px;background:var(--raise);border-bottom:1px solid transparent}
+details[open]>summary{border-bottom-color:var(--line)}
+details>summary:hover{background:var(--hover)}
+details>summary::-webkit-details-marker{display:none}
+summary h2{font-size:15px;line-height:1.35;letter-spacing:-.006em;display:flex;align-items:baseline}
+summary h2::before{content:"";flex:none;width:0;height:0;margin:0 12px 2px 0;border-style:solid;border-width:4.5px 0 4.5px 6px;border-color:transparent transparent transparent var(--mute);transition:transform .15s;align-self:center}
+details[open] summary h2::before{transform:rotate(90deg)}
+summary .idea{color:var(--mute);font-size:13.5px;flex:1 1 300px}
+summary .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+td{padding:0 10px;height:44px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{color:var(--faint);width:4.6em;font-size:13px}
+td.ck{width:42px;padding-left:18px}
+td.t a{text-decoration:none;color:var(--ink);font-weight:500}
+td.t a:hover{color:var(--coText)}
+tr.done td.t a{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+td.ck input{appearance:none;margin:0;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-content:center;cursor:pointer;background:transparent}
+td.ck input:hover{border-color:var(--mute)}
+td.ck input:checked{background:var(--co);border-color:var(--co)}
+td.ck input:checked::after{content:"";width:9px;height:9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:1px 8px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:1px}
+.star::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--co)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);--b1:var(--faint);--b2:var(--faint);--b3:var(--faint)}
+.lv::before{content:"";width:14px;height:12px;flex:none;opacity:.95;
+background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 5px no-repeat,linear-gradient(var(--b2),var(--b2)) 5.5px 100%/3px 8.5px no-repeat,linear-gradient(var(--b3),var(--b3)) 11px 100%/3px 12px no-repeat}
+.lv.E{--b1:var(--e);--b2:var(--line2);--b3:var(--line2)}
+.lv.M{--b1:var(--m);--b2:var(--m);--b3:var(--line2)}
+.lv.H{--b1:var(--h);--b2:var(--h);--b3:var(--h)}
+td:has(>.lv){width:8.5em}
+.empty{color:var(--mute);padding:48px 0;text-align:center}
+.note{font-size:13px;color:var(--faint);max-width:75ch;margin-top:28px}
+@media(max-width:600px){td{font-size:13.5px;padding:6px 6px}td.id{width:3.4em}td.ck{padding-left:12px;width:32px}td.go{width:auto;padding-right:12px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em}.stat{margin-left:0;width:100%}.star{display:none}td:has(>.lv){width:auto}.lv{font-size:0;gap:0}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+.solve{font:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.solve:hover,tr:hover .solve{background:var(--co);border-color:var(--co);color:#fff}
+td.go{width:6.5em;text-align:right;padding-right:18px}
+.ext{font-size:12.5px;color:var(--faint);text-decoration:none;white-space:nowrap}
+.ext:hover{color:var(--ink2)}
+
+/* practice view */
+#pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#pr.on{display:flex}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,16px);min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prh h2{font-size:16px;flex:1 1 260px;letter-spacing:-.01em}
+.prh a{color:var(--mute);font-size:13px;text-decoration:none}
+.prh a:hover{color:var(--ink)}
+.prh .x{font:inherit;font-size:13px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer}
+.prh .x:hover{color:var(--ink);background:var(--hover)}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
+.desc{overflow:auto;padding:24px max(3vw,16px);color:var(--ink2)}
+.prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
+.split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.35}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--co),var(--co));background-size:2px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--co);opacity:1}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
+.desc p{margin:0 0 14px;max-width:70ch}
+.desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
+.work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.edw:focus-within{border-color:color-mix(in srgb,var(--co) 70%,transparent);box-shadow:0 0 0 3px var(--coSoft)}
+.edw{--gw:3.4em}
+#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--faint);border-right:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
+#ed::selection{background:color-mix(in srgb,var(--co) 35%,transparent);color:transparent}
+#ed:focus,#ed:focus-visible{outline:none}
+#hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
+.tk{color:light-dark(#6e3fd0,#b4a2ff);font-weight:500}.ts{color:light-dark(#2f8a5b,#8fd6a8)}.tn{color:light-dark(#b3661a,#f5b97a)}
+.tc{color:var(--faint);font-style:italic}.tb{color:light-dark(#1f7a94,#7fd0e3)}.tf{color:light-dark(#4f5bc4,#a3abff);font-weight:500}
+.td{color:light-dark(#b0306a,#f59ac4)}.tv{color:light-dark(#c2410c,#ffab85)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+.lang{font:inherit;font-size:13px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);cursor:pointer}
+.run{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:var(--raise);color:var(--ink2)}
+.run:hover{color:var(--ink);background:var(--hover)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.run.pri:hover{background:color-mix(in srgb,var(--co) 88%,#fff)}
+.run:disabled{opacity:.55;cursor:progress}
+@media(pointer:coarse){.lang,.run{height:44px}}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;font-size:14px;min-height:140px}
+.verdict{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.ok{color:var(--e)}.bad{color:var(--h)}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case pre{margin:4px 0 0;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--faint);font-size:12.5px}
+.muted{color:var(--mute)}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:16px}
+.topic{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:26px 28px 24px;text-decoration:none;color:var(--ink);
+background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:border-color .15s}
+.topic:hover{border-color:var(--line2)}
+.topic:has(.stretch:focus-visible){box-shadow:0 0 0 3px var(--coSoft);border-color:var(--co)}
+.stretch{color:inherit;text-decoration:none}.stretch:focus-visible{outline:none}
+.stretch::after{content:"";position:absolute;inset:0;border-radius:14px}
+.topic h2{font-size:22px;letter-spacing:-.02em}
+.topic .stats{color:var(--faint);font-size:13px;margin:4px 0 18px;font-variant-numeric:tabular-nums}
+.topic p{color:var(--mute);margin:0 0 18px;font-size:14.5px}
+.topic ul{columns:2;column-gap:24px;margin:0;padding:16px 0 0;border-top:1px solid var(--line);list-style:none;font-size:13px;color:var(--ink2)}
+.topic li{break-inside:avoid;padding:3px 0}
+.topic .go{margin:auto 0 0;padding-top:20px;display:flex;align-items:center;gap:16px;color:var(--ink2);font-size:13.5px;font-weight:500}
+.rml{position:relative;z-index:1;color:var(--mute);text-decoration:none;padding:4px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel)}
+.rml:hover{color:var(--ink);border-color:var(--co)}
+.topic:hover .go{color:var(--coText)}
+.dots{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin-bottom:18px}
+.dots i{display:block;height:100%;border-radius:2px}
+main.home{padding-top:0}
+@media(max-width:560px){.topic ul{columns:1}}
+
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:28px}
+a.run{display:inline-flex;align-items:center;text-decoration:none}
+#rmstat{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.meter{width:120px;height:4px;border-radius:2px;background:var(--line2);overflow:hidden}
+.meter i{display:block;height:100%;width:var(--p,0%);background:var(--co)}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
+.rm{max-width:880px}
+.stage{margin-bottom:28px}
+.sh .learn{margin-top:10px;font-size:14px}.sh .learn a{color:var(--coText);font-weight:500;text-underline-offset:3px}
+.sh{padding:0 0 14px 44px}
+.sh .sn{font-size:13px;font-weight:500;color:var(--coText)}
+.sh h2{font-size:22px;letter-spacing:-.02em;margin-top:2px}
+.sh p{margin:6px 0 0;color:var(--mute);font-size:14.5px;max-width:64ch}
+.steps{list-style:none;margin:0;padding:0}
+.step{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:16px;padding-bottom:16px;scroll-margin-top:80px}
+.step::before{content:"";position:absolute;left:13.5px;top:24px;bottom:-4px;width:1px;background:var(--line2)}
+.stage:last-child .step:last-child::before{display:none}
+.step[data-state=done]::before{background:color-mix(in srgb,var(--co) 60%,var(--line2))}
+.node{width:28px;height:28px;margin-top:14px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:1;background:var(--bg)}
+.node::before{content:"";width:16px;height:16px;border-radius:50%;
+background:conic-gradient(var(--co) var(--p,0%),var(--line2) 0);
+-webkit-mask:radial-gradient(circle,transparent 4px,#000 4.5px);mask:radial-gradient(circle,transparent 4px,#000 4.5px);
+box-shadow:inset 0 0 0 1.5px var(--faint)}
+.step[data-state=part] .node::before{box-shadow:inset 0 0 0 1.5px var(--line2)}
+.step[data-state=done] .node::before{-webkit-mask:none;mask:none;box-shadow:none;background:var(--co) no-repeat center/9px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.step.next .node{box-shadow:0 0 0 4px var(--coSoft)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.step.next .card{border-color:color-mix(in srgb,var(--co) 45%,var(--line))}
+.ch{padding:16px 18px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
+.ch h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.012em}
+.ch h3 .num{color:var(--faint);font-weight:500;margin-right:10px;font-variant-numeric:tabular-nums}
+.ch .prog{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch .idea{grid-column:1/-1;margin:4px 0 0;color:var(--ink2);font-size:14.5px}
+.ch .why{grid-column:1/-1;margin:8px 0 0;color:var(--mute);font-size:14px;max-width:70ch}
+.deps{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font-size:12.5px;color:var(--faint)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:1px 9px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--ink2);text-decoration:none;font-weight:500}
+.chip:hover{color:var(--ink);background:var(--hover)}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid var(--faint)}
+.chip.done::before{background:var(--co);border-color:var(--co)}
+.card table{border-top:1px solid var(--line)}
+.card td.ck{padding-left:18px}
+.all{display:block;padding:11px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);text-decoration:none}
+.all:hover{color:var(--ink);background:var(--hover)}
+a.solve{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:600px){.step{grid-template-columns:20px minmax(0,1fr);gap:10px}.step::before{left:9.5px}.node{width:20px}.sh{padding-left:30px}.ch{padding:14px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Backtracking</span>
+<nav class="tabs" aria-label="View"><a href="backtracking.html">Problems</a><a href="backtracking-roadmap.html" aria-current="page">Roadmap</a></nav>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<header class="band hero"><div class="wrap rm">
+<h1>Backtracking roadmap</h1>
+<p>The 9 backtracking patterns in the order to learn them, grouped into 3 stages. Each step says why it comes at that point and which earlier steps it builds on. Work through the 40 starter problems, the classics first; every pattern links to its full list. Progress is shared with the problems page.</p>
+<div class="cta"><a class="run pri" id="next" href="#s-SUB">Start with step 1: Subsets (include / exclude)</a><span class="meter" aria-hidden="true"><i id="meter"></i></span><span id="rmstat"></span></div>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap rm">
+<section class="stage" aria-labelledby="st1"><header class="sh"><span class="sn">Stage 1</span><h2 id="st1">Choose items</h2><p>The three core shapes. Each one is a small change to the same recursive function.</p></header><ol class="steps"><li class="step" id="s-SUB" data-key="SUB" data-ids="78,90,491,784,1239" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">1</span>Subsets (include / exclude)</h3><span class="prog"></span><p class="idea">For each item, take it or skip it; record every node of the search or only the full-length leaves.</p><p class="why">For each item, take it or skip it. The simplest search tree, and the one the others are built from.</p><p class="deps">No prerequisites: start here.</p></div><table><caption class="sr">Starter problems for Subsets (include / exclude)</caption><tbody><tr data-row="78"><td class="ck"><input type="checkbox" data-id="78" aria-label="Mark Subsets done"></td><td class="num id">78</td><td class="t"><a href="https://leetcode.com/problems/subsets/" target="_blank" rel="noopener noreferrer">Subsets</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-78">Solve</a></td></tr><tr data-row="90"><td class="ck"><input type="checkbox" data-id="90" aria-label="Mark Subsets II done"></td><td class="num id">90</td><td class="t"><a href="https://leetcode.com/problems/subsets-ii/" target="_blank" rel="noopener noreferrer">Subsets II</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-90">Solve</a></td></tr><tr data-row="491"><td class="ck"><input type="checkbox" data-id="491" aria-label="Mark Non-decreasing Subsequences done"></td><td class="num id">491</td><td class="t"><a href="https://leetcode.com/problems/non-decreasing-subsequences/" target="_blank" rel="noopener noreferrer">Non-decreasing Subsequences</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-491">Solve</a></td></tr><tr data-row="784"><td class="ck"><input type="checkbox" data-id="784" aria-label="Mark Letter Case Permutation done"></td><td class="num id">784</td><td class="t"><a href="https://leetcode.com/problems/letter-case-permutation/" target="_blank" rel="noopener noreferrer">Letter Case Permutation</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-784">Solve</a></td></tr><tr data-row="1239"><td class="ck"><input type="checkbox" data-id="1239" aria-label="Mark Maximum Length of a Concatenated String with Unique Characters done"></td><td class="num id">1239</td><td class="t"><a href="https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/" target="_blank" rel="noopener noreferrer">Maximum Length of a Concatenated String with Unique Characters</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-1239">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-SUB">All 20 Subsets (include / exclude) problems</a></div></li><li class="step" id="s-COMB" data-key="COMB" data-ids="39,40,77,216" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">2</span>Combinations &amp; combination sum</h3><span class="prog"></span><p class="idea">Choose from a start index so order doesn&#x27;t matter: recurse from i to allow reuse, from i + 1 to use each item once; sort and skip equal neighbours to avoid duplicate answers.</p><p class="why">Recurse from a start index so order doesn&#x27;t matter; reuse an item by recursing from i, not i + 1.</p><p class="deps">Builds on <a class="chip" data-dep="SUB" href="#s-SUB">1. Subsets (include / exclude)</a></p></div><table><caption class="sr">Starter problems for Combinations &amp; combination sum</caption><tbody><tr data-row="39"><td class="ck"><input type="checkbox" data-id="39" aria-label="Mark Combination Sum done"></td><td class="num id">39</td><td class="t"><a href="https://leetcode.com/problems/combination-sum/" target="_blank" rel="noopener noreferrer">Combination Sum</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-39">Solve</a></td></tr><tr data-row="40"><td class="ck"><input type="checkbox" data-id="40" aria-label="Mark Combination Sum II done"></td><td class="num id">40</td><td class="t"><a href="https://leetcode.com/problems/combination-sum-ii/" target="_blank" rel="noopener noreferrer">Combination Sum II</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-40">Solve</a></td></tr><tr data-row="77"><td class="ck"><input type="checkbox" data-id="77" aria-label="Mark Combinations done"></td><td class="num id">77</td><td class="t"><a href="https://leetcode.com/problems/combinations/" target="_blank" rel="noopener noreferrer">Combinations</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-77">Solve</a></td></tr><tr data-row="216"><td class="ck"><input type="checkbox" data-id="216" aria-label="Mark Combination Sum III done"></td><td class="num id">216</td><td class="t"><a href="https://leetcode.com/problems/combination-sum-iii/" target="_blank" rel="noopener noreferrer">Combination Sum III</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-216">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-COMB">All 9 Combinations &amp; combination sum problems</a></div></li><li class="step" id="s-PERM" data-key="PERM" data-ids="46,47,526,1079" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">3</span>Permutations</h3><span class="prog"></span><p class="idea">A used[] array: at each position try every unused item; sort and skip equal unused neighbours to avoid duplicate orders.</p><p class="why">Order matters: a used[] array, trying every unused item at each position and skipping equal neighbours.</p><p class="deps">Builds on <a class="chip" data-dep="SUB" href="#s-SUB">1. Subsets (include / exclude)</a></p></div><table><caption class="sr">Starter problems for Permutations</caption><tbody><tr data-row="46"><td class="ck"><input type="checkbox" data-id="46" aria-label="Mark Permutations done"></td><td class="num id">46</td><td class="t"><a href="https://leetcode.com/problems/permutations/" target="_blank" rel="noopener noreferrer">Permutations</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-46">Solve</a></td></tr><tr data-row="47"><td class="ck"><input type="checkbox" data-id="47" aria-label="Mark Permutations II done"></td><td class="num id">47</td><td class="t"><a href="https://leetcode.com/problems/permutations-ii/" target="_blank" rel="noopener noreferrer">Permutations II</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-47">Solve</a></td></tr><tr data-row="526"><td class="ck"><input type="checkbox" data-id="526" aria-label="Mark Beautiful Arrangement done"></td><td class="num id">526</td><td class="t"><a href="https://leetcode.com/problems/beautiful-arrangement/" target="_blank" rel="noopener noreferrer">Beautiful Arrangement</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-526">Solve</a></td></tr><tr data-row="1079"><td class="ck"><input type="checkbox" data-id="1079" aria-label="Mark Letter Tile Possibilities done"></td><td class="num id">1079</td><td class="t"><a href="https://leetcode.com/problems/letter-tile-possibilities/" target="_blank" rel="noopener noreferrer">Letter Tile Possibilities</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-1079">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-PERM">All 12 Permutations problems</a></div></li></ol></section><section class="stage" aria-labelledby="st2"><header class="sh"><span class="sn">Stage 2</span><h2 id="st2">Build under a rule</h2><p>Grow a string or sequence and prune as soon as a prefix breaks the rule.</p></header><ol class="steps"><li class="step" id="s-GEN" data-key="GEN" data-ids="17,22,89,967,1415" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">4</span>Generate valid sequences</h3><span class="prog"></span><p class="idea">Build the answer one character or digit at a time under a rule, pruning as soon as the prefix can&#x27;t lead to a valid answer.</p><p class="why">Build the answer one character at a time under a rule, like balanced parentheses.</p><p class="deps">Builds on <a class="chip" data-dep="COMB" href="#s-COMB">2. Combinations &amp; combination sum</a></p></div><table><caption class="sr">Starter problems for Generate valid sequences</caption><tbody><tr data-row="17"><td class="ck"><input type="checkbox" data-id="17" aria-label="Mark Letter Combinations of a Phone Number done"></td><td class="num id">17</td><td class="t"><a href="https://leetcode.com/problems/letter-combinations-of-a-phone-number/" target="_blank" rel="noopener noreferrer">Letter Combinations of a Phone Number</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-17">Solve</a></td></tr><tr data-row="22"><td class="ck"><input type="checkbox" data-id="22" aria-label="Mark Generate Parentheses done"></td><td class="num id">22</td><td class="t"><a href="https://leetcode.com/problems/generate-parentheses/" target="_blank" rel="noopener noreferrer">Generate Parentheses</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-22">Solve</a></td></tr><tr data-row="89"><td class="ck"><input type="checkbox" data-id="89" aria-label="Mark Gray Code done"></td><td class="num id">89</td><td class="t"><a href="https://leetcode.com/problems/gray-code/" target="_blank" rel="noopener noreferrer">Gray Code</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-89">Solve</a></td></tr><tr data-row="967"><td class="ck"><input type="checkbox" data-id="967" aria-label="Mark Numbers With Same Consecutive Differences done"></td><td class="num id">967</td><td class="t"><a href="https://leetcode.com/problems/numbers-with-same-consecutive-differences/" target="_blank" rel="noopener noreferrer">Numbers With Same Consecutive Differences</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-967">Solve</a></td></tr><tr data-row="1415"><td class="ck"><input type="checkbox" data-id="1415" aria-label="Mark The k-th Lexicographical String of All Happy Strings of Length n done"></td><td class="num id">1415</td><td class="t"><a href="https://leetcode.com/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/" target="_blank" rel="noopener noreferrer">The k-th Lexicographical String of All Happy Strings of Length n</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-1415">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-GEN">All 17 Generate valid sequences problems</a></div></li><li class="step" id="s-PART" data-key="PART" data-ids="93,131,306,842,140" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">5</span>Partition a string</h3><span class="prog"></span><p class="idea">Pick where the next piece ends; if the piece is valid, recurse on the rest of the string.</p><p class="why">Pick where the next piece ends; if the piece is valid, recurse on the rest of the string.</p><p class="deps">Builds on <a class="chip" data-dep="COMB" href="#s-COMB">2. Combinations &amp; combination sum</a></p></div><table><caption class="sr">Starter problems for Partition a string</caption><tbody><tr data-row="93"><td class="ck"><input type="checkbox" data-id="93" aria-label="Mark Restore IP Addresses done"></td><td class="num id">93</td><td class="t"><a href="https://leetcode.com/problems/restore-ip-addresses/" target="_blank" rel="noopener noreferrer">Restore IP Addresses</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-93">Solve</a></td></tr><tr data-row="131"><td class="ck"><input type="checkbox" data-id="131" aria-label="Mark Palindrome Partitioning done"></td><td class="num id">131</td><td class="t"><a href="https://leetcode.com/problems/palindrome-partitioning/" target="_blank" rel="noopener noreferrer">Palindrome Partitioning</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-131">Solve</a></td></tr><tr data-row="306"><td class="ck"><input type="checkbox" data-id="306" aria-label="Mark Additive Number done"></td><td class="num id">306</td><td class="t"><a href="https://leetcode.com/problems/additive-number/" target="_blank" rel="noopener noreferrer">Additive Number</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-306">Solve</a></td></tr><tr data-row="842"><td class="ck"><input type="checkbox" data-id="842" aria-label="Mark Split Array into Fibonacci Sequence done"></td><td class="num id">842</td><td class="t"><a href="https://leetcode.com/problems/split-array-into-fibonacci-sequence/" target="_blank" rel="noopener noreferrer">Split Array into Fibonacci Sequence</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-842">Solve</a></td></tr><tr data-row="140"><td class="ck"><input type="checkbox" data-id="140" aria-label="Mark Word Break II done"></td><td class="num id">140</td><td class="t"><a href="https://leetcode.com/problems/word-break-ii/" target="_blank" rel="noopener noreferrer">Word Break II</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-140">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-PART">All 12 Partition a string problems</a></div></li><li class="step" id="s-EXPR" data-key="EXPR" data-ids="494,282,301,679" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">6</span>Expressions &amp; operators</h3><span class="prog"></span><p class="idea">Between items, try each operator or sign, carrying the running value (and the last term, for precedence).</p><p class="why">Between items, try each operator, carrying the running value and the last term.</p><p class="deps">Builds on <a class="chip" data-dep="PART" href="#s-PART">5. Partition a string</a></p></div><table><caption class="sr">Starter problems for Expressions &amp; operators</caption><tbody><tr data-row="494"><td class="ck"><input type="checkbox" data-id="494" aria-label="Mark Target Sum done"></td><td class="num id">494</td><td class="t"><a href="https://leetcode.com/problems/target-sum/" target="_blank" rel="noopener noreferrer">Target Sum</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-494">Solve</a></td></tr><tr data-row="282"><td class="ck"><input type="checkbox" data-id="282" aria-label="Mark Expression Add Operators done"></td><td class="num id">282</td><td class="t"><a href="https://leetcode.com/problems/expression-add-operators/" target="_blank" rel="noopener noreferrer">Expression Add Operators</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-282">Solve</a></td></tr><tr data-row="301"><td class="ck"><input type="checkbox" data-id="301" aria-label="Mark Remove Invalid Parentheses done"></td><td class="num id">301</td><td class="t"><a href="https://leetcode.com/problems/remove-invalid-parentheses/" target="_blank" rel="noopener noreferrer">Remove Invalid Parentheses</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-301">Solve</a></td></tr><tr data-row="679"><td class="ck"><input type="checkbox" data-id="679" aria-label="Mark 24 Game done"></td><td class="num id">679</td><td class="t"><a href="https://leetcode.com/problems/24-game/" target="_blank" rel="noopener noreferrer">24 Game</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-679">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-EXPR">All 5 Expressions &amp; operators problems</a></div></li></ol></section><section class="stage" aria-labelledby="st3"><header class="sh"><span class="sn">Stage 3</span><h2 id="st3">Search with constraints</h2><p>Larger searches where pruning decides whether the solution is fast enough.</p></header><ol class="steps"><li class="step" id="s-PATH" data-key="PATH" data-ids="79,797,1219,212,980" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">7</span>Path search in grids &amp; graphs</h3><span class="prog"></span><p class="idea">DFS that marks a cell or node as visited, recurses into neighbours, then unmarks it so other paths can use it.</p><p class="why">DFS that marks a cell as visited, recurses, then unmarks it so other paths can use it.</p><p class="deps">Builds on <a class="chip" data-dep="PERM" href="#s-PERM">3. Permutations</a></p></div><table><caption class="sr">Starter problems for Path search in grids &amp; graphs</caption><tbody><tr data-row="79"><td class="ck"><input type="checkbox" data-id="79" aria-label="Mark Word Search done"></td><td class="num id">79</td><td class="t"><a href="https://leetcode.com/problems/word-search/" target="_blank" rel="noopener noreferrer">Word Search</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-79">Solve</a></td></tr><tr data-row="797"><td class="ck"><input type="checkbox" data-id="797" aria-label="Mark All Paths From Source to Target done"></td><td class="num id">797</td><td class="t"><a href="https://leetcode.com/problems/all-paths-from-source-to-target/" target="_blank" rel="noopener noreferrer">All Paths From Source to Target</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-797">Solve</a></td></tr><tr data-row="1219"><td class="ck"><input type="checkbox" data-id="1219" aria-label="Mark Path with Maximum Gold done"></td><td class="num id">1219</td><td class="t"><a href="https://leetcode.com/problems/path-with-maximum-gold/" target="_blank" rel="noopener noreferrer">Path with Maximum Gold</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-1219">Solve</a></td></tr><tr data-row="212"><td class="ck"><input type="checkbox" data-id="212" aria-label="Mark Word Search II done"></td><td class="num id">212</td><td class="t"><a href="https://leetcode.com/problems/word-search-ii/" target="_blank" rel="noopener noreferrer">Word Search II</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-212">Solve</a></td></tr><tr data-row="980"><td class="ck"><input type="checkbox" data-id="980" aria-label="Mark Unique Paths III done"></td><td class="num id">980</td><td class="t"><a href="https://leetcode.com/problems/unique-paths-iii/" target="_blank" rel="noopener noreferrer">Unique Paths III</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-980">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-PATH">All 14 Path search in grids &amp; graphs problems</a></div></li><li class="step" id="s-PUZ" data-key="PUZ" data-ids="37,51,52,425" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">8</span>Constraint puzzles</h3><span class="prog"></span><p class="idea">Place one piece at a time, check row, column, diagonal or box conflicts, recurse, then undo.</p><p class="why">Place one piece at a time, check conflicts, recurse, undo: N-Queens and Sudoku.</p><p class="deps">Builds on <a class="chip" data-dep="PERM" href="#s-PERM">3. Permutations</a><a class="chip" data-dep="GEN" href="#s-GEN">4. Generate valid sequences</a></p></div><table><caption class="sr">Starter problems for Constraint puzzles</caption><tbody><tr data-row="37"><td class="ck"><input type="checkbox" data-id="37" aria-label="Mark Sudoku Solver done"></td><td class="num id">37</td><td class="t"><a href="https://leetcode.com/problems/sudoku-solver/" target="_blank" rel="noopener noreferrer">Sudoku Solver</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-37">Solve</a></td></tr><tr data-row="51"><td class="ck"><input type="checkbox" data-id="51" aria-label="Mark N-Queens done"></td><td class="num id">51</td><td class="t"><a href="https://leetcode.com/problems/n-queens/" target="_blank" rel="noopener noreferrer">N-Queens</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-51">Solve</a></td></tr><tr data-row="52"><td class="ck"><input type="checkbox" data-id="52" aria-label="Mark N-Queens II done"></td><td class="num id">52</td><td class="t"><a href="https://leetcode.com/problems/n-queens-ii/" target="_blank" rel="noopener noreferrer">N-Queens II</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-52">Solve</a></td></tr><tr data-row="425"><td class="ck"><input type="checkbox" data-id="425" aria-label="Mark Word Squares done"></td><td class="num id">425</td><td class="t"><a href="https://leetcode.com/problems/word-squares/" target="_blank" rel="noopener noreferrer">Word Squares</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-425">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-PUZ">All 9 Constraint puzzles problems</a></div></li><li class="step" id="s-BUCK" data-key="BUCK" data-ids="473,698,2305,1723" data-state="todo"><span class="node" aria-hidden="true"></span><div class="card"><div class="ch"><h3><span class="num">9</span>Distribute into buckets</h3><span class="prog"></span><p class="idea">Give each item to one of k groups or workers; prune by sorting large items first, skipping equal buckets, and cutting branches worse than the best so far.</p><p class="why">Give each item to one of k groups; sort large items first and skip equal buckets to prune.</p><p class="deps">Builds on <a class="chip" data-dep="COMB" href="#s-COMB">2. Combinations &amp; combination sum</a><a class="chip" data-dep="PUZ" href="#s-PUZ">8. Constraint puzzles</a></p></div><table><caption class="sr">Starter problems for Distribute into buckets</caption><tbody><tr data-row="473"><td class="ck"><input type="checkbox" data-id="473" aria-label="Mark Matchsticks to Square done"></td><td class="num id">473</td><td class="t"><a href="https://leetcode.com/problems/matchsticks-to-square/" target="_blank" rel="noopener noreferrer">Matchsticks to Square</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-473">Solve</a></td></tr><tr data-row="698"><td class="ck"><input type="checkbox" data-id="698" aria-label="Mark Partition to K Equal Sum Subsets done"></td><td class="num id">698</td><td class="t"><a href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/" target="_blank" rel="noopener noreferrer">Partition to K Equal Sum Subsets</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-698">Solve</a></td></tr><tr data-row="2305"><td class="ck"><input type="checkbox" data-id="2305" aria-label="Mark Fair Distribution of Cookies done"></td><td class="num id">2305</td><td class="t"><a href="https://leetcode.com/problems/fair-distribution-of-cookies/" target="_blank" rel="noopener noreferrer">Fair Distribution of Cookies</a></td><td><span class="lv M">Medium</span></td><td class="go"><a class="solve" href="backtracking.html#p-2305">Solve</a></td></tr><tr data-row="1723"><td class="ck"><input type="checkbox" data-id="1723" aria-label="Mark Find Minimum Time to Finish All Jobs done"></td><td class="num id">1723</td><td class="t"><a href="https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/" target="_blank" rel="noopener noreferrer">Find Minimum Time to Finish All Jobs</a></td><td><span class="lv H">Hard</span></td><td class="go"><a class="solve" href="backtracking.html#p-1723">Solve</a></td></tr></tbody></table><a class="all" href="backtracking.html#c-BUCK">All 16 Distribute into buckets problems</a></div></li></ol></section>
+</div></main>
+<script>{
+const done=(()=>{try{return JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){return {}}})();
+const save=()=>{try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(e){}};
+const steps=[...document.querySelectorAll(".step")];
+function paint(){
+  let all=0,dn=0,next=null;
+  for(const s of steps){
+    const ids=s.dataset.ids.split(",").filter(Boolean),d=ids.filter(i=>done[i]).length;all+=ids.length;dn+=d;
+    const full=d===ids.length;
+    s.dataset.state=full?"done":d?"part":"todo";
+    s.querySelector(".node").style.setProperty("--p",(ids.length?d/ids.length*100:0)+"%");
+    s.querySelector(".prog").textContent=`${d} of ${ids.length} done`;
+    for(const tr of s.querySelectorAll("tr[data-row]")){const on=!!done[tr.dataset.row];tr.classList.toggle("done",on);tr.querySelector("input").checked=on}
+    s.classList.remove("next");if(!full&&!next)next=s;
+  }
+  for(const c of document.querySelectorAll(".chip[data-dep]"))c.classList.toggle("done",document.getElementById("s-"+c.dataset.dep).dataset.state==="done");
+  const a=document.getElementById("next");
+  if(next){next.classList.add("next");const h=next.querySelector("h3");a.href="#"+next.id;
+    a.textContent=(dn?"Continue with step ":"Start with step ")+h.querySelector(".num").textContent+": "+h.lastChild.textContent}
+  else{a.href="#"+steps[0].id;a.textContent="Roadmap complete: review from step 1"}
+  document.getElementById("rmstat").textContent=`${dn} of ${all} starter problems done`;
+  document.getElementById("meter").style.setProperty("--p",(all?dn/all*100:0)+"%");
+}
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];save();paint()});
+addEventListener("storage",e=>{if(e.key!=="dpDone")return;let n={};try{n=JSON.parse(e.newValue||"{}")}catch(_){}for(const k in done)delete done[k];Object.assign(done,n);paint()});
+paint();
+}</script>
+<script>{const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
+thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()})}</script>
+</body>
+</html>

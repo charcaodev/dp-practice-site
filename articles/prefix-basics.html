@@ -1,0 +1,277 @@
+<!-- Article body for prefix-learn.html. build.py wraps it in the page shell (head, top bar, theme). -->
+<style>
+.art{max-width:720px}
+.art h2{font-size:24px;letter-spacing:-.02em;margin:56px 0 12px;scroll-margin-top:80px}
+.art h3{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:28px 0 8px}
+.art p,.art li{color:var(--ink2);font-size:16px;line-height:1.72}
+.art p{margin:0 0 16px}
+.art ul{padding-left:20px;margin:0 0 16px}
+.art li{margin-bottom:8px}
+.art strong{color:var(--ink);font-weight:600}
+.art code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.art pre{margin:0 0 20px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink)}
+.art pre code{background:none;border:0;padding:0;font:inherit}
+.art .kw{color:light-dark(#6e3fd0,#b4a2ff)}.art .cm{color:var(--faint);font-style:italic}.art .fn{color:light-dark(#4f5bc4,#a3abff)}
+.art .toc{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 0;padding:0;list-style:none}
+.art .toc li{margin:0}
+.hero.art-hero p{margin:20px 0 0}
+.art h2.first{margin-top:8px}
+.toc a{display:inline-block;font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;padding:3px 10px;border:1px solid var(--line2);border-radius:999px}
+.toc a:hover{color:var(--ink);background:var(--hover)}
+.art .formula{display:block;white-space:pre-wrap;border-top:0;border-right:0;border-bottom:0;margin:4px 0 20px;padding:16px 18px;border-left:2px solid var(--co);background:var(--coSoft);border-radius:0 8px 8px 0;font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink)}
+
+/* visualisations */
+.viz{--cw:56px;margin:8px 0 28px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.vh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--raise)}
+.vh b{font-size:13.5px;font-weight:600;margin-right:auto}
+.vh .run{height:30px;padding:0 12px;font-size:12.5px}
+.vh .stepn{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;min-width:6.5em;text-align:right}
+.stage-wrap{overflow-x:auto;padding:18px 14px 8px}
+.strip{display:grid;grid-template-columns:52px max-content;width:max-content;margin:0 auto}
+.labels,.trk{position:relative}
+.trk{width:calc(var(--cw) * (var(--n) + 1))}
+.labels span{position:absolute;right:10px;font-size:12px;color:var(--faint);line-height:1}
+.cell{position:absolute;width:var(--cw);height:40px;padding:3px}
+.cell>i{display:grid;place-items:center;height:100%;border:1px solid var(--line2);border-radius:7px;background:var(--bg);font:500 15px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+.cell.empty>i{border-style:dashed;color:transparent;background:transparent}
+.cell.src>i{border-color:var(--co);background:var(--coSoft)}
+.cell.new>i{border-color:var(--co);background:var(--co);color:#fff}
+.cell.in>i{border-color:color-mix(in srgb,var(--e) 70%,transparent);background:color-mix(in srgb,var(--e) 16%,transparent)}
+.cell.add>i{border-color:var(--co);background:var(--coSoft)}
+.cell.sub>i{border-color:color-mix(in srgb,var(--h) 70%,transparent);background:color-mix(in srgb,var(--h) 14%,transparent)}
+.cell.hit>i{border-color:var(--e);background:var(--e);color:#08090a}
+.cell.pick{cursor:pointer}
+.cell.pick:hover>i{border-color:var(--mute)}
+.ix{position:absolute;width:var(--cw);text-align:center;font:12px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--faint)}
+.ptr{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font:600 12px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--coText);white-space:nowrap}
+.ptr::after{content:"";margin-top:3px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0}
+.ptr.r{color:var(--e)}
+.ptr[hidden]{display:none}
+.bar{position:absolute;height:22px;border-radius:5px;border:1px solid var(--co);background:var(--coSoft)}
+.bar.sub{border-color:color-mix(in srgb,var(--h) 70%,transparent);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--h) 18%,transparent) 0 6px,transparent 6px 10px)}
+.bar.res{border-color:var(--e);background:color-mix(in srgb,var(--e) 18%,transparent)}
+.bar.rt{border-color:color-mix(in srgb,var(--m) 70%,transparent);background:color-mix(in srgb,var(--m) 15%,transparent)}
+.bar>span{position:absolute;left:7px;top:50%;transform:translateY(-50%);font:500 11.5px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap}
+.bar[hidden]{display:none}
+.tick{position:absolute;width:1px;background:var(--line2)}
+.art .status{margin:0;padding:12px 14px 14px;border-top:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--ink);min-height:3.4em}
+.art .status .note{margin-top:2px;display:block;font:13.5px/1.6 Inter,system-ui,sans-serif;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;padding:4px 14px 14px;font-size:13px;color:var(--mute)}
+.ctl label{display:flex;align-items:center;gap:10px}
+.ctl input[type=range]{width:180px;accent-color:var(--co)}
+.ctl output{font:500 13px "JetBrains Mono",ui-monospace,monospace;color:var(--ink);min-width:1.2em}
+@media(prefers-reduced-motion:no-preference){
+.cell>i{transition:background-color .25s,border-color .25s,color .25s}
+.ptr{transition:left .35s cubic-bezier(.3,.7,.2,1)}
+.bar{transition:left .35s cubic-bezier(.3,.7,.2,1),width .35s cubic-bezier(.3,.7,.2,1)}}
+@media(max-width:600px){.viz{--cw:38px}.cell>i{font-size:13px}.strip{grid-template-columns:40px max-content}.ctl input[type=range]{width:130px}}
+
+.practice{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;margin:8px 0 20px}
+.practice td.ck{padding-left:16px}
+.practice .why{color:var(--mute);font-size:13px;font-weight:400;display:block;line-height:1.4}
+.practice td.t{padding-block:9px;height:auto}
+</style>
+
+<header class="band hero art-hero"><div class="wrap art">
+<h1>Prefix sum basics</h1>
+<p>A prefix sum turns "add up this range" from a loop into one subtraction. This page builds the idea in four steps: the prefix array, why it starts with a zero, answering a range query, and combining a prefix with a suffix. Each step has an animation you can play or step through.</p>
+<ul class="toc">
+<li><a href="#why">The problem</a></li><li><a href="#build">Build the array</a></li><li><a href="#zero">The extra zero</a></li>
+<li><a href="#query">Range queries</a></li><li><a href="#presuf">Prefix and suffix</a></li><li><a href="#mistakes">Mistakes</a></li><li><a href="#practice">Practice</a></li>
+</ul>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap art">
+
+<h2 id="why" class="first">The problem: summing ranges again and again</h2>
+<p>You're given an array <code>nums</code> and many questions of the form "what is <code>nums[l] + … + nums[r]</code>?" Looping over the range costs up to <em>n</em> additions per question, so <em>q</em> questions cost <em>O(n·q)</em>. With 10<sup>5</sup> numbers and 10<sup>5</sup> questions, that's ten billion additions.</p>
+<p>A prefix sum does the adding once, up front, in <em>O(n)</em>. After that every question costs <em>O(1)</em>, however long the range is.</p>
+
+<h2 id="build">Build the prefix array</h2>
+<p><code>pre[k]</code> is the sum of the first <em>k</em> numbers: <code>nums[0] + … + nums[k − 1]</code>. Nothing has been added before the first number, so <code>pre[0] = 0</code>. Every later entry is the one before it plus one more number:</p>
+<code class="formula">pre[i + 1] = pre[i] + nums[i]</code>
+<p>In the animation, each <code>pre</code> value sits on the line <em>between</em> two numbers. It holds the sum of everything to the left of that line, shown by the shaded bar.</p>
+
+<div class="viz" id="v1">
+<div class="vh"><b>Filling pre, one index at a time</b><button class="run" data-act="back">Back</button><button class="run" data-act="step">Step</button><button class="run pri" data-act="play">Play</button><button class="run" data-act="reset">Reset</button><span class="stepn"></span></div>
+<div class="stage-wrap"><div class="strip"></div></div>
+<p class="status" aria-live="polite"></p>
+</div>
+
+<pre><code>pre = [0] * (len(nums) + 1)
+<span class="kw">for</span> i, x <span class="kw">in</span> <span class="fn">enumerate</span>(nums):
+    pre[i + 1] = pre[i] + x</code></pre>
+<p>If you only need the running totals themselves (<a href="https://leetcode.com/problems/running-sum-of-1d-array/" target="_blank" rel="noopener noreferrer">Running Sum of 1d Array</a>), you can skip the leading zero and add in place: <code>nums[i] += nums[i - 1]</code>.</p>
+
+<h2 id="zero">Why the extra zero</h2>
+<p><code>pre</code> has <strong>n + 1</strong> entries for <em>n</em> numbers. That extra <code>pre[0] = 0</code> is what lets every range use the same formula. Read the index as a boundary: <code>pre[i]</code> is the sum of everything <em>before</em> index <em>i</em>, so it never includes <code>nums[i]</code> itself.</p>
+<p>Without the zero, a range that starts at index 0 needs its own special case, and that special case is where most off-by-one bugs come from.</p>
+
+<h2 id="query">Answer a range in one subtraction</h2>
+<code class="formula">sum(nums[l..r]) = pre[r + 1] − pre[l]</code>
+<p><code>pre[r + 1]</code> covers indices 0 to r. <code>pre[l]</code> covers indices 0 to l − 1. Subtracting removes the part they share and leaves exactly l to r. Drag the sliders, or click two numbers in the array, to pick a range.</p>
+
+<div class="viz" id="v2">
+<div class="vh"><b>Range sum from two prefix values</b><span class="stepn" style="min-width:0">Click a number to set l, then another to set r</span></div>
+<div class="stage-wrap"><div class="strip"></div></div>
+<div class="ctl"><label>l <input type="range" min="0" value="2" data-k="l" aria-label="Left index l"><output data-o="l"></output></label><label>r <input type="range" min="0" value="5" data-k="r" aria-label="Right index r"><output data-o="r"></output></label></div>
+<p class="status" aria-live="polite"></p>
+</div>
+
+<pre><code><span class="kw">class</span> <span class="fn">NumArray</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nums):
+        self.pre = [0]
+        <span class="kw">for</span> x <span class="kw">in</span> nums:
+            self.pre.append(self.pre[-1] + x)
+
+    <span class="kw">def</span> <span class="fn">sumRange</span>(self, l, r):
+        <span class="kw">return</span> self.pre[r + 1] - self.pre[l]</code></pre>
+
+<h2 id="presuf">Prefix and suffix together</h2>
+<p>Many problems split the array at an index <em>i</em> and compare what's on the left with what's on the right. The left part is a prefix sum. The right part is a suffix sum, and you don't need a second array for it: it's the total minus the left part minus <code>nums[i]</code>.</p>
+<code class="formula">left = pre[i]      right = total − pre[i] − nums[i]</code>
+<p>The animation runs <a href="https://leetcode.com/problems/find-pivot-index/" target="_blank" rel="noopener noreferrer">Find Pivot Index</a>: find the first <em>i</em> where the left sum equals the right sum. Watch the left bar grow while the right bar shrinks.</p>
+
+<div class="viz" id="v3">
+<div class="vh"><b>Sweeping a split point</b><button class="run" data-act="back">Back</button><button class="run" data-act="step">Step</button><button class="run pri" data-act="play">Play</button><button class="run" data-act="reset">Reset</button><span class="stepn"></span></div>
+<div class="stage-wrap"><div class="strip"></div></div>
+<p class="status" aria-live="polite"></p>
+</div>
+
+<pre><code><span class="kw">def</span> <span class="fn">pivotIndex</span>(nums):
+    total, left = <span class="fn">sum</span>(nums), 0
+    <span class="kw">for</span> i, x <span class="kw">in</span> <span class="fn">enumerate</span>(nums):
+        <span class="kw">if</span> left == total - left - x:
+            <span class="kw">return</span> i
+        left += x
+    <span class="kw">return</span> -1</code></pre>
+<p>The same split works for other operations. <a href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank" rel="noopener noreferrer">Product of Array Except Self</a> multiplies a prefix product by a suffix product, because division isn't allowed. When the operation can't be undone like subtraction undoes addition, build the suffix array explicitly instead of deriving it from the total.</p>
+
+<h2 id="mistakes">Mistakes to watch for</h2>
+<ul>
+<li><strong>Off by one.</strong> <code>pre[r] − pre[l]</code> leaves out <code>nums[r]</code>. The right end is always <code>r + 1</code>.</li>
+<li><strong>Mixing up conventions.</strong> Decide that <code>pre[i]</code> means "the sum before index i" and stick with it. Mixing it with "the sum up to and including i" in one solution is the most common bug.</li>
+<li><strong>Overflow in other languages.</strong> Python integers never overflow, and JavaScript numbers are exact up to 2<sup>53</sup>. In Java or C++, store prefix sums as <code>long</code>: 10<sup>5</sup> values of 10<sup>9</sup> add up to 10<sup>14</sup>.</li>
+<li><strong>Overwriting the input.</strong> Building the sums in place is fine, but only if you no longer need the original numbers.</li>
+</ul>
+
+<h2 id="practice">Practice</h2>
+<p>These cover Levels 1 to 3 of the <a href="prefix-roadmap.html">prefix sum roadmap</a>, in order. Each one opens in the editor on the problems page, and ticking one off here ticks it there too.</p>
+<div class="practice"><table><caption class="sr">Practice problems</caption><tbody id="prac"></tbody></table></div>
+<p>Next, Level 7 adds a hash map: <a href="prefix.html#p-560">Subarray Sum Equals K</a> asks how many ranges sum to k, using the same <code>pre[r + 1] − pre[l]</code> idea in reverse.</p>
+</div></main>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s);
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+const x=b=>`calc(var(--cw) * ${b} + var(--cw) / 2)`; /* boundary b: the line before nums[b] */
+const cen=k=>`calc(var(--cw) * ${k} + var(--cw))`;  /* centre of nums[k] */
+
+/* Build an array strip. rows: which rows to show; lanes: number of bar lanes between nums and pre. */
+function strip(host,nums,{pre=false,lanes=1}={}){
+  const n=nums.length,trk=document.createElement("div"),lab=document.createElement("div");
+  trk.className="trk";lab.className="labels";host.style.setProperty("--n",n);
+  const add=(p,cls,css,html="")=>{const e=document.createElement("div");e.className=cls;Object.assign(e.style,css);e.innerHTML=html;p.appendChild(e);return e};
+  const L=(t,top)=>lab.insertAdjacentHTML("beforeend",`<span style="top:${top}px">${t}</span>`);
+  let y=22;
+  const ptrs={};
+  y+=4;const IX=y;nums.forEach((_,k)=>add(trk,"ix",{left:`calc(var(--cw) * ${k} + var(--cw) / 2)`,top:y+"px"},k));L("i",y);y+=18;
+  const NY=y;const cells=nums.map((v,k)=>add(trk,"cell",{left:`calc(var(--cw) * ${k} + var(--cw) / 2)`,top:y+"px"},`<i>${v}</i>`));L("nums",y+14);y+=48;
+  const bars=[];for(let j=0;j<lanes;j++){bars.push(add(trk,"bar",{top:y+"px",left:x(0),width:"0px"},"<span></span>"));y+=28}
+  let pc=[];
+  if(pre){y+=4;for(let k=0;k<=n;k++){add(trk,"tick",{left:x(k),top:(NY+40)+"px",height:(y-NY-40)+"px"});pc.push(add(trk,"cell empty",{left:`calc(var(--cw) * ${k})`,top:y+"px"},"<i></i>"))}
+    L("pre",y+14);y+=44;for(let k=0;k<=n;k++)add(trk,"ix",{left:`calc(var(--cw) * ${k})`,top:y+"px"},k);y+=16}
+  trk.style.height=(y+4)+"px";lab.style.height=(y+4)+"px";
+  host.append(lab,trk);
+  return{
+    n,cells,pc,
+    ptr(name,k,cls=""){let p=ptrs[name];if(!p){p=ptrs[name]=add(trk,"ptr "+cls,{},"");}
+      if(k==null){p.hidden=true;return}p.hidden=false;p.textContent=name;p.style.left=cen(k)},
+    ptrText(name,t){ptrs[name].textContent=t},
+    num(k,cls){cells[k].className="cell"+(cls?" "+cls:"")+(cells[k].dataset.pick?" pick":"")},
+    pre(k,v,cls){const c=pc[k];c.className="cell"+(v==null?" empty":"")+(cls?" "+cls:"");c.firstChild.textContent=v==null?"":v},
+    bar(j,b0,b1,text,cls=""){const e=bars[j];if(b0==null){e.hidden=true;return}e.hidden=false;e.className="bar"+(cls?" "+cls:"");
+      e.style.left=x(b0);e.style.width=`calc(var(--cw) * ${b1-b0})`;e.firstChild.textContent=text},
+  };
+}
+
+/* Step-through player: render(k) for k in [0, last]. */
+function player(root,last,render){
+  let k=0,t=null;const play=$("[data-act=play]",root),stepn=$(".stepn",root);
+  const go=v=>{k=Math.max(0,Math.min(last,v));render(k);stepn.textContent=`Step ${k} of ${last}`};
+  const stop=()=>{clearInterval(t);t=null;play.textContent="Play"};
+  root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a)return;
+    if(a==="play"){if(t){stop();return}if(k>=last)go(0);play.textContent="Pause";t=setInterval(()=>{if(k>=last)stop();else go(k+1)},RM.matches?1600:1100)}
+    else{stop();go(a==="step"?k+1:a==="back"?k-1:0)}});
+  go(0);
+}
+
+/* 1. Building pre */
+{
+  const nums=[3,1,4,1,5,9,2,6],n=nums.length,pre=[0];for(const v of nums)pre.push(pre.at(-1)+v);
+  const root=$("#v1"),s=strip($(".strip",root),nums,{pre:true,lanes:1}),st=$(".status",root);
+  player(root,n,k=>{
+    for(let j=0;j<n;j++)s.num(j,j<k-1?"add":j===k-1?"src":"");
+    for(let j=0;j<=n;j++)s.pre(j,j<=k?pre[j]:null,j===k&&k>0?"new":j===k-1?"src":"");
+    s.ptr("i",k>0?k-1:null);
+    s.bar(0,k>0?0:null,k,`pre[${k}] = ${nums.slice(0,k).join(" + ")}`);
+    st.innerHTML=k===0?`pre[0] = 0<span class="note">Nothing has been added yet. Press Step or Play.</span>`
+      :`pre[${k}] = pre[${k-1}] + nums[${k-1}] = ${pre[k-1]} + ${nums[k-1]} = ${pre[k]}`+
+       (k===n?`<span class="note">Done. pre has n + 1 = ${n+1} entries, and pre[${n}] = ${pre[n]} is the total.</span>`:`<span class="note">pre[${k}] is the sum of the first ${k} number${k>1?"s":""}.</span>`);
+  });
+}
+
+/* 2. Range query */
+{
+  const nums=[3,1,4,1,5,9,2,6],n=nums.length,pre=[0];for(const v of nums)pre.push(pre.at(-1)+v);
+  const root=$("#v2"),s=strip($(".strip",root),nums,{pre:true,lanes:3}),st=$(".status",root);
+  const inp={l:$("[data-k=l]",root),r:$("[data-k=r]",root)},out={l:$("[data-o=l]",root),r:$("[data-o=r]",root)};
+  for(const k in inp)inp[k].max=n-1;
+  let l=2,r=5,clickL=true;
+  function draw(){
+    inp.l.value=l;inp.r.value=r;out.l.textContent=l;out.r.textContent=r;
+    for(let j=0;j<n;j++)s.num(j,j>=l&&j<=r?"in":"");
+    for(let j=0;j<=n;j++)s.pre(j,pre[j],j===r+1?"add":j===l?"sub":"");
+    if(l===r){s.ptr("l",null);s.ptr("r",l,"r");s.ptrText("r","l = r")}else{s.ptr("l",l);s.ptr("r",r,"r")}
+    s.bar(0,0,r+1,`pre[${r+1}] = ${pre[r+1]}`);
+    s.bar(1,0,l,`− pre[${l}] = ${pre[l]}`,"sub");
+    s.bar(2,l,r+1,`= ${pre[r+1]-pre[l]}`,"res");
+    const naive=nums.slice(l,r+1).join(" + ");
+    st.innerHTML=`sum(nums[${l}..${r}]) = pre[${r+1}] − pre[${l}] = ${pre[r+1]} − ${pre[l]} = ${pre[r+1]-pre[l]}`+
+      `<span class="note">Looping would add ${r-l+1} number${r>l?"s":""} (${naive}). The prefix array needs one subtraction.</span>`;
+  }
+  inp.l.addEventListener("input",()=>{l=+inp.l.value;if(l>r)r=l;draw()});
+  inp.r.addEventListener("input",()=>{r=+inp.r.value;if(r<l)l=r;draw()});
+  s.cells.forEach((c,k)=>{c.dataset.pick=1;c.addEventListener("click",()=>{if(clickL){l=k;if(r<l)r=l}else{if(k<l){r=l;l=k}else r=k}clickL=!clickL;draw()})});
+  draw();
+}
+
+/* 3. Prefix and suffix: pivot index */
+{
+  const nums=[1,7,3,6,5,6],n=nums.length,total=nums.reduce((a,b)=>a+b,0);
+  const root=$("#v3"),s=strip($(".strip",root),nums,{lanes:2}),st=$(".status",root);
+  const piv=(()=>{let L=0;for(let i=0;i<n;i++){if(L===total-L-nums[i])return i;L+=nums[i]}return -1})();
+  player(root,piv,i=>{
+    let left=0;for(let j=0;j<i;j++)left+=nums[j];const right=total-left-nums[i],hit=left===right;
+    for(let j=0;j<n;j++)s.num(j,j===i?(hit?"hit":"src"):"");
+    s.ptr("i",i);
+    s.bar(0,0,i,`left = ${left}`,hit?"res":"");
+    s.bar(1,i+1,n,`right = ${right}`,hit?"res":"rt");
+    st.innerHTML=`i = ${i}: left = ${left}, right = ${total} − ${left} − ${nums[i]} = ${right}`+
+      (hit?`<span class="note">Equal, so the pivot index is ${i}.</span>`:`<span class="note">${left} ≠ ${right}, so move on: left grows by nums[${i}] = ${nums[i]}.</span>`);
+  });
+}
+
+/* Practice list, with done ticks shared with the problems page */
+{
+  const P=__PRACTICE__;
+  const LV={E:"Easy",M:"Medium",H:"Hard"};
+  let done={};try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){}
+  const tb=$("#prac");
+  tb.innerHTML=P.map(([id,t,d,slug,why])=>`<tr data-row="${id}" class="${done[id]?"done":""}"><td class="ck"><input type="checkbox" data-id="${id}" ${done[id]?"checked":""} aria-label="Mark ${t} done"></td><td class="num id">${id}</td><td class="t"><a href="https://leetcode.com/problems/${slug}/" target="_blank" rel="noopener noreferrer">${t}</a><span class="why">${why}</span></td><td><span class="lv ${d}">${LV[d]}</span></td><td class="go"><a class="solve" href="prefix.html#p-${id}">Solve</a></td></tr>`).join("");
+  tb.addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(_){}
+    if(e.target.checked)done[id]=1;else delete done[id];try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(_){}e.target.closest("tr").classList.toggle("done",e.target.checked)});
+}
+}
+</script>
