@@ -21,5 +21,6 @@ Bundled components
 - Eclipse Temurin OpenJDK 21.0.13.1+2. Licenses are in toolchains/jdk/legal.
   Corresponding source accompanies the application archives on GitHub Releases.
 - Zig 0.15.2. See the notices in toolchains/zig and https://ziglang.org/download/.
-- Pyodide 0.26.4. See site/vendor/pyodide and
+- Pyodide 0.26.4. See licenses/Pyodide.txt and
   https://github.com/pyodide/pyodide/tree/0.26.4 for its source and license.
+- The launcher includes CPython and PyInstaller. See licenses/ for their notices.

@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+from importlib.metadata import distribution
 import json
 from pathlib import Path
 import platform
@@ -101,6 +102,21 @@ def site_files(bundle, work):
             shutil.copy2(source / name, vendor / name)
 
 
+def include_notices(bundle):
+    notices = bundle / "licenses"
+    notices.mkdir()
+    sources = {
+        "CPython.txt": f"https://raw.githubusercontent.com/python/cpython/v{platform.python_version()}/LICENSE",
+        "Pyodide.txt": f"https://raw.githubusercontent.com/pyodide/pyodide/{PYODIDE}/LICENSE",
+    }
+    for name, url in sources.items():
+        with urlopen(url, timeout=30) as response:
+            (notices / name).write_bytes(response.read())
+    installer = distribution("PyInstaller")
+    license_file = next(path for path in installer.files if path.name == "COPYING.txt")
+    shutil.copy2(installer.locate_file(license_file), notices / "PyInstaller.txt")
+
+
 def main():
     system = {"darwin": "macos", "linux": "linux", "windows": "windows"}[platform.system().lower()]
     machine = {"amd64": "x86_64", "x86_64": "x86_64",
@@ -123,6 +139,7 @@ def main():
         site_files(build, work)
         shutil.copy2(OFFLINE / "START.txt", build)
         shutil.copy2(REPO / "LICENSE", build)
+        include_notices(build)
         shutil.move(build, bundle)
     archive = shutil.make_archive(str(DIST / label), "zip" if system == "windows" else "gztar",
                                   root_dir=DIST, base_dir=label)
