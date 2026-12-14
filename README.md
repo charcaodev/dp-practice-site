@@ -1,6 +1,19 @@
 # Patterns
 
-## Run offline
+## Choose your setup
+
+### Python and JavaScript
+
+You can practice Python and JavaScript from the source checkout without a GitHub Releases archive.
+
+1. From the repository folder, run `python3 -m http.server 8765 --directory site`.
+2. Open [http://127.0.0.1:8765](http://127.0.0.1:8765), pick a problem, and choose Python or JavaScript.
+
+JavaScript runs in your browser. Python also runs in your browser and downloads its runtime when it first loads. Use the bundled archive below if you need Python to work offline from the first run.
+
+### Java and C++
+
+Download a release archive to run Java or C++ without installing a compiler. The archive also includes offline Python and JavaScript support.
 
 1. Open [GitHub Releases](https://github.com/charcaodev/patterns-site/releases/latest).
 2. Under **Assets**, download the archive for your computer.
