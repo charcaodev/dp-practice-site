@@ -1,7 +1,11 @@
 """Build the site: index.html (homepage), dp.html, graph.html, tree.html, backtracking.html and prefix.html, all from template.html."""
-import json, re, os, html
+import json, re, html
+from pathlib import Path
 import categories, gcategories, tcategories, bkcategories, pscategories, importlib
 import roadmap_page, learn_page
+
+AUTHORING = Path(__file__).resolve().parent
+SITE = AUTHORING.parent / "site"
 
 def slug(t):
     s = t.lower().replace("'", "")
@@ -9,7 +13,7 @@ def slug(t):
 
 def rows_from(path):
     out = []
-    for line in open(path, encoding="utf-8"):
+    for line in (AUTHORING / path).open(encoding="utf-8"):
         if line.strip():
             i, t, a, d = line.rstrip("\n").split("|")
             out.append((int(i), t, d))
@@ -103,7 +107,7 @@ def tabs(key, s, current):
     return f'<nav class="tabs" aria-label="View">{a}</nav>'
 
 
-TEMPLATE = open("template.html", encoding="utf-8").read()
+TEMPLATE = (AUTHORING / "template.html").read_text(encoding="utf-8")
 summary = {}
 solvs = {}
 for key, s in SITES.items():
@@ -112,7 +116,7 @@ for key, s in SITES.items():
     rows = sorted(s["rows"], key=(lambda r: ("EMH".index(r[2]), r[0])) if s.get("levels") else None)
     probs = [[i, t, 0, d, cat_of[i], slug(t), 1 if i in CLASSICS else 0] for i, t, d in rows]
     cats = [[k, (f"Level {n} · " if s.get("levels") else "") + v[0], v[1]] for n, (k, v) in enumerate(CATS.items(), 1)]
-    solv = sorted(int(k) for k in json.load(open(s["solv"]))) if os.path.exists(s["solv"]) else []
+    solv = sorted(int(k) for k in json.loads((AUTHORING / s["solv"]).read_text(encoding="utf-8"))) if (AUTHORING / s["solv"]).exists() else []
     n, nc, ns = len(probs), len(cats), len(solv)
     link = f'<a href="{s["list_url"]}" target="_blank" rel="noopener noreferrer">{s["list_name"]}</a>' if "list_url" in s else ""
     lead = s["lead_html"] if "lead_html" in s else s["lead"].replace(s["list_name"], link) if "lead" in s else f"Every problem on LeetCode's {link}"
@@ -125,7 +129,7 @@ for key, s in SITES.items():
          .replace("__INTRO__", intro).replace("__NAME__", s["name"]).replace("__TABS__", tabs(key, s, s["file"])).replace("__NOTE__", s["note"]).replace("__DIR__", s["dir"])
          .replace("/*DATA*/", "const P=" + json.dumps(probs, ensure_ascii=False) + ";const C=" + json.dumps(cats, ensure_ascii=False)
                   + ";const S=" + json.dumps(solv) + ";"))
-    open(s["file"], "w", encoding="utf-8").write(h)
+    (SITE / s["file"]).open("w", encoding="utf-8").write(h)
     summary[key] = (n, nc, ns, cats, probs)
     solvs[key] = solv
     print(f"{s['file']}: {n} problems, {nc} patterns, {ns} solvable")
@@ -204,14 +208,14 @@ home = f"""<!DOCTYPE html>
 </body>
 </html>
 """
-open("index.html", "w", encoding="utf-8").write(home)
+(SITE / "index.html").open("w", encoding="utf-8").write(home)
 print("index.html: homepage")
 
 for key, s in SITES.items():
     out = f"{key}-roadmap.html"
-    open(out, "w", encoding="utf-8").write(roadmap_page.render(key, s, summary[key][4], solvs[key], style, THEME_HEAD, THEME_JS, tabs(key, s, out)))
+    (SITE / out).open("w", encoding="utf-8").write(roadmap_page.render(key, s, summary[key][4], solvs[key], style, THEME_HEAD, THEME_JS, tabs(key, s, out)))
     print(f"{out}: roadmap")
     if "learn" in s:
-        open(s["learn"]["file"], "w", encoding="utf-8").write(
+        (SITE / s["learn"]["file"]).open("w", encoding="utf-8").write(
             learn_page.render(key, s, summary[key][4], style, THEME_HEAD, THEME_JS, tabs(key, s, s["learn"]["file"])))
         print(f'{s["learn"]["file"]}: article')

@@ -2,8 +2,9 @@
     from pk import *
     P(...); P(...)
     dump(__file__)
-and is run as:  python problems/bNN.py   (from the project root)
+and is run as:  PYTHONPATH=authoring python authoring/problems/bNN.py   (from the repository root)
 """
+from pathlib import Path
 import json, random, math, re, bisect, heapq, sys, time, os
 from functools import lru_cache, reduce
 from itertools import permutations, combinations, product, accumulate
@@ -78,7 +79,7 @@ def check(ref, brute, gen, n=200):
 def dump(path):
     name = os.path.splitext(os.path.basename(path))[0]
     os.makedirs("out", exist_ok=True)
-    json.dump(OUT, open(f"out/{name}.json", "w", encoding="utf-8"), separators=(",", ":"))
+    json.dump(OUT, (Path(__file__).resolve().parent / "out" / f"{name}.json").open("w", encoding="utf-8"), separators=(",", ":"))
     print(f"{name}: {len(OUT)} problems, {sum(len(v['tests']) for v in OUT.values())} tests")
 
 # ---------- input helpers ----------

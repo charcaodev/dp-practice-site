@@ -2,8 +2,8 @@
 
 Everything in `AGENT_BRIEF.md` applies, with these changes.
 
-- **Files:** write `problems/gNN.py` (your batch name, e.g. `problems/g04.py`). Running it writes `out/gNN.json`. Touch no other file. Other agents are writing other batches at the same time.
-- **Look at a finished DP batch** such as `problems/b27.py` for the exact style.
+- **Files:** write `authoring/problems/gNN.py` (your batch name, e.g. `authoring/problems/g04.py`). Running it writes `authoring/out/gNN.json`. Touch no other file. Other agents are writing other batches at the same time.
+- **Look at a finished DP batch** such as `authoring/problems/b27.py` for the exact style.
 - **Graphs as input:** pass graphs the way LeetCode does: `n` plus an edge list (`number[][]`, e.g. `[[u, v]]` or `[[u, v, w]]`), an adjacency list (`number[][]`), or a grid (`number[][]` or `string[]`). Say in the statement whether nodes are 0- or 1-indexed and whether edges are directed.
 - **Node objects** (e.g. Clone Graph) become plain data: take an adjacency list, return an adjacency list.
 - **Interactive problems** (a hidden grid, a "knows(a, b)" API) become ordinary functions that receive the hidden data directly. Say so in the statement.
