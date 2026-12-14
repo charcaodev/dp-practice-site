@@ -127,3 +127,9 @@ dump(__file__)
 ## Judging
 
 Answers are compared in one of three ways: exact JSON equality (`eq`), ignoring the order of the outer list (`sorted`), or within 1e-5 (`float`). Float answers may be numbers or lists of numbers, compared element by element. Trees are passed in as LeetCode-style level-order lists and arrive as `TreeNode` objects in either language; a returned `TreeNode` is turned back into a level-order list before comparing. Linked lists work the same way with `ListNode`: they're passed in as arrays and a returned list is read back into an array. For cycle problems a `pos` argument says which node the tail links back to (-1 for none). Pick the language above the editor; your code is saved in the browser's localStorage for each problem and language.
+
+## License
+
+The original project code is available under the [MIT License](LICENSE).
+Bundled third-party components are distributed under their own licenses.
+See `START.txt` in the release archive for component notices.

@@ -122,6 +122,7 @@ def main():
         toolchains(build, work, system, machine)
         site_files(build, work)
         shutil.copy2(OFFLINE / "START.txt", build)
+        shutil.copy2(REPO / "LICENSE", build)
         shutil.move(build, bundle)
     archive = shutil.make_archive(str(DIST / label), "zip" if system == "windows" else "gztar",
                                   root_dir=DIST, base_dir=label)
