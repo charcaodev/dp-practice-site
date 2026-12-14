@@ -1,4 +1,5 @@
 """Render a topic's learning article (e.g. prefix-learn.html) from articles/<name>.html. Called by build.py."""
+from pathlib import Path
 import html, json
 
 E = html.escape
@@ -7,7 +8,7 @@ CSS = "a.solve{display:inline-flex;align-items:center;text-decoration:none}\n.sr
 
 def render(key, site, probs, style, theme_head, theme_js, tabs):
     art = site["learn"]
-    body = open(f"articles/{art['source']}", encoding="utf-8").read()
+    body = (Path(__file__).resolve().parent / "articles" / art["source"]).read_text(encoding="utf-8")
     by_id = {p[0]: p for p in probs}
     practice = [[i, by_id[i][1], by_id[i][3], by_id[i][5], why] for i, why in art["practice"]]
     body = body.replace("__PRACTICE__", json.dumps(practice, ensure_ascii=False))

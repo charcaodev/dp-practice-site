@@ -3,13 +3,13 @@
 The site lists LeetCode's dynamic-programming problems and lets people solve some of them in the page, in Python, against hidden tests. You are adding a batch of problems. Many agents work at once, each on its own batch.
 
 ## Your files: only these two
-- Write `problems/<batch>.py` (for example `problems/b07.py`).
-- Running it writes `out/<batch>.json`.
-- Do not edit, create or delete any other file. In particular, leave `pk.py`, `problems/core.py` and other agents' files alone.
+- Write `authoring/problems/<batch>.py` (for example `authoring/problems/b07.py`).
+- Running it writes `authoring/out/<batch>.json`.
+- Do not edit, create or delete any other file. In particular, leave `authoring/pk.py`, `authoring/problems/core.py` and other agents' files alone.
 
 Run it from the project root with Git Bash:
 ```
-cd "<project root>" && PYTHONPATH=. python problems/<batch>.py
+cd "<project root>" && PYTHONPATH=authoring python authoring/problems/<batch>.py
 ```
 It must finish with no assertion errors. `PK_WARN=1` turns size and time failures into warnings while you iterate, but the final run must pass without it.
 
@@ -29,7 +29,7 @@ Constraints: 1 ≤ nums.length ≤ 1000, 0 ≤ nums[i] ≤ 400.""", solve,
 
 dump(__file__)
 ```
-Read `pk.py` (the helpers and the rules `P` enforces) and skim `problems/core.py`, which has 64 finished problems in the house style. Helpers: `ri`, `arr`, `word`, `grid`, `rtree`, `build`, `check`, `MOD`, and a seeded `R`.
+Read `authoring/pk.py` (the helpers and the rules `P` enforces) and skim `authoring/problems/core.py`, which has 64 finished problems in the house style. Helpers: `ri`, `arr`, `word`, `grid`, `rtree`, `build`, `check`, `MOD`, and a seeded `R`.
 
 ## Rules
 1. **Original text only.** Do not open LeetCode or any other website, and do not reproduce LeetCode's wording or examples. Write each statement from your own understanding of the problem: plain, precise, short. Examples are the first test cases you generate.

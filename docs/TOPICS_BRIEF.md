@@ -2,9 +2,9 @@
 
 Covers two pointers & sliding window, binary search, stacks, heaps, linked lists, tries, bit manipulation and greedy. Everything in `AGENT_BRIEF.md` applies, with these changes. `TREE_BRIEF.md` (trees as input or output) and `GRAPH_BRIEF.md` (graphs, design classes) also apply where your problems need them.
 
-- **Files:** write `problems/<batch>.py` (your batch name, e.g. `problems/tw03.py`). Running it writes `out/<batch>.json`. Touch no other file. Other agents are writing other batches at the same time.
-- **Run:** `cd <project root> && PYTHONPATH=. python3 problems/<batch>.py`. It must finish with no assertion errors and without `PK_WARN`.
-- **Style:** look at a finished batch such as `problems/ps02.py` and `problems/b27.py` for the house style.
+- **Files:** write `authoring/problems/<batch>.py` (your batch name, e.g. `authoring/problems/tw03.py`). Running it writes `authoring/out/<batch>.json`. Touch no other file. Other agents are writing other batches at the same time.
+- **Run:** `cd <project root> && PYTHONPATH=authoring python3 authoring/problems/<batch>.py`. It must finish with no assertion errors and without `PK_WARN`.
+- **Style:** look at a finished batch such as `authoring/problems/ps02.py` and `authoring/problems/b27.py` for the house style.
 
 ## Linked lists
 - Use type `"ListNode"` for a linked-list input or output. Tests pass the list as a plain array of values (`[1, 2, 3]`, the empty list is `[]`); the solver receives a `ListNode` head with `val` and `next`.
