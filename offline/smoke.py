@@ -57,7 +57,12 @@ def test(origin, chrome):
         page = context.new_page()
         browser_errors = []
         page.on("pageerror", lambda error: browser_errors.append(str(error)))
-        page.goto(origin + "/prefix.html#p-303")
+        page.goto(origin + "/prefix-learn.html")
+        expect(page.locator("#v1")).to_be_visible()
+        page.locator('#syllabus a[href="#lesson-RANGE"]').click()
+        page.locator("#step").click()
+        expect(page.locator("#scrub")).to_have_value("1")
+        page.locator('#exercises .solve[href="prefix.html#p-303"]').click()
         expect(page.locator("#ed")).to_have_value(re.compile("def sumRange"))
         for language, solution in SOLUTIONS.items():
             page.locator("#lang").select_option(language)

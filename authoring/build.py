@@ -1,4 +1,4 @@
-"""Build the site: index.html (homepage), dp.html, graph.html, tree.html, backtracking.html and prefix.html, all from template.html."""
+"""Build the homepage, problem lists, roadmaps and learning cards for every topic."""
 import json, re, html
 from pathlib import Path
 import categories, gcategories, tcategories, bkcategories, pscategories, importlib
@@ -100,9 +100,7 @@ for key, file, mod, pdir, title, name, noun, tags in [
                       note=NOTE_NEW)
 
 def tabs(key, s, current):
-    links = [(s["file"], "Problems"), (f"{key}-roadmap.html", "Roadmap")]
-    if "learn" in s:
-        links.append((s["learn"]["file"], "Learn"))
+    links = [(s["file"], "Problems"), (f"{key}-roadmap.html", "Roadmap"), (f"{key}-learn.html", "Learn")]
     a = "".join(f'<a href="{h}"' + (' aria-current="page"' if h == current else "") + f'>{t}</a>' for h, t in links)
     return f'<nav class="tabs" aria-label="View">{a}</nav>'
 
@@ -126,7 +124,7 @@ for key, s in SITES.items():
              'Tick problems off as you go: progress and your code are saved in this browser.')
     h = (TEMPLATE.replace("__TITLE__", s["title"])
          .replace("__H1__", f'{n} {s["noun"]} problems, sorted into {nc} {"levels" if s.get("levels") else "patterns"}')
-         .replace("__INTRO__", intro).replace("__NAME__", s["name"]).replace("__TABS__", tabs(key, s, s["file"])).replace("__NOTE__", s["note"]).replace("__DIR__", s["dir"])
+         .replace("__INTRO__", intro).replace("__NAME__", s["name"]).replace("__TABS__", tabs(key, s, s["file"])).replace("__NOTE__", s["note"]).replace("__DIR__", s["dir"]).replace("__TOPIC__", key)
          .replace("/*DATA*/", "const P=" + json.dumps(probs, ensure_ascii=False) + ";const C=" + json.dumps(cats, ensure_ascii=False)
                   + ";const S=" + json.dumps(solv) + ";"))
     (SITE / s["file"]).open("w", encoding="utf-8").write(h)
@@ -147,7 +145,7 @@ background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:bord
 .topic h2{font-size:17px;letter-spacing:-.015em}
 .topic p{color:var(--mute);margin:6px 0 14px;font-size:13.5px;line-height:1.5}
 .topic .foot{margin:auto 0 0;display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
-.topic .foot span{flex:1}
+.topic .foot span{flex:1;text-wrap:balance}
 .rml{position:relative;z-index:1;color:var(--mute);text-decoration:none;padding:3px 9px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-weight:500}
 .rml:hover{color:var(--ink);border-color:var(--co)}
 .dots{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden;margin-bottom:12px}
@@ -164,7 +162,7 @@ def card(key, href, blurb):
     return (f'<div class="topic"><h2><a class="stretch" href="{href}">{SITES[key]["name"]}</a></h2>'
             f'<p>{blurb}</p>'
             f'<div class="dots" role="img" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
-            f'<p class="foot"><span>{n} problems · {nc} {unit}</span><a class="rml" href="{key}-roadmap.html">Roadmap</a></p></div>')
+            f'<p class="foot"><span>{n} problems · {nc} {unit}</span><a class="rml" href="{key}-learn.html">Learn</a><a class="rml" href="{key}-roadmap.html">Roadmap</a></p></div>')
 
 THEME_HEAD = '<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>'
 THEME_JS = '<script>{const thb=document.getElementById("theme");\nconst curT=()=>document.documentElement.dataset.theme||"dark";\nconst setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();\nthb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()})}</script>'
@@ -215,7 +213,7 @@ for key, s in SITES.items():
     out = f"{key}-roadmap.html"
     (SITE / out).open("w", encoding="utf-8").write(roadmap_page.render(key, s, summary[key][4], solvs[key], style, THEME_HEAD, THEME_JS, tabs(key, s, out)))
     print(f"{out}: roadmap")
-    if "learn" in s:
-        (SITE / s["learn"]["file"]).open("w", encoding="utf-8").write(
-            learn_page.render(key, s, summary[key][4], style, THEME_HEAD, THEME_JS, tabs(key, s, s["learn"]["file"])))
-        print(f'{s["learn"]["file"]}: article')
+    learn_file = f"{key}-learn.html"
+    (SITE / learn_file).write_text(learn_page.render(key, s, summary[key][4], solvs[key], style,
+                                  THEME_HEAD, THEME_JS, tabs(key, s, learn_file)), encoding="utf-8")
+    print(f"{learn_file}: learning cards")

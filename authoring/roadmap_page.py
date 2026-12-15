@@ -101,7 +101,8 @@ def render(key, site, probs, solv, style, theme_head, theme_js, tabs):
                 f'<li class="step" id="s-{k}" data-key="{k}" data-ids="{",".join(map(str, st))}" data-state="todo">'
                 f'<span class="node" aria-hidden="true"></span><div class="card">'
                 f'<div class="ch"><h3><span class="num">{step_no[k]}</span>{E(name(k))}</h3><span class="prog"></span>'
-                f'<p class="idea">{E(CATS[k][1])}</p><p class="why">{E(why)}</p>{dep_html}</div>'
+                f'<p class="idea">{E(CATS[k][1])}</p><p class="why">{E(why)}</p>{dep_html}'
+                f'<a class="lesson-link" href="{key}-learn.html#lesson-{k}" aria-label="Learn {E(name(k))}">Learn this pattern ↗</a></div>'
                 f'<table><caption class="sr">Starter problems for {E(name(k))}</caption><tbody>{"".join(row(i) for i in st)}</tbody></table>'
                 f'<a class="all" href="{site["file"]}#c-{k}">All {len(in_cat[k])} {E(name(k))} problems</a></div></li>')
         parts.append(f'<section class="stage" aria-labelledby="st{si}"><header class="sh"><span class="sn">Stage {si}</span>'

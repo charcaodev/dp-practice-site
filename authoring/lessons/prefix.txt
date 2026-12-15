@@ -1,0 +1,137 @@
+RUN Values Prefix
+Build the sum before each boundary of this array.
+pre[i + 1] = pre[i] + nums[i]
+An array of n values has n + 1 boundaries. Include the empty prefix.
+3 -2 4 1
+-|0 · · · ·|The boundary before the first item has total zero.
+0|0 3 · · ·|Add 3 to the previous total.
+1|0 3 1 · ·|Adding −2 reduces the running sum to 1.
+23|0 3 1 5 6|Adding 4 and then 1 gives 5 and 6. The last entry is the total.
+
+PRESUF Values Left/right
+Where do the sums strictly to the left and right match?
+right = total − left − nums[i]
+Compare before adding the current value to the running left sum.
+2 1 3 3
+0|0 7|The total is 9. Excluding 2 leaves 7 on the right.
+1|2 6|Move 2 into the left sum and exclude 1.
+2|3 3|At index 2 the sides both sum to 3. Return index 2.
+
+RANGE Values Prefix
+Find the inclusive sum from index 1 through index 3.
+sum(l,r) = pre[r + 1] − pre[l]
+The boundary after the last included item has index r + 1.
+3 1 4 1 5
+01234|0 3 4 8 9 14|Build one running total per boundary.
+0123|pre[4]=9|The first four numbers include every desired element.
+0|pre[1]=3|The unwanted prefix is just the first number.
+123|9−3=6|Subtract the shared part. The selected 1, 4 and 1 sum to 6.
+
+GRID Values Prefix grid
+Build a rectangle sum table. What is the sum of the right column?
+P[r,c] = x + above + left − diagonal
+The top-left overlap appears in both additions. Remove it once.
+1 2 3 4
+012|1 3 4 ·|Fill the top row and left column with running sums.
+123|1 3 4 10|The corner is 4 + 3 + 4 − 1 = 10.
+13|10−4=6|Remove the left column’s total of 4 to keep 2 + 4.
+
+DIFF Index Changes
+Add 3 to indices 1 through 3 and 2 to indices 2 through 4.
+diff[l] += x    diff[r + 1] −= x
+Allocate a spare slot after the final element to close a range at the end.
+0 1 2 3 4
+14|0 3 0 0 -3 0|Start +3 at index 1. Cancel it at 4.
+24|0 3 2 0 -3 -2|Add 2 at index 2 and subtract it at the spare boundary 5.
+01234|0 3 5 5 2|Accumulate the changes. The overlap gets both additions.
+
+SWEEP Time Active
+When are the most meetings active for [1,4), [2,5) and [4,6)?
+active += starts[t] − ends[t]
+For half-open intervals, a meeting ending at t frees its room at t.
+1 2 4 5 6
+0|1|One meeting starts.
+1|2|The second starts before the first ends. Peak usage reaches 2.
+2|2|At 4 one ends and another begins. The net change is zero.
+34|1 0|The remaining meetings end. Two rooms suffice.
+
+HCNT Values Sum/count
+How many contiguous ranges sum to 2?
+answer += freq[prefix − k]    then freq[prefix] += 1
+Seed frequency 1 for the empty prefix. Looking up before inserting avoids empty ranges when k is zero.
+1 1 0 2
+0|1 0|The running sum is 1. There is no earlier −1.
+1|2 1|Match the empty prefix of sum 0. Count [1,1].
+2|2 2|Appending zero creates another match. Sum 2 has now occurred twice.
+3|4 4|Both earlier 2s match. Add [0,2] and [2] for four total.
+
+HMOD Values Remainders
+Count ranges whose sum is divisible by 3.
+same prefix remainder → difference divisible by 3
+Normalize negative remainders consistently before using them as keys.
+2 1 3
+-|0|Start with remainder 0 for the empty prefix.
+0|0 2|Sum 2 introduces a new remainder.
+1|0 2 0|Sum 3 matches the first zero. Count one range.
+2|0 2 0 0|Sum 6 matches both earlier zeros. Three ranges qualify.
+
+HLEN Values Longest
+Find the longest range totaling 3.
+length = endBoundary − first[prefix − 3]
+Keep the earliest occurrence for longest ranges. For shortest ranges, keep the latest valid occurrence.
+1 -1 3 0
+0|0|Record sum 0 at boundary 0 and sum 1 at boundary 1.
+1|0|Sum 0 returns at boundary 2. Keep its earlier index.
+2|3|At boundary 3, subtract the first zero boundary to get length 3.
+3|4|The final zero preserves the total. The full range has length 4.
+
+MASK Letters Odd_mask bits
+Find the longest substring with every letter appearing an even number of times.
+mask ^= 1 << letter    repeated mask → even counts between
+Record mask 0 before the string so a balanced prefix can win.
+a b b a
+0|01|Toggle a on. Only a has odd count.
+1|11|Toggle b on. Both counts are odd.
+2|01|The second b restores mask 01. The middle pair has even counts.
+3|00|Return to the empty mask. All four letters qualify.
+
+WIN Values Window_sum
+Find the shortest nonempty interval with sum at least 7.
+While sum ≥ target, record length and remove the leftmost item.
+Negative values can make shrinking increase the sum. This simple window relies on nonnegative data.
+2 3 1 4 3
+012|6|The first three values fall short.
+0123|10|Add 4. A length-four window works.
+123|8|Remove 2 and keep a valid length-three window.
+23|5|Remove 3. The window now falls short.
+34|7|Add the final 3 and drop 1. The pair 4, 3 is optimal.
+
+SORT Values Distance
+What is the total absolute distance to 4?
+left = i × x − pre[i]    right = total − pre[i] − (n − i) × x
+Sort before splitting. Every difference on each side must have a known sign.
+1 2 4 8
+01|3|The two smaller numbers sum to 3.
+2|8−3=5|Raise both to 4 for a cost of 5.
+3|4|Lower 8 to 4 for another 4.
+0123|9|Add the two sides. The total distance is 9.
+
+MONO Values Deque
+Find the shortest subarray with sum at least 3, allowing negative numbers.
+Pop valid starts at the front and dominated prefixes at the back.
+A later, smaller prefix gives a larger future sum over a shorter range.
+2 -1 3
+0|0:0 1:2|Store boundary and prefix sum. The empty prefix starts the deque.
+1|0:0 2:1|Boundary 2 has a smaller sum than boundary 1. Drop boundary 1.
+012|2:1|Prefix 4 minus 0 meets the target in three items. Remove that start.
+2|∅|Prefix 4 minus 1 also works in one item. The last 3 alone is optimal.
+
+ADV Tree Path_sums tree
+Count downward paths totaling 4 by carrying prefix counts through a tree.
+matches at node = pathFrequency[currentSum − 4]
+Decrement the prefix on return. A left-branch sum cannot start a path in the right branch.
+1 3 4 1
+0|0 1|The active prefix sums are 0 and 1.
+1|0 1 4|Sum 4 pairs with 0. Count 1 → 3.
+3|0 1 4 5|Sum 5 pairs with 1. Count 3 → 1.
+2|0 1 5|Backtrack before visiting 4. The single 4 gives the third match.

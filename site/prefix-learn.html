@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prefix sum basics</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Learn · Prefix sums</title>
 <style>
 /*
 DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
@@ -41,6 +39,9 @@ a{color:var(--coText)}
 .tabs a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:3px 10px;border-radius:5px}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.lesson-link{font-size:13px;font-weight:500;color:var(--coText);text-decoration:none;width:fit-content;margin-block:4px}
+.lesson-link:hover{text-decoration:underline}
+@media(max-width:450px){.top .wrap{gap:4px}.tabs a{padding:3px 6px;font-size:12px}.top .theme{padding:0 6px}.top .logo{display:none}.top .brand{font-size:13px}}
 @media(max-width:600px){.top .sep,.top .here{display:none}.tabs{margin-left:4px}}
 .theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
 .theme:hover{color:var(--ink);background:var(--hover)}
@@ -203,15 +204,112 @@ background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:bord
 .topic h2{font-size:17px;letter-spacing:-.015em}
 .topic p{color:var(--mute);margin:6px 0 14px;font-size:13.5px;line-height:1.5}
 .topic .foot{margin:auto 0 0;display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
-.topic .foot span{flex:1}
+.topic .foot span{flex:1;text-wrap:balance}
 .rml{position:relative;z-index:1;color:var(--mute);text-decoration:none;padding:3px 9px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-weight:500}
 .rml:hover{color:var(--ink);border-color:var(--co)}
 .dots{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden;margin-bottom:12px}
 .dots i{display:block;height:100%;border-radius:2px}
 .hero.home-hero{padding-bottom:36px}
 main.home{padding-top:0}
-a.solve{display:inline-flex;align-items:center;text-decoration:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<style>.course{display:grid;grid-template-columns:260px minmax(0,760px);justify-content:space-between;gap:clamp(24px,5vw,72px);padding:0 24px 60px}
+.course aside{position:sticky;top:56px;max-height:calc(100dvh - 56px);overflow:auto;padding:32px 12px 32px 0;scrollbar-width:thin;align-self:start}
+#browse{display:none}
+#syllabus h2{font-size:12px;line-height:1.45;font-weight:600;color:var(--mute);margin:24px 10px 6px}
+#syllabus h2:first-child{margin-top:0}
+#syllabus a{display:block;padding:7px 10px;font-size:13.5px;line-height:1.4;text-decoration:none;color:var(--ink2);border-radius:7px}
+#syllabus a:hover{background:var(--hover)}
+#syllabus a[aria-current]{background:var(--coSoft);color:var(--coText);font-weight:600}
+#lesson{padding-top:36px}
+#lesson h1{font:600 clamp(27px,3.6vw,40px)/1.14 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:8px 0 14px;outline:none;text-wrap:balance}
+#lesson h2{font-size:20px;line-height:1.35;letter-spacing:-.02em}
+#lesson p{margin:0;color:var(--ink2);line-height:1.7}
+#lesson #stage{font-size:13px;font-weight:500;color:var(--coText)}
+#lesson #idea{font-size:16px;max-width:68ch}
+#lesson a{font-size:14px;text-underline-offset:3px}
+.demo{margin:26px 0 32px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);overflow:hidden}
+.demo #question{font-size:16px;letter-spacing:-.01em;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--raise);line-height:1.5}
+.board{padding:26px 18px;display:grid;gap:22px;background:radial-gradient(ellipse at 50% 10%,var(--coSoft),transparent 80%)}
+.lane{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center}
+.lane>span{font-size:13px;color:var(--mute);text-align:right;overflow-wrap:anywhere}
+#sourceRow,#stateRow{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;min-height:48px}
+#sourceRow.matrix,#stateRow.matrix{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,52px));justify-content:center}
+.token{font:500 15px/1.3 "JetBrains Mono",ui-monospace,Menlo,monospace;display:grid;place-items:center;min-width:40px;min-height:40px;padding:7px 9px;color:var(--ink2);background:var(--bg);border:1px solid var(--line2);border-radius:7px;overflow-wrap:anywhere;position:relative}
+.token.on{color:light-dark(#233ba3,#d3e3ff);border-color:light-dark(#7585e3,#768ee8);background:light-dark(#e1e8ff,#213869)}
+.token.empty:not(.on){border-style:dashed;color:var(--faint);background:transparent}
+.token.changed{background:light-dark(#cdf5e7,#133b34);color:light-dark(#126348,#9af5d5);border-color:light-dark(#51ae95,#42aa8d)}
+.chain .token+.token{margin-left:19px}
+.chain .token+.token::before{content:"→";position:absolute;left:-21px;color:var(--mute)}
+#stateRow.stack{border-left:2px solid var(--mute);justify-content:flex-start;padding:0 9px}
+#stateRow.stack::after{content:"top";color:var(--mute);font-size:12px;margin-left:4px}
+.bits .token{min-width:30px;padding-inline:4px;border-radius:4px}
+#sourceRow.bars{align-items:end;gap:3px}
+.bars .token{width:16%;max-width:56px;min-height:0;height:calc(var(--height) * 26px);border-radius:5px 5px 0 0;padding:2px;align-content:start}
+.bars .token.on{background:light-dark(#d6e0ff,#304f91)}
+#sourceRow.bars .zero{height:auto;background:none;border:none;border-bottom:2px dashed currentColor}
+.board svg{display:block;width:100%;max-width:420px;overflow:visible}
+.board svg .edge{stroke:light-dark(#8390a8,#e0e9ff);stroke-width:1.35;fill:none}
+.board svg .node{fill:light-dark(#eff4ff,#152b4e);stroke:light-dark(#95a6c1,#45618c);stroke-width:1.4}
+.board svg .on{fill:light-dark(#d9e4ff,#304f91);stroke:light-dark(#3653ad,#a9c6ff);stroke-width:2.5}
+.board svg text{font:500 15px ui-monospace,Menlo,monospace;fill:light-dark(#223765,#d9e8ff);text-anchor:middle;dominant-baseline:central}
+.board svg .weight{font-size:13px;fill:var(--ink2);stroke:var(--panel);stroke-width:6px;paint-order:stroke}
+.explanation{border-top:1px solid var(--line);padding:16px 20px 10px;display:flex;gap:16px;align-items:baseline;min-height:80px;color:var(--ink2);line-height:1.55}
+#stepCount{color:var(--coText);white-space:nowrap;font:500 13px ui-monospace,Menlo,monospace}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 20px 18px}
+.player button:disabled{cursor:default;opacity:.45}
+#play{min-width:72px}
+#scrub{accent-color:var(--co);flex:1 1 120px;margin:0 0 0 8px;cursor:pointer}
+.notes h2{margin:0 0 10px}
+#rule{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--co);padding:14px 16px;background:var(--coSoft);border-radius:0 8px 8px 0;font:14px/1.65 "JetBrains Mono",ui-monospace,Menlo,monospace;margin:16px 0}
+#lesson .pitfall strong{color:light-dark(#925d0d,#f1c374);margin-right:5px;font-weight:600}
+#example{margin-top:18px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+#example summary{font-size:14px;font-weight:500;align-items:center;gap:10px}
+#example summary::before{content:"▸";color:var(--coText)}
+#example[open] summary::before{content:"▾"}
+#example pre{overflow:auto;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0;padding:16px}
+#depends{margin-top:12px;color:var(--mute);font-size:14px}
+.drills{margin-top:30px}
+.drills>div:first-child,.neighbors{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.drill-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+#lesson .solve{display:inline-flex;align-items:center;text-decoration:none;font-size:13px}
+.neighbors{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.neighbors a{max-width:48%;text-decoration:none}
+.neighbors a:last-child{margin-left:auto;text-align:right}
+.neighbors a:hover{text-decoration:underline}
+#basics .band{padding-inline:0}
+#basics .hero{padding-top:36px}
+#basics .hero h1{font-size:clamp(32px,4vw,44px)}
+#basics .hero::before{height:240px}
+@media(prefers-reduced-motion:no-preference){
+  .token,.board svg .node{transition:background-color .2s,border-color .2s,fill .2s,stroke .2s}
+  .token.changed{animation:arrive .26s ease-out}
+  @keyframes arrive{from{transform:translateY(-4px);opacity:.6}}
+}
+@media(max-width:920px){
+  .course{display:block;max-width:800px;padding-inline:16px}
+  .course aside{position:relative;top:0;max-height:none;overflow:visible;padding:18px 0 0}
+  #browse{display:block;max-width:100%;height:auto;min-height:36px;padding-block:7px;text-align:left}
+  #browse::after{content:" ▾"}
+  #browse[aria-expanded=false]+nav{display:none}
+  #syllabus{padding:14px 8px;border:1px solid var(--line);background:var(--panel);max-height:60dvh;overflow:auto;border-radius:10px;margin-top:8px}
+  #lesson,#basics .hero{padding-top:22px}
+}
+@media(max-width:610px){
+  .board{padding:18px 10px;gap:18px}
+  .lane{grid-template-columns:minmax(0,1fr);gap:6px}
+  .lane>span{text-align:center}
+  .token{min-width:26px;min-height:34px;font-size:13px;padding:6px}
+  .explanation{display:grid;gap:6px;padding:14px;min-height:114px}
+  .player{padding:8px 12px 16px;gap:6px}
+  .player .run{flex:1;padding:0 7px}
+  #scrub{margin:8px 0 0;flex-basis:100%}
+  .demo #question{padding:14px}
+  #lesson .drills a{font-size:13px}
+  .drill-box td.go{padding-right:6px}
+  #lesson .solve{padding:0 7px}
+  #lesson .drills td.id{display:none}
+  .board svg{max-width:360px}
+}
 </style>
 <script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -221,7 +319,10 @@ a.solve{display:inline-flex;align-items:center;text-decoration:none}
 <nav class="tabs" aria-label="View"><a href="prefix.html">Problems</a><a href="prefix-roadmap.html">Roadmap</a><a href="prefix-learn.html" aria-current="page">Learn</a></nav>
 <button class="theme" id="theme" type="button">Light</button>
 </div></nav>
-<!-- Article body for prefix-learn.html. build.py wraps it in the page shell (head, top bar, theme). -->
+<div class="course wrap">
+<aside><button id="browse" class="run" aria-controls="syllabus" aria-expanded="false">Browse patterns</button>
+<nav id="syllabus" aria-label="Prefix sums lessons"><a href="#basics">Prefix sum basics</a><h2>Basics</h2><a href="#lesson-RUN">Running sums</a><a href="#lesson-PRESUF">Prefix and suffix arrays</a><a href="#lesson-RANGE">Range queries in O(1)</a><h2>More dimensions and updates</h2><a href="#lesson-GRID">2-D prefix sums</a><a href="#lesson-DIFF">Difference arrays</a><a href="#lesson-SWEEP">Sweep line over events</a><h2>Prefix sums with a hash map</h2><a href="#lesson-HCNT">Prefix sums + hash map: count subarrays</a><a href="#lesson-HMOD">Prefix remainders mod k</a><a href="#lesson-HLEN">Prefix sums + hash map: longest or shortest</a><a href="#lesson-MASK">XOR and parity-mask prefixes</a><h2>Prefix sums inside other techniques</h2><a href="#lesson-WIN">Binary search &amp; sliding window on prefix sums</a><a href="#lesson-SORT">Sorted values &amp; sums of distances</a><a href="#lesson-MONO">Prefix sums with a monotonic stack or deque</a><a href="#lesson-ADV">Advanced combinations</a></nav></aside>
+<div class="reading"><div id="basics"><!-- Article body for prefix-learn.html. build.py wraps it in the page shell (head, top bar, theme). -->
 <style>
 .art{max-width:720px}
 .art h2{font-size:24px;letter-spacing:-.02em;margin:56px 0 12px;scroll-margin-top:80px}
@@ -381,7 +482,8 @@ a.solve{display:inline-flex;align-items:center;text-decoration:none}
 <h2 id="practice">Practice</h2>
 <p>These cover Levels 1 to 3 of the <a href="prefix-roadmap.html">prefix sum roadmap</a>, in order. Each one opens in the editor on the problems page, and ticking one off here ticks it there too.</p>
 <div class="practice"><table><caption class="sr">Practice problems</caption><tbody id="prac"></tbody></table></div>
-<p>Next, Level 7 adds a hash map: <a href="prefix.html#p-560">Subarray Sum Equals K</a> asks how many ranges sum to k, using the same <code>pre[r + 1] − pre[l]</code> idea in reverse.</p>
+<p>Level 7 <a href="#lesson-HCNT">adds a hash map</a>. In <a href="prefix.html#p-560">Subarray Sum Equals K</a> you count how many ranges sum to k by using the same <code>pre[r + 1] − pre[l]</code> idea in reverse.</p>
+<nav class="neighbors" aria-label="Adjacent lessons"><a href="#lesson-RUN">Running sums →</a></nav>
 </div></main>
 
 <script>
@@ -424,6 +526,8 @@ function player(root,last,render){
   let k=0,t=null;const play=$("[data-act=play]",root),stepn=$(".stepn",root);
   const go=v=>{k=Math.max(0,Math.min(last,v));render(k);stepn.textContent=`Step ${k} of ${last}`};
   const stop=()=>{clearInterval(t);t=null;play.textContent="Play"};
+  window.addEventListener("hashchange",stop);
+  window.addEventListener("pagehide",stop);
   root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a)return;
     if(a==="play"){if(t){stop();return}if(k>=last)go(0);play.textContent="Pause";t=setInterval(()=>{if(k>=last)stop();else go(k+1)},RM.matches?1600:1100)}
     else{stop();go(a==="step"?k+1:a==="back"?k-1:0)}});
@@ -498,10 +602,281 @@ function player(root,last,render){
 }
 }
 </script>
-
+</div><main id="lesson" hidden>
+  <header>
+    <p id="stage"></p>
+    <h1 id="topic" tabindex="-1"></h1>
+    <p id="idea"></p>
+  </header>
+  <section class="demo" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <div class="board">
+      <div class="lane"><span id="sourceLabel"></span><div id="sourceRow"></div></div>
+      <div class="lane"><span id="stateLabel"></span><div id="stateRow"></div></div>
+    </div>
+    <div class="explanation" aria-live="polite" aria-atomic="true">
+      <span id="stepCount"></span><span id="caption"></span>
+    </div>
+    <div class="player">
+      <button class="run" id="back">Back</button><button class="run" id="step">Step</button>
+      <button class="run pri" id="play">Play</button><button class="run" id="reset">Reset</button>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Walkthrough step">
+    </div>
+  </section>
+  <section class="notes">
+    <h2>How it works</h2>
+    <p id="reason"></p>
+    <pre id="rule"></pre>
+    <p class="pitfall"><strong>Watch for</strong> <span id="mistake"></span></p>
+    <details id="example" hidden>
+      <summary>Python example</summary>
+      <pre><code id="snippet"></code></pre>
+    </details>
+    <div id="depends"></div>
+  </section>
+  <section class="drills">
+    <div><h2>Practice</h2><a id="allProblems">All problems ↗</a></div>
+    <div class="drill-box"><table aria-label="Practice problems"><tbody id="exercises"></tbody></table></div>
+  </section>
+  <nav class="neighbors" aria-label="Adjacent lessons"><a id="previous"></a><a id="nextLesson"></a></nav>
+</main>
+</div>
+</div>
 <script>{const thb=document.getElementById("theme");
 const curT=()=>document.documentElement.dataset.theme||"dark";
 const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
 thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()})}</script>
-</body>
-</html>
+<script>{
+const lessons={"RUN": {"question": "Build the sum before each boundary of this array.", "rule": "pre[i + 1] = pre[i] + nums[i]", "pitfall": "An array of n values has n + 1 boundaries. Include the empty prefix.", "inputs": ["3", "-2", "4", "1"], "source": "Values", "state": "Prefix", "kind": "strip", "edges": [], "frames": [{"active": [], "cells": ["0", "·", "·", "·", "·"], "caption": "The boundary before the first item has total zero."}, {"active": [0], "cells": ["0", "3", "·", "·", "·"], "caption": "Add 3 to the previous total."}, {"active": [1], "cells": ["0", "3", "1", "·", "·"], "caption": "Adding −2 reduces the running sum to 1."}, {"active": [2, 3], "cells": ["0", "3", "1", "5", "6"], "caption": "Adding 4 and then 1 gives 5 and 6. The last entry is the total."}], "example": "def prefix_sums(nums):\n    pre = [0]\n    for x in nums:\n        pre.append(pre[-1] + x)\n    return pre\n\n\nassert prefix_sums([3, -2, 4, 1]) == [0, 3, 1, 5, 6]", "title": "Running sums", "idea": "Keep one running total as you scan: each prefix sum is the previous one plus the current item.", "stage": "Basics", "why": "Each prefix sum is the previous one plus the current item. Everything else builds on this.", "deps": [], "practice": [[724, "Find Pivot Index", "E"], [1480, "Running Sum of 1d Array", "E"], [1413, "Minimum Value to Get Positive Step by Step Sum", "E"]]}, "PRESUF": {"question": "Where do the sums strictly to the left and right match?", "rule": "right = total − left − nums[i]", "pitfall": "Compare before adding the current value to the running left sum.", "inputs": ["2", "1", "3", "3"], "source": "Values", "state": "Left/right", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0", "7"], "caption": "The total is 9. Excluding 2 leaves 7 on the right."}, {"active": [1], "cells": ["2", "6"], "caption": "Move 2 into the left sum and exclude 1."}, {"active": [2], "cells": ["3", "3"], "caption": "At index 2 the sides both sum to 3. Return index 2."}], "title": "Prefix and suffix arrays", "idea": "Precompute an answer for every prefix and every suffix, then combine left[i] with right[i + 1] at each split point.", "stage": "Basics", "why": "Precompute an answer for every prefix and every suffix, then combine them at each split point.", "deps": ["RUN"], "practice": [[238, "Product of Array Except Self", "M"], [1422, "Maximum Score After Splitting a String", "E"], [2873, "Maximum Value of an Ordered Triplet I", "E"]]}, "RANGE": {"question": "Find the inclusive sum from index 1 through index 3.", "rule": "sum(l,r) = pre[r + 1] − pre[l]", "pitfall": "The boundary after the last included item has index r + 1.", "inputs": ["3", "1", "4", "1", "5"], "source": "Values", "state": "Prefix", "kind": "strip", "edges": [], "frames": [{"active": [0, 1, 2, 3, 4], "cells": ["0", "3", "4", "8", "9", "14"], "caption": "Build one running total per boundary."}, {"active": [0, 1, 2, 3], "cells": ["pre[4]=9"], "caption": "The first four numbers include every desired element."}, {"active": [0], "cells": ["pre[1]=3"], "caption": "The unwanted prefix is just the first number."}, {"active": [1, 2, 3], "cells": ["9−3=6"], "caption": "Subtract the shared part. The selected 1, 4 and 1 sum to 6."}], "title": "Range queries in O(1)", "idea": "Store prefix sums (or prefix counts per value) once; the sum of a[l..r] is pre[r + 1] - pre[l].", "stage": "Basics", "why": "Store prefix sums once and any range sum is a subtraction: pre[r + 1] - pre[l].", "deps": ["RUN"], "practice": [[303, "Range Sum Query - Immutable", "E"], [1352, "Product of the Last K Numbers", "M"], [1744, "Can You Eat Your Favorite Candy on Your Favorite Day?", "M"]]}, "GRID": {"question": "Build a rectangle sum table. What is the sum of the right column?", "rule": "P[r,c] = x + above + left − diagonal", "pitfall": "The top-left overlap appears in both additions. Remove it once.", "inputs": ["1", "2", "3", "4"], "source": "Values", "state": "Prefix", "kind": "grid", "edges": [], "frames": [{"active": [0, 1, 2], "cells": ["1", "3", "4", "·"], "caption": "Fill the top row and left column with running sums."}, {"active": [1, 2, 3], "cells": ["1", "3", "4", "10"], "caption": "The corner is 4 + 3 + 4 − 1 = 10."}, {"active": [1, 3], "cells": ["10−4=6"], "caption": "Remove the left column’s total of 4 to keep 2 + 4."}], "title": "2-D prefix sums", "idea": "pre[i][j] holds the sum of the rectangle above and left of (i, j); any rectangle is four lookups by inclusion-exclusion.", "stage": "More dimensions and updates", "why": "Prefix sums in two dimensions: any rectangle is four lookups.", "deps": ["RANGE"], "practice": [[304, "Range Sum Query 2D - Immutable", "M"], [1314, "Matrix Block Sum", "M"], [1292, "Maximum Side Length of a Square with Sum Less than or Equal to Threshold", "M"]]}, "DIFF": {"question": "Add 3 to indices 1 through 3 and 2 to indices 2 through 4.", "rule": "diff[l] += x    diff[r + 1] −= x", "pitfall": "Allocate a spare slot after the final element to close a range at the end.", "inputs": ["0", "1", "2", "3", "4"], "source": "Index", "state": "Changes", "kind": "strip", "edges": [], "frames": [{"active": [1, 4], "cells": ["0", "3", "0", "0", "-3", "0"], "caption": "Start +3 at index 1. Cancel it at 4."}, {"active": [2, 4], "cells": ["0", "3", "2", "0", "-3", "-2"], "caption": "Add 2 at index 2 and subtract it at the spare boundary 5."}, {"active": [0, 1, 2, 3, 4], "cells": ["0", "3", "5", "5", "2"], "caption": "Accumulate the changes. The overlap gets both additions."}], "title": "Difference arrays", "idea": "For a range update, add at the start and subtract just past the end; one prefix sum at the end applies every update.", "stage": "More dimensions and updates", "why": "The reverse of a prefix sum: mark the edges of each range update, then one prefix sum applies them all.", "deps": ["RANGE"], "practice": [[370, "Range Addition", "M"], [1094, "Car Pooling", "M"], [1109, "Corporate Flight Bookings", "M"]]}, "SWEEP": {"question": "When are the most meetings active for [1,4), [2,5) and [4,6)?", "rule": "active += starts[t] − ends[t]", "pitfall": "For half-open intervals, a meeting ending at t frees its room at t.", "inputs": ["1", "2", "4", "5", "6"], "source": "Time", "state": "Active", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["1"], "caption": "One meeting starts."}, {"active": [1], "cells": ["2"], "caption": "The second starts before the first ends. Peak usage reaches 2."}, {"active": [2], "cells": ["2"], "caption": "At 4 one ends and another begins. The net change is zero."}, {"active": [3, 4], "cells": ["1", "0"], "caption": "The remaining meetings end. Two rooms suffice."}], "title": "Sweep line over events", "idea": "Turn intervals into +1 / -1 events at their endpoints, sort the coordinates, and sweep while keeping a running count.", "stage": "More dimensions and updates", "why": "Intervals become +1 and -1 events; sort them and sweep, keeping a running count.", "deps": ["DIFF"], "practice": [[253, "Meeting Rooms II", "M"], [732, "My Calendar III", "H"], [731, "My Calendar II", "M"]]}, "HCNT": {"question": "How many contiguous ranges sum to 2?", "rule": "answer += freq[prefix − k]    then freq[prefix] += 1", "pitfall": "Seed frequency 1 for the empty prefix. Looking up before inserting avoids empty ranges when k is zero.", "inputs": ["1", "1", "0", "2"], "source": "Values", "state": "Sum/count", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["1", "0"], "caption": "The running sum is 1. There is no earlier −1."}, {"active": [1], "cells": ["2", "1"], "caption": "Match the empty prefix of sum 0. Count [1,1]."}, {"active": [2], "cells": ["2", "2"], "caption": "Appending zero creates another match. Sum 2 has now occurred twice."}, {"active": [3], "cells": ["4", "4"], "caption": "Both earlier 2s match. Add [0,2] and [2] for four total."}], "example": "def count_ranges(nums, target):\n    freq = {0: 1}\n    total = count = 0\n    for x in nums:\n        total += x\n        count += freq.get(total - target, 0)\n        freq[total] = freq.get(total, 0) + 1\n    return count\n\n\nassert count_ranges([1, 1, 0, 2], 2) == 4\nassert count_ranges([0, 0], 0) == 3", "title": "Prefix sums + hash map: count subarrays", "idea": "A subarray sums to k when two prefix sums differ by k: count earlier prefix sums equal to pre - k in a hash map.", "stage": "Prefix sums with a hash map", "why": "A subarray sums to k when two prefix sums differ by k: count earlier prefixes equal to pre - k.", "deps": ["RANGE"], "practice": [[560, "Subarray Sum Equals K", "M"], [930, "Binary Subarrays With Sum", "M"], [1248, "Count Number of Nice Subarrays", "M"]]}, "HMOD": {"question": "Count ranges whose sum is divisible by 3.", "rule": "same prefix remainder → difference divisible by 3", "pitfall": "Normalize negative remainders consistently before using them as keys.", "inputs": ["2", "1", "3"], "source": "Values", "state": "Remainders", "kind": "strip", "edges": [], "frames": [{"active": [], "cells": ["0"], "caption": "Start with remainder 0 for the empty prefix."}, {"active": [0], "cells": ["0", "2"], "caption": "Sum 2 introduces a new remainder."}, {"active": [1], "cells": ["0", "2", "0"], "caption": "Sum 3 matches the first zero. Count one range."}, {"active": [2], "cells": ["0", "2", "0", "0"], "caption": "Sum 6 matches both earlier zeros. Three ranges qualify."}], "title": "Prefix remainders mod k", "idea": "A subarray sum is divisible by k when two prefix sums leave the same remainder: hash the remainders.", "stage": "Prefix sums with a hash map", "why": "Divisible by k means two prefixes share a remainder. Hash remainders instead of sums.", "deps": ["HCNT"], "practice": [[523, "Continuous Subarray Sum", "M"], [974, "Subarray Sums Divisible by K", "M"], [1590, "Make Sum Divisible by P", "M"]]}, "HLEN": {"question": "Find the longest range totaling 3.", "rule": "length = endBoundary − first[prefix − 3]", "pitfall": "Keep the earliest occurrence for longest ranges. For shortest ranges, keep the latest valid occurrence.", "inputs": ["1", "-1", "3", "0"], "source": "Values", "state": "Longest", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0"], "caption": "Record sum 0 at boundary 0 and sum 1 at boundary 1."}, {"active": [1], "cells": ["0"], "caption": "Sum 0 returns at boundary 2. Keep its earlier index."}, {"active": [2], "cells": ["3"], "caption": "At boundary 3, subtract the first zero boundary to get length 3."}, {"active": [3], "cells": ["4"], "caption": "The final zero preserves the total. The full range has length 4."}], "example": "def longest_range(nums, target):\n    first = {0: 0}\n    total = best = 0\n    for end, x in enumerate(nums, start=1):\n        total += x\n        if total - target in first:\n            best = max(best, end - first[total - target])\n        first.setdefault(total, end)\n    return best\n\n\nassert longest_range([1, -1, 3, 0], 3) == 4", "title": "Prefix sums + hash map: longest or shortest", "idea": "Store the first (or last) index of each prefix value; the distance to it gives the longest (or shortest) subarray.", "stage": "Prefix sums with a hash map", "why": "For a fixed sum, keep the earliest index of each prefix for the longest range, or its latest index for the shortest.", "deps": ["HCNT"], "practice": [[525, "Contiguous Array", "M"], [325, "Maximum Size Subarray Sum Equals k", "M"], [1124, "Longest Well-Performing Interval", "M"]]}, "MASK": {"question": "Find the longest substring with every letter appearing an even number of times.", "rule": "mask ^= 1 \u003c\u003c letter    repeated mask → even counts between", "pitfall": "Record mask 0 before the string so a balanced prefix can win.", "inputs": ["a", "b", "b", "a"], "source": "Letters", "state": "Odd_mask", "kind": "bits", "edges": [], "frames": [{"active": [0], "cells": ["01"], "caption": "Toggle a on. Only a has odd count."}, {"active": [1], "cells": ["11"], "caption": "Toggle b on. Both counts are odd."}, {"active": [2], "cells": ["01"], "caption": "The second b restores mask 01. The middle pair has even counts."}, {"active": [3], "cells": ["00"], "caption": "Return to the empty mask. All four letters qualify."}], "title": "XOR and parity-mask prefixes", "idea": "Prefix XOR, or a bitmask of letter parities: a substring is balanced when two prefixes share a mask, or differ in one bit.", "stage": "Prefix sums with a hash map", "why": "Prefix XOR, or a bitmask of letter parities, hashed the same way.", "deps": ["HCNT", "HLEN"], "practice": [[1310, "XOR Queries of a Subarray", "M"], [1371, "Find the Longest Substring Containing Vowels in Even Counts", "M"], [1177, "Can Make Palindrome from Substring", "M"]]}, "WIN": {"question": "Find the shortest nonempty interval with sum at least 7.", "rule": "While sum ≥ target, record length and remove the leftmost item.", "pitfall": "Negative values can make shrinking increase the sum. This simple window relies on nonnegative data.", "inputs": ["2", "3", "1", "4", "3"], "source": "Values", "state": "Window_sum", "kind": "strip", "edges": [], "frames": [{"active": [0, 1, 2], "cells": ["6"], "caption": "The first three values fall short."}, {"active": [0, 1, 2, 3], "cells": ["10"], "caption": "Add 4. A length-four window works."}, {"active": [1, 2, 3], "cells": ["8"], "caption": "Remove 2 and keep a valid length-three window."}, {"active": [2, 3], "cells": ["5"], "caption": "Remove 3. The window now falls short."}, {"active": [3, 4], "cells": ["7"], "caption": "Add the final 3 and drop 1. The pair 4, 3 is optimal."}], "title": "Binary search & sliding window on prefix sums", "idea": "With non-negative values prefix sums only grow, so binary search or a two-pointer window finds the subarray bounds.", "stage": "Prefix sums inside other techniques", "why": "With non-negative values prefix sums only grow, so binary search or a sliding window finds the boundary.", "deps": ["RANGE"], "practice": [[209, "Minimum Size Subarray Sum", "M"], [713, "Subarray Product Less Than K", "M"], [3364, "Minimum Positive Sum Subarray", "E"]]}, "SORT": {"question": "What is the total absolute distance to 4?", "rule": "left = i × x − pre[i]    right = total − pre[i] − (n − i) × x", "pitfall": "Sort before splitting. Every difference on each side must have a known sign.", "inputs": ["1", "2", "4", "8"], "source": "Values", "state": "Distance", "kind": "strip", "edges": [], "frames": [{"active": [0, 1], "cells": ["3"], "caption": "The two smaller numbers sum to 3."}, {"active": [2], "cells": ["8−3=5"], "caption": "Raise both to 4 for a cost of 5."}, {"active": [3], "cells": ["4"], "caption": "Lower 8 to 4 for another 4."}, {"active": [0, 1, 2, 3], "cells": ["9"], "caption": "Add the two sides. The total distance is 9."}], "title": "Sorted values & sums of distances", "idea": "Sort first; then the cost to move every value to a target splits into a prefix part and a suffix part.", "stage": "Prefix sums inside other techniques", "why": "Sort first, then the cost of moving everything to a target splits into a prefix part and a suffix part.", "deps": ["PRESUF", "WIN"], "practice": [[1685, "Sum of Absolute Differences in a Sorted Array", "M"], [2615, "Sum of Distances", "M"], [2389, "Longest Subsequence With Limited Sum", "E"]]}, "MONO": {"question": "Find the shortest subarray with sum at least 3, allowing negative numbers.", "rule": "Pop valid starts at the front and dominated prefixes at the back.", "pitfall": "A later, smaller prefix gives a larger future sum over a shorter range.", "inputs": ["2", "-1", "3"], "source": "Values", "state": "Deque", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0:0", "1:2"], "caption": "Store boundary and prefix sum. The empty prefix starts the deque."}, {"active": [1], "cells": ["0:0", "2:1"], "caption": "Boundary 2 has a smaller sum than boundary 1. Drop boundary 1."}, {"active": [0, 1, 2], "cells": ["2:1"], "caption": "Prefix 4 minus 0 meets the target in three items. Remove that start."}, {"active": [2], "cells": ["∅"], "caption": "Prefix 4 minus 1 also works in one item. The last 3 alone is optimal."}], "title": "Prefix sums with a monotonic stack or deque", "idea": "Pair prefix sums with a monotonic stack (how far each element is the minimum) or a deque (best earlier prefix).", "stage": "Prefix sums inside other techniques", "why": "Pair prefix sums with a monotonic stack or deque.", "deps": ["WIN"], "practice": [[1856, "Maximum Subarray Min-Product", "M"], [862, "Shortest Subarray with Sum at Least K", "H"], [2281, "Sum of Total Strength of Wizards", "H"]]}, "ADV": {"question": "Count downward paths totaling 4 by carrying prefix counts through a tree.", "rule": "matches at node = pathFrequency[currentSum − 4]", "pitfall": "Decrement the prefix on return. A left-branch sum cannot start a path in the right branch.", "inputs": ["1", "3", "4", "1"], "source": "Tree", "state": "Path_sums", "kind": "tree", "edges": [], "frames": [{"active": [0], "cells": ["0", "1"], "caption": "The active prefix sums are 0 and 1."}, {"active": [1], "cells": ["0", "1", "4"], "caption": "Sum 4 pairs with 0. Count 1 → 3."}, {"active": [3], "cells": ["0", "1", "4", "5"], "caption": "Sum 5 pairs with 1. Count 3 → 1."}, {"active": [2], "cells": ["0", "1", "5"], "caption": "Backtrack before visiting 4. The single 4 gives the third match."}], "title": "Advanced combinations", "idea": "Prefix sums inside a bigger technique: union-find, segment trees, sqrt decomposition, tree paths or number theory.", "stage": "Prefix sums inside other techniques", "why": "Prefix sums alongside union-find, segment trees or tree traversals. Save these for last.", "deps": ["MONO", "HCNT"], "practice": [[2505, "Bitwise OR of All Subsequence Sums", "M"], [3015, "Count the Number of Houses at a Certain Distance I", "M"], [3494, "Find the Minimum Amount of Time to Brew Potions", "M"]]}};
+const practicePage="prefix.html";
+const el=id=>document.getElementById(id);
+const links=[...el("syllabus").querySelectorAll("a")];
+const label=text=>text.replaceAll("_"," ");
+let lesson, position=0, timer=null;
+
+function drawNodes(){
+  const {kind, inputs}=lesson;
+  const tree=kind==="tree";
+  const height=tree&&inputs.length>3?196:152;
+  const points=inputs.map((_,i)=>{
+    if(tree){
+      const level=Math.floor(Math.log2(i+1)),count=2**level;
+      return [360*(i+1.5-count)/count,24+level*(height-48)/Math.floor(Math.log2(inputs.length))];
+    }
+    const angle=2*Math.PI*i/inputs.length;
+    return [180-135*Math.cos(angle),height/2-52*Math.sin(angle)];
+  });
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 360 "+height);
+  svg.setAttribute("role","img");
+  function add(tag,attrs,text){
+    const item=document.createElementNS(svg.namespaceURI,tag);
+    for(const [key,value] of Object.entries(attrs))item.setAttribute(key,value);
+    if(text!==undefined)item.textContent=text;
+    svg.append(item);
+    return item;
+  }
+  const edges=tree?inputs.flatMap((value,i)=>i&&value!=="·"?[[Math.floor((i-1)/2),i]]:[]):lesson.edges;
+  const descriptions=[];
+  for(const [a,b,directed,weight] of edges){
+    const [x,y]=points[a],[u,v]=points[b];
+    const distance=Math.hypot(u-x,v-y),dx=(u-x)/distance,dy=(v-y)/distance;
+    const endX=u-21*dx,endY=v-21*dy;
+    add("line",{x1:x,y1:y,x2:endX,y2:endY,class:"edge"});
+    if(directed){
+      const arrow=add("path",{d:"M-7 -4 L0 0 L-7 4",class:"edge"});
+      arrow.setAttribute("transform","translate("+endX+" "+endY+") rotate("+Math.atan2(dy,dx)*180/Math.PI+")");
+    }
+    if(weight)add("text",{x:(x+u)/2,y:(y+v)/2,class:"weight"},weight);
+    descriptions.push(inputs[a]+(directed?" to ":" and ")+inputs[b]+(weight?", weight "+weight:""));
+  }
+  svg.setAttribute("aria-label",descriptions.join(". "));
+  inputs.forEach((value,i)=>{
+    if(value==="·")return;
+    const [x,y]=points[i];
+    add("circle",{cx:x,cy:y,r:19,class:"node","data-node":i});
+    add("text",{x,y},label(value));
+  });
+  el("sourceRow").replaceChildren(svg);
+}
+
+function drawCells(row,values,previous=[]){
+  const grid=["grid","queens"].includes(lesson.kind)&&values.length===lesson.inputs.length;
+  row.classList.toggle("matrix",grid);
+  if(grid)row.style.setProperty("--columns",values.length===4?2:3);
+  row.replaceChildren(...values.map((value,i)=>{
+    const cell=document.createElement("span");
+    cell.className="token";
+    cell.textContent=label(value);
+    if(value==="·")cell.classList.add("empty");
+    else if(row.id==="stateRow"&&previous[i]!==value)cell.classList.add("changed");
+    if(row.id==="sourceRow"){
+      cell.dataset.node=i;
+      if(lesson.kind==="bars"){
+        cell.style.setProperty("--height",value);
+        if(value==="0")cell.classList.add("zero");
+      }
+    }
+    return cell;
+  }));
+}
+
+function stop(){
+  clearInterval(timer);
+  timer=null;
+  el("play").textContent="Play";
+}
+function showFrame(index){
+  position=index;
+  const frame=lesson.frames[index],last=lesson.frames.length-1;
+  for(const cell of el("sourceRow").querySelectorAll("[data-node]")){
+    const active=frame.active.includes(Number(cell.dataset.node));
+    cell.classList.toggle("on",active);
+    if(lesson.kind==="queens")cell.textContent=active?"♛":"·";
+  }
+  drawCells(el("stateRow"),frame.cells,lesson.frames[index-1]?.cells);
+  el("caption").textContent=frame.caption;
+  el("stepCount").textContent="Step "+(index+1)+" of "+(last+1);
+  el("scrub").value=index;
+  el("back").disabled=index===0;
+  el("step").disabled=index===last;
+  if(index===last)stop();
+}
+el("play").onclick=()=>{
+  if(timer){stop();return}
+  if(position===lesson.frames.length-1)showFrame(0);
+  el("play").textContent="Pause";
+  timer=setInterval(()=>showFrame(position+1),2600);
+};
+el("back").onclick=()=>{stop();showFrame(position-1)};
+el("step").onclick=()=>{stop();showFrame(position+1)};
+el("reset").onclick=()=>{stop();showFrame(0)};
+el("scrub").oninput=event=>{stop();showFrame(Number(event.target.value))};
+window.addEventListener("pagehide",stop);
+
+function readProgress(){
+  try{return JSON.parse(localStorage.getItem("dpDone"))||{}}catch{return {}}
+}
+function updateProgress(){
+  const done=readProgress();
+  for(const item of document.querySelectorAll("input[data-id]")){
+    item.checked=!!done[item.dataset.id];
+    item.closest("tr").classList.toggle("done",item.checked);
+  }
+}
+el("exercises").onchange=event=>{
+  const {checked,dataset}=event.target,done=readProgress();
+  if(checked)done[dataset.id]=1;
+  else delete done[dataset.id];
+  try{localStorage.setItem("dpDone",JSON.stringify(done))}catch{}
+  event.target.closest("tr").classList.toggle("done",checked);
+};
+window.addEventListener("storage",updateProgress);
+window.addEventListener("pageshow",updateProgress);
+function practice(key){
+  el("allProblems").href=practicePage+"#c-"+key;
+  const rows=el("exercises");
+  rows.replaceChildren();
+  for(const [id,title,difficulty] of lesson.practice){
+    const row=rows.insertRow();
+    const cell=(style,text="")=>{
+      const td=row.insertCell();
+      td.className=style;
+      td.textContent=text;
+      return td;
+    };
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.dataset.id=id;
+    check.setAttribute("aria-label","Mark "+title+" done");
+    cell("ck").append(check);
+    cell("num id",id);
+    const link=document.createElement("a");
+    link.href=practicePage+"#p-"+id;
+    link.textContent=title;
+    cell("t").append(link);
+    const level=document.createElement("span");
+    level.className="lv "+difficulty;
+    level.textContent={E:"Easy",M:"Medium",H:"Hard"}[difficulty];
+    cell("").append(level);
+    const solve=link.cloneNode();
+    solve.className="solve";
+    solve.textContent="Solve";
+    cell("go").append(solve);
+  }
+  updateProgress();
+}
+
+function neighbor(id,link,forward){
+  const anchor=el(id);
+  anchor.hidden=!link;
+  if(!link)return;
+  anchor.href=link.hash;
+  anchor.textContent=forward?link.textContent+" →":"← "+link.textContent;
+}
+function chooseLesson(){
+  stop();
+  const current=links.find(link=>link.hash===location.hash)||links[0];
+  for(const link of links)link.removeAttribute("aria-current");
+  current.setAttribute("aria-current","page");
+  el("browse").setAttribute("aria-expanded","false");
+  const key=current.hash.slice("#lesson-".length);
+  lesson=lessons[key];
+  if(el("basics"))el("basics").hidden=!!lesson;
+  el("lesson").hidden=!lesson;
+  if(!el("browse").offsetWidth)current.scrollIntoView({block:"nearest"});
+  if(!lesson){
+    updateProgress();
+    const section=el(location.hash.slice(1));
+    if(section&&el("basics").contains(section))section.scrollIntoView();
+    else window.scrollTo(0,0);
+    return;
+  }
+  el("stage").textContent=lesson.stage;
+  el("topic").textContent=lesson.title;
+  el("idea").textContent=lesson.idea;
+  el("question").textContent=lesson.question;
+  el("reason").textContent=lesson.why;
+  el("rule").textContent=lesson.rule;
+  el("mistake").textContent=lesson.pitfall;
+  el("example").hidden=!lesson.example;
+  el("example").open=false;
+  el("snippet").textContent=lesson.example||"";
+  el("sourceLabel").textContent=label(lesson.source);
+  el("stateLabel").textContent=label(lesson.state);
+  el("sourceRow").className=lesson.kind==="strip"?"":lesson.kind;
+  el("stateRow").className=lesson.kind==="stack"||lesson.state==="Stack"?"stack":"";
+  if(["tree","graph"].includes(lesson.kind))drawNodes();
+  else drawCells(el("sourceRow"),lesson.inputs);
+  el("scrub").max=lesson.frames.length-1;
+  showFrame(0);
+  const depends=el("depends");
+  depends.textContent=lesson.deps.length?"Builds on ":"";
+  lesson.deps.forEach((dep,i)=>{
+    const link=document.createElement("a");
+    link.href="#lesson-"+dep;
+    link.textContent=lessons[dep].title;
+    if(i)depends.append(" · ");
+    depends.append(link);
+  });
+  practice(key);
+  const i=links.indexOf(current);
+  neighbor("previous",links[i-1],false);
+  neighbor("nextLesson",links[i+1],true);
+  window.scrollTo(0,0);
+}
+el("browse").onclick=event=>{
+  const button=event.currentTarget;
+  button.setAttribute("aria-expanded",String(button.getAttribute("aria-expanded")!=="true"));
+};
+el("syllabus").onclick=event=>{
+  if(event.target.closest("a"))el("browse").setAttribute("aria-expanded","false");
+};
+window.addEventListener("hashchange",()=>{
+  chooseLesson();
+  if(lesson)el("topic").focus({preventScroll:true});
+});
+chooseLesson();
+
+}</script>
+</body></html>

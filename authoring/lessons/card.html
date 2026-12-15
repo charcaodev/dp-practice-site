@@ -1,0 +1,38 @@
+<main id="lesson" hidden>
+  <header>
+    <p id="stage"></p>
+    <h1 id="topic" tabindex="-1"></h1>
+    <p id="idea"></p>
+  </header>
+  <section class="demo" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <div class="board">
+      <div class="lane"><span id="sourceLabel"></span><div id="sourceRow"></div></div>
+      <div class="lane"><span id="stateLabel"></span><div id="stateRow"></div></div>
+    </div>
+    <div class="explanation" aria-live="polite" aria-atomic="true">
+      <span id="stepCount"></span><span id="caption"></span>
+    </div>
+    <div class="player">
+      <button class="run" id="back">Back</button><button class="run" id="step">Step</button>
+      <button class="run pri" id="play">Play</button><button class="run" id="reset">Reset</button>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Walkthrough step">
+    </div>
+  </section>
+  <section class="notes">
+    <h2>How it works</h2>
+    <p id="reason"></p>
+    <pre id="rule"></pre>
+    <p class="pitfall"><strong>Watch for</strong> <span id="mistake"></span></p>
+    <details id="example" hidden>
+      <summary>Python example</summary>
+      <pre><code id="snippet"></code></pre>
+    </details>
+    <div id="depends"></div>
+  </section>
+  <section class="drills">
+    <div><h2>Practice</h2><a id="allProblems">All problems ↗</a></div>
+    <div class="drill-box"><table aria-label="Practice problems"><tbody id="exercises"></tbody></table></div>
+  </section>
+  <nav class="neighbors" aria-label="Adjacent lessons"><a id="previous"></a><a id="nextLesson"></a></nav>
+</main>

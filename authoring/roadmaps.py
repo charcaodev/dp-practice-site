@@ -130,7 +130,7 @@ ROADMAPS = {
     ("Prefix sums with a hash map", "Count or measure subarrays by looking up an earlier prefix in a hash map.", [
         ("HCNT", "A subarray sums to k when two prefix sums differ by k: count earlier prefixes equal to pre - k.", ["RANGE"]),
         ("HMOD", "Divisible by k means two prefixes share a remainder. Hash remainders instead of sums.", ["HCNT"]),
-        ("HLEN", "Store the first index of each prefix value instead of a count to get the longest or shortest subarray.", ["HCNT"]),
+        ("HLEN", "For a fixed sum, keep the earliest index of each prefix for the longest range, or its latest index for the shortest.", ["HCNT"]),
         ("MASK", "Prefix XOR, or a bitmask of letter parities, hashed the same way.", ["HCNT", "HLEN"]),
     ]),
     ("Prefix sums inside other techniques", "Prefix sums as one step in a bigger algorithm.", [

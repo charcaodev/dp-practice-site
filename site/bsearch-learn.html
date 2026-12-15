@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn · Binary search</title>
+<style>
+/*
+DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
+TYPE: Inter only, tight tracking on display sizes; headline set in a white-to-grey gradient.
+LIST: problems read like an issue list: round status circle, id, title, label pill, signal-bar difficulty.
+LAYOUT: blurred top bar, hero, pattern index panel, sticky filter bar, grouped list panels.
+*/
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#08090a);--panel:light-dark(#fbfbfc,#0f1011);--raise:light-dark(#f3f3f5,#16171a);
+--hover:light-dark(#f0f0f3,#18191c);--line:light-dark(#e6e6ea,#1f2023);--line2:light-dark(#d6d6dc,#2b2d31);
+--ink:light-dark(#18191b,#f7f8f8);--ink2:light-dark(#3c3f45,#d0d6e0);--mute:light-dark(#6b6f76,#8a8f98);--faint:light-dark(#9a9ea6,#62666d);
+--co:#5e6ad2;--coText:light-dark(#4f5bc4,#8f98ff);--coSoft:light-dark(#5e6ad21a,#5e6ad226);
+--zone:var(--raise);
+--e:light-dark(#2f9e6e,#4cb782);--m:light-dark(#c48a10,#f2c94c);--h:light-dark(#d9534f,#eb5757);
+--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03";overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.012em}
+a{color:var(--coText)}
+::selection{background:color-mix(in srgb,var(--co) 40%,transparent)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
+.top .sep{color:var(--faint)}
+.top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin-left:14px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.tabs a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:3px 10px;border-radius:5px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.lesson-link{font-size:13px;font-weight:500;color:var(--coText);text-decoration:none;width:fit-content;margin-block:4px}
+.lesson-link:hover{text-decoration:underline}
+@media(max-width:450px){.top .wrap{gap:4px}.tabs a{padding:3px 6px;font-size:12px}.top .theme{padding:0 6px}.top .logo{display:none}.top .brand{font-size:13px}}
+@media(max-width:600px){.top .sep,.top .here{display:none}.tabs{margin-left:4px}}
+.theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.theme:hover{color:var(--ink);background:var(--hover)}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 70% at 50% -10%,color-mix(in srgb,var(--co) 22%,transparent),transparent 70%)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:18ch;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:20px 0 0;max-width:64ch;color:var(--mute);font-size:16px;line-height:1.65}
+.hero p a{color:var(--ink2);text-decoration-color:var(--line2);text-underline-offset:3px}
+.hero p b{color:var(--ink2);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}}
+
+/* pattern index */
+.index{padding-top:0}
+.index>.wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 14px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:0 28px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.5em;align-items:center;gap:14px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);min-height:38px}
+.bar:hover,.bar:focus-visible{background:var(--hover);color:var(--ink);outline:none}
+.bar .n{font-size:13.5px;line-height:1.35}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--faint)}
+.track{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px}
+.track i[style*="width:0.00%"]{display:none}
+.ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:12px 10px 0;padding-top:12px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--k)}
+
+/* filter bar */
+.tools{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:56px}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+input[type=search]{font:inherit;font-size:14px;padding:0 12px 0 32px;height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel) no-repeat 11px 50%/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);flex:1 1 240px;max-width:340px}
+input[type=search]::placeholder{color:var(--faint)}
+input[type=search]:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--coSoft)}
+.seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:13px;font-weight:500;height:28px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.btn{height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.btn:hover{background:var(--hover);color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);height:34px;padding:0 10px 0 8px;border:1px dashed var(--line2);border-radius:var(--r);cursor:pointer;user-select:none}
+label.chk:hover{color:var(--ink);background:var(--hover)}
+label.chk:has(input:checked){border-style:solid;border-color:color-mix(in srgb,var(--co) 55%,transparent);background:var(--coSoft);color:var(--ink)}
+.chk input{appearance:none;margin:0;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.chk input:checked{background:var(--co);border-color:var(--co)}
+.chk input:checked::after{content:"";width:8px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+:focus-visible{outline:2px solid var(--coText);outline-offset:2px}
+.stat{font-size:13px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){input[type=search],.btn,label.chk{height:44px}.seg button{height:38px}}
+
+/* grouped list */
+main.band{padding-top:20px}
+section.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;overflow:hidden;scroll-margin-top:120px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 18px;background:var(--raise);border-bottom:1px solid transparent}
+details[open]>summary{border-bottom-color:var(--line)}
+details>summary:hover{background:var(--hover)}
+details>summary::-webkit-details-marker{display:none}
+summary h2{font-size:15px;line-height:1.35;letter-spacing:-.006em;display:flex;align-items:baseline}
+summary h2::before{content:"";flex:none;width:0;height:0;margin:0 12px 2px 0;border-style:solid;border-width:4.5px 0 4.5px 6px;border-color:transparent transparent transparent var(--mute);transition:transform .15s;align-self:center}
+details[open] summary h2::before{transform:rotate(90deg)}
+summary .idea{color:var(--mute);font-size:13.5px;flex:1 1 300px}
+summary .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+td{padding:0 10px;height:44px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{color:var(--faint);width:4.6em;font-size:13px}
+td.ck{width:42px;padding-left:18px}
+td.t a{text-decoration:none;color:var(--ink);font-weight:500}
+td.t a:hover{color:var(--coText)}
+tr.done td.t a{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+td.ck input{appearance:none;margin:0;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-content:center;cursor:pointer;background:transparent}
+td.ck input:hover{border-color:var(--mute)}
+td.ck input:checked{background:var(--co);border-color:var(--co)}
+td.ck input:checked::after{content:"";width:9px;height:9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:1px 8px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:1px}
+.star::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--co)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);--b1:var(--faint);--b2:var(--faint);--b3:var(--faint)}
+.lv::before{content:"";width:14px;height:12px;flex:none;opacity:.95;
+background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 5px no-repeat,linear-gradient(var(--b2),var(--b2)) 5.5px 100%/3px 8.5px no-repeat,linear-gradient(var(--b3),var(--b3)) 11px 100%/3px 12px no-repeat}
+.lv.E{--b1:var(--e);--b2:var(--line2);--b3:var(--line2)}
+.lv.M{--b1:var(--m);--b2:var(--m);--b3:var(--line2)}
+.lv.H{--b1:var(--h);--b2:var(--h);--b3:var(--h)}
+td:has(>.lv){width:8.5em}
+.empty{color:var(--mute);padding:48px 0;text-align:center}
+.note{font-size:13px;color:var(--faint);max-width:75ch;margin-top:28px}
+@media(max-width:600px){td{font-size:13.5px;padding:6px 6px}td.id{width:3.4em}td.ck{padding-left:12px;width:32px}td.go{width:auto;padding-right:12px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em}.stat{margin-left:0;width:100%}.star{display:none}td:has(>.lv){width:auto}.lv{font-size:0;gap:0}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+.solve{font:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.solve:hover,tr:hover .solve{background:var(--co);border-color:var(--co);color:#fff}
+td.go{width:6.5em;text-align:right;padding-right:18px}
+.ext{font-size:12.5px;color:var(--faint);text-decoration:none;white-space:nowrap}
+.ext:hover{color:var(--ink2)}
+
+/* practice view */
+#pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#pr.on{display:flex}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,16px);min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prh h2{font-size:16px;flex:1 1 260px;letter-spacing:-.01em}
+.prh a{color:var(--mute);font-size:13px;text-decoration:none}
+.prh a:hover{color:var(--ink)}
+.prh .x{font:inherit;font-size:13px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer}
+.prh .x:hover{color:var(--ink);background:var(--hover)}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
+.desc{overflow:auto;padding:24px max(3vw,16px);color:var(--ink2)}
+.prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
+.split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.35}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--co),var(--co));background-size:2px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--co);opacity:1}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
+.desc p{margin:0 0 14px;max-width:70ch}
+.desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
+.work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.edw:focus-within{border-color:color-mix(in srgb,var(--co) 70%,transparent);box-shadow:0 0 0 3px var(--coSoft)}
+.edw{--gw:3.4em}
+#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--faint);border-right:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
+#ed::selection{background:color-mix(in srgb,var(--co) 35%,transparent);color:transparent}
+#ed:focus,#ed:focus-visible{outline:none}
+#hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
+.tk{color:light-dark(#6e3fd0,#b4a2ff);font-weight:500}.ts{color:light-dark(#2f8a5b,#8fd6a8)}.tn{color:light-dark(#b3661a,#f5b97a)}
+.tc{color:var(--faint);font-style:italic}.tb{color:light-dark(#1f7a94,#7fd0e3)}.tf{color:light-dark(#4f5bc4,#a3abff);font-weight:500}
+.td{color:light-dark(#b0306a,#f59ac4)}.tv{color:light-dark(#c2410c,#ffab85)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+.lang{font:inherit;font-size:13px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);cursor:pointer}
+.run{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:var(--raise);color:var(--ink2)}
+.run:hover{color:var(--ink);background:var(--hover)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.run.pri:hover{background:color-mix(in srgb,var(--co) 88%,#fff)}
+.run:disabled{opacity:.55;cursor:progress}
+@media(pointer:coarse){.lang,.run{height:44px}}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;font-size:14px;min-height:140px}
+.verdict{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.ok{color:var(--e)}.bad{color:var(--h)}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case pre{margin:4px 0 0;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--faint);font-size:12.5px}
+.muted{color:var(--mute)}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.topic{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px;color:var(--ink);
+background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:border-color .15s}
+.topic:hover{border-color:var(--line2)}
+.topic:has(.stretch:focus-visible){box-shadow:0 0 0 3px var(--coSoft);border-color:var(--co)}
+.stretch{color:inherit;text-decoration:none}.stretch:focus-visible{outline:none}
+.stretch::after{content:"";position:absolute;inset:0;border-radius:12px}
+.topic h2{font-size:17px;letter-spacing:-.015em}
+.topic p{color:var(--mute);margin:6px 0 14px;font-size:13.5px;line-height:1.5}
+.topic .foot{margin:auto 0 0;display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.topic .foot span{flex:1;text-wrap:balance}
+.rml{position:relative;z-index:1;color:var(--mute);text-decoration:none;padding:3px 9px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-weight:500}
+.rml:hover{color:var(--ink);border-color:var(--co)}
+.dots{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden;margin-bottom:12px}
+.dots i{display:block;height:100%;border-radius:2px}
+.hero.home-hero{padding-bottom:36px}
+main.home{padding-top:0}
+</style>
+<style>.course{display:grid;grid-template-columns:260px minmax(0,760px);justify-content:space-between;gap:clamp(24px,5vw,72px);padding:0 24px 60px}
+.course aside{position:sticky;top:56px;max-height:calc(100dvh - 56px);overflow:auto;padding:32px 12px 32px 0;scrollbar-width:thin;align-self:start}
+#browse{display:none}
+#syllabus h2{font-size:12px;line-height:1.45;font-weight:600;color:var(--mute);margin:24px 10px 6px}
+#syllabus h2:first-child{margin-top:0}
+#syllabus a{display:block;padding:7px 10px;font-size:13.5px;line-height:1.4;text-decoration:none;color:var(--ink2);border-radius:7px}
+#syllabus a:hover{background:var(--hover)}
+#syllabus a[aria-current]{background:var(--coSoft);color:var(--coText);font-weight:600}
+#lesson{padding-top:36px}
+#lesson h1{font:600 clamp(27px,3.6vw,40px)/1.14 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:8px 0 14px;outline:none;text-wrap:balance}
+#lesson h2{font-size:20px;line-height:1.35;letter-spacing:-.02em}
+#lesson p{margin:0;color:var(--ink2);line-height:1.7}
+#lesson #stage{font-size:13px;font-weight:500;color:var(--coText)}
+#lesson #idea{font-size:16px;max-width:68ch}
+#lesson a{font-size:14px;text-underline-offset:3px}
+.demo{margin:26px 0 32px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);overflow:hidden}
+.demo #question{font-size:16px;letter-spacing:-.01em;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--raise);line-height:1.5}
+.board{padding:26px 18px;display:grid;gap:22px;background:radial-gradient(ellipse at 50% 10%,var(--coSoft),transparent 80%)}
+.lane{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center}
+.lane>span{font-size:13px;color:var(--mute);text-align:right;overflow-wrap:anywhere}
+#sourceRow,#stateRow{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;min-height:48px}
+#sourceRow.matrix,#stateRow.matrix{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,52px));justify-content:center}
+.token{font:500 15px/1.3 "JetBrains Mono",ui-monospace,Menlo,monospace;display:grid;place-items:center;min-width:40px;min-height:40px;padding:7px 9px;color:var(--ink2);background:var(--bg);border:1px solid var(--line2);border-radius:7px;overflow-wrap:anywhere;position:relative}
+.token.on{color:light-dark(#233ba3,#d3e3ff);border-color:light-dark(#7585e3,#768ee8);background:light-dark(#e1e8ff,#213869)}
+.token.empty:not(.on){border-style:dashed;color:var(--faint);background:transparent}
+.token.changed{background:light-dark(#cdf5e7,#133b34);color:light-dark(#126348,#9af5d5);border-color:light-dark(#51ae95,#42aa8d)}
+.chain .token+.token{margin-left:19px}
+.chain .token+.token::before{content:"→";position:absolute;left:-21px;color:var(--mute)}
+#stateRow.stack{border-left:2px solid var(--mute);justify-content:flex-start;padding:0 9px}
+#stateRow.stack::after{content:"top";color:var(--mute);font-size:12px;margin-left:4px}
+.bits .token{min-width:30px;padding-inline:4px;border-radius:4px}
+#sourceRow.bars{align-items:end;gap:3px}
+.bars .token{width:16%;max-width:56px;min-height:0;height:calc(var(--height) * 26px);border-radius:5px 5px 0 0;padding:2px;align-content:start}
+.bars .token.on{background:light-dark(#d6e0ff,#304f91)}
+#sourceRow.bars .zero{height:auto;background:none;border:none;border-bottom:2px dashed currentColor}
+.board svg{display:block;width:100%;max-width:420px;overflow:visible}
+.board svg .edge{stroke:light-dark(#8390a8,#e0e9ff);stroke-width:1.35;fill:none}
+.board svg .node{fill:light-dark(#eff4ff,#152b4e);stroke:light-dark(#95a6c1,#45618c);stroke-width:1.4}
+.board svg .on{fill:light-dark(#d9e4ff,#304f91);stroke:light-dark(#3653ad,#a9c6ff);stroke-width:2.5}
+.board svg text{font:500 15px ui-monospace,Menlo,monospace;fill:light-dark(#223765,#d9e8ff);text-anchor:middle;dominant-baseline:central}
+.board svg .weight{font-size:13px;fill:var(--ink2);stroke:var(--panel);stroke-width:6px;paint-order:stroke}
+.explanation{border-top:1px solid var(--line);padding:16px 20px 10px;display:flex;gap:16px;align-items:baseline;min-height:80px;color:var(--ink2);line-height:1.55}
+#stepCount{color:var(--coText);white-space:nowrap;font:500 13px ui-monospace,Menlo,monospace}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 20px 18px}
+.player button:disabled{cursor:default;opacity:.45}
+#play{min-width:72px}
+#scrub{accent-color:var(--co);flex:1 1 120px;margin:0 0 0 8px;cursor:pointer}
+.notes h2{margin:0 0 10px}
+#rule{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--co);padding:14px 16px;background:var(--coSoft);border-radius:0 8px 8px 0;font:14px/1.65 "JetBrains Mono",ui-monospace,Menlo,monospace;margin:16px 0}
+#lesson .pitfall strong{color:light-dark(#925d0d,#f1c374);margin-right:5px;font-weight:600}
+#example{margin-top:18px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+#example summary{font-size:14px;font-weight:500;align-items:center;gap:10px}
+#example summary::before{content:"▸";color:var(--coText)}
+#example[open] summary::before{content:"▾"}
+#example pre{overflow:auto;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0;padding:16px}
+#depends{margin-top:12px;color:var(--mute);font-size:14px}
+.drills{margin-top:30px}
+.drills>div:first-child,.neighbors{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.drill-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+#lesson .solve{display:inline-flex;align-items:center;text-decoration:none;font-size:13px}
+.neighbors{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.neighbors a{max-width:48%;text-decoration:none}
+.neighbors a:last-child{margin-left:auto;text-align:right}
+.neighbors a:hover{text-decoration:underline}
+#basics .band{padding-inline:0}
+#basics .hero{padding-top:36px}
+#basics .hero h1{font-size:clamp(32px,4vw,44px)}
+#basics .hero::before{height:240px}
+@media(prefers-reduced-motion:no-preference){
+  .token,.board svg .node{transition:background-color .2s,border-color .2s,fill .2s,stroke .2s}
+  .token.changed{animation:arrive .26s ease-out}
+  @keyframes arrive{from{transform:translateY(-4px);opacity:.6}}
+}
+@media(max-width:920px){
+  .course{display:block;max-width:800px;padding-inline:16px}
+  .course aside{position:relative;top:0;max-height:none;overflow:visible;padding:18px 0 0}
+  #browse{display:block;max-width:100%;height:auto;min-height:36px;padding-block:7px;text-align:left}
+  #browse::after{content:" ▾"}
+  #browse[aria-expanded=false]+nav{display:none}
+  #syllabus{padding:14px 8px;border:1px solid var(--line);background:var(--panel);max-height:60dvh;overflow:auto;border-radius:10px;margin-top:8px}
+  #lesson,#basics .hero{padding-top:22px}
+}
+@media(max-width:610px){
+  .board{padding:18px 10px;gap:18px}
+  .lane{grid-template-columns:minmax(0,1fr);gap:6px}
+  .lane>span{text-align:center}
+  .token{min-width:26px;min-height:34px;font-size:13px;padding:6px}
+  .explanation{display:grid;gap:6px;padding:14px;min-height:114px}
+  .player{padding:8px 12px 16px;gap:6px}
+  .player .run{flex:1;padding:0 7px}
+  #scrub{margin:8px 0 0;flex-basis:100%}
+  .demo #question{padding:14px}
+  #lesson .drills a{font-size:13px}
+  .drill-box td.go{padding-right:6px}
+  #lesson .solve{padding:0 7px}
+  #lesson .drills td.id{display:none}
+  .board svg{max-width:360px}
+}
+</style>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Binary search</span>
+<nav class="tabs" aria-label="View"><a href="binary-search.html">Problems</a><a href="bsearch-roadmap.html">Roadmap</a><a href="bsearch-learn.html" aria-current="page">Learn</a></nav>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<div class="course wrap">
+<aside><button id="browse" class="run" aria-controls="syllabus" aria-expanded="false">Browse patterns</button>
+<nav id="syllabus" aria-label="Binary search lessons"><h2>Search a sorted array</h2><a href="#lesson-SEARCH">Classic search for a target</a><a href="#lesson-BOUND">Lower and upper bound</a><a href="#lesson-ROT">Rotated sorted arrays</a><a href="#lesson-PEAK">Peaks and slopes</a><a href="#lesson-INDEX">Search on an index property</a><h2>Other search spaces</h2><a href="#lesson-MATRIX">Search in a 2-D matrix</a><a href="#lesson-MATH">Integer and formula search</a><a href="#lesson-PAIR">Sort, then find a partner</a><a href="#lesson-WIN">Prefix sums and sliding windows</a><a href="#lesson-TIME">Sorted lists per key</a><h2>Binary search on the answer</h2><a href="#lesson-ANS">Binary search on the answer</a><a href="#lesson-MINMAX">Minimise the maximum, maximise the minimum</a><a href="#lesson-GRAPH">Answer search with a graph check</a><a href="#lesson-KTH">K-th smallest by counting</a><h2>Binary search inside data structures</h2><a href="#lesson-LIS">Longest increasing subsequence</a><a href="#lesson-ORD">Sorted containers and indexed trees</a><a href="#lesson-MISC">Binary search inside something bigger</a></nav></aside>
+<div class="reading"><main id="lesson" hidden>
+  <header>
+    <p id="stage"></p>
+    <h1 id="topic" tabindex="-1"></h1>
+    <p id="idea"></p>
+  </header>
+  <section class="demo" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <div class="board">
+      <div class="lane"><span id="sourceLabel"></span><div id="sourceRow"></div></div>
+      <div class="lane"><span id="stateLabel"></span><div id="stateRow"></div></div>
+    </div>
+    <div class="explanation" aria-live="polite" aria-atomic="true">
+      <span id="stepCount"></span><span id="caption"></span>
+    </div>
+    <div class="player">
+      <button class="run" id="back">Back</button><button class="run" id="step">Step</button>
+      <button class="run pri" id="play">Play</button><button class="run" id="reset">Reset</button>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Walkthrough step">
+    </div>
+  </section>
+  <section class="notes">
+    <h2>How it works</h2>
+    <p id="reason"></p>
+    <pre id="rule"></pre>
+    <p class="pitfall"><strong>Watch for</strong> <span id="mistake"></span></p>
+    <details id="example" hidden>
+      <summary>Python example</summary>
+      <pre><code id="snippet"></code></pre>
+    </details>
+    <div id="depends"></div>
+  </section>
+  <section class="drills">
+    <div><h2>Practice</h2><a id="allProblems">All problems ↗</a></div>
+    <div class="drill-box"><table aria-label="Practice problems"><tbody id="exercises"></tbody></table></div>
+  </section>
+  <nav class="neighbors" aria-label="Adjacent lessons"><a id="previous"></a><a id="nextLesson"></a></nav>
+</main>
+</div>
+</div>
+<script>{const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
+thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()})}</script>
+<script>{
+const lessons={"SEARCH": {"question": "Find 7 using an inclusive search interval.", "rule": "mid = lo + (hi − lo) // 2", "pitfall": "After a failed equality check, exclude mid so the interval always shrinks.", "inputs": ["1", "3", "5", "7", "9"], "source": "Sorted", "state": "Bounds", "kind": "strip", "edges": [], "frames": [{"active": [0, 1, 2, 3, 4], "cells": ["0", "4"], "caption": "Search indices 0 through 4."}, {"active": [2], "cells": ["3", "4"], "caption": "The middle value 5 is too small. Move lo past it."}, {"active": [3], "cells": ["index_3"], "caption": "The new midpoint holds 7."}], "example": "def search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo \u003c= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] \u003c target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\n\nassert search([1, 3, 5, 7, 9], 7) == 3", "title": "Classic search for a target", "idea": "Keep lo and hi around the answer, look at the middle, and throw away the half that cannot hold the target.", "stage": "Search a sorted array", "why": "The basic loop: keep lo and hi, look at mid, drop half. Get the off-by-one rules right here first.", "deps": [], "practice": [[278, "First Bad Version", "E"], [704, "Binary Search", "E"], [270, "Closest Binary Search Tree Value", "E"]]}, "BOUND": {"question": "Where does the run of 2s begin and end?", "rule": "lower = first x ≥ 2    upper = first x > 2", "pitfall": "The upper bound is exclusive. It can equal the array length.", "inputs": ["1", "2", "2", "2", "5"], "source": "Sorted", "state": "Indices", "kind": "strip", "edges": [], "frames": [{"active": [2], "cells": ["lo=0", "hi=2"], "caption": "For the lower bound, equality keeps the midpoint as a candidate."}, {"active": [1], "cells": ["lower=1"], "caption": "The first value at least 2 sits after 1."}, {"active": [4], "cells": ["upper=4"], "caption": "The first value greater than 2 is 5 at index 4."}, {"active": [1, 2, 3], "cells": ["4−1=3"], "caption": "Subtract the bounds to count three copies."}], "title": "Lower and upper bound", "idea": "Find the first index where a[i] >= x (or > x); counts, insert points and nearest values all follow from that index.", "stage": "Search a sorted array", "why": "Most real uses ask for the first position that passes a test rather than an exact match. This is the template everything later reuses.", "deps": ["SEARCH"], "practice": [[35, "Search Insert Position", "E"], [744, "Find Smallest Letter Greater Than Target", "E"], [34, "Find First and Last Position of Element in Sorted Array", "M"]]}, "ROT": {"question": "Find 1 in this rotated array of distinct values.", "rule": "Identify the sorted half and test whether its bounds contain the target.", "pitfall": "When both endpoints and the middle are equal, duplicates can hide the rotation.", "inputs": ["4", "5", "6", "7", "0", "1", "2"], "source": "Rotated", "state": "Search", "kind": "strip", "edges": [], "frames": [{"active": [0, 3], "cells": ["0…6"], "caption": "The left half from 4 through 7 is sorted."}, {"active": [4, 5, 6], "cells": ["4…6"], "caption": "1 is outside that half. Keep the right side."}, {"active": [5], "cells": ["index_5"], "caption": "The new midpoint is the target."}], "title": "Rotated sorted arrays", "idea": "One half around mid is always sorted; check whether the target lies in that half to decide where to go.", "stage": "Search a sorted array", "why": "The array is only sorted in pieces, so you must decide which half is sorted before choosing a side.", "deps": ["SEARCH"], "practice": [[33, "Search in Rotated Sorted Array", "M"], [81, "Search in Rotated Sorted Array II", "M"], [153, "Find Minimum in Rotated Sorted Array", "M"]]}, "PEAK": {"question": "Find a peak when adjacent values differ.", "rule": "a[mid] \u003c a[mid+1] → lo = mid + 1    else hi = mid", "pitfall": "Use lo \u003c hi so mid + 1 remains in range.", "inputs": ["1", "3", "5", "7", "6", "2"], "source": "Values", "state": "Bounds", "kind": "strip", "edges": [], "frames": [{"active": [2, 3], "cells": ["3…5"], "caption": "The slope rises from 5 to 7. A peak exists to the right."}, {"active": [4, 5], "cells": ["3…4"], "caption": "The slope falls from 6 to 2. Keep 6 and the left half."}, {"active": [3, 4], "cells": ["3"], "caption": "7 exceeds 6. The interval closes on index 3."}], "title": "Peaks and slopes", "idea": "Compare a[mid] with a[mid + 1]: walk toward the rising side and a peak (or the minimum of a convex cost) must lie there.", "stage": "Search a sorted array", "why": "The data is not sorted at all; comparing mid with its neighbour is enough to pick a side.", "deps": ["BOUND"], "practice": [[852, "Peak Index in a Mountain Array", "M"], [1901, "Find a Peak Element II", "M"], [1095, "Find in Mountain Array", "H"]]}, "INDEX": {"question": "Find the second missing positive integer.", "rule": "missing(i) = a[i] − i − 1    answer = insertionIndex + k", "pitfall": "Use a strictly increasing positive array so the missing count is monotone.", "inputs": ["2", "3", "5", "7"], "source": "Values", "state": "Missing", "kind": "strip", "edges": [], "frames": [{"active": [1], "cells": ["1"], "caption": "Before 3 only 1 is missing. Search farther right."}, {"active": [2], "cells": ["2"], "caption": "Before 5 both 1 and 4 are missing. Keep this boundary."}, {"active": [1, 2], "cells": ["2+2=4"], "caption": "Two listed values precede the second gap. Return 4."}], "title": "Search on an index property", "idea": "Compare a[i] with i, or count values \u003c= mid, to tell whether the missing or odd element is left or right of mid.", "stage": "Search a sorted array", "why": "The test at mid compares a value with its index or a count, a first step away from comparing with a target.", "deps": ["BOUND"], "practice": [[268, "Missing Number", "E"], [1539, "Kth Missing Positive Number", "E"], [275, "H-Index II", "M"]]}, "MATRIX": {"question": "Find 9 in a matrix whose rows form one sorted sequence.", "rule": "row, col = divmod(mid, numberOfColumns)", "pitfall": "Sorted rows alone do not guarantee a sorted flattened sequence.", "inputs": ["1", "3", "5", "7", "9", "11"], "source": "Matrix", "state": "Midpoint", "kind": "grid", "edges": [], "frames": [{"active": [2], "cells": ["2→(0,2)"], "caption": "Flat index 2 gives 5. Search indices 3 through 5."}, {"active": [4], "cells": ["4→(1,1)"], "caption": "Divide 4 by the row width 3. The quotient and remainder are both 1."}, {"active": [4], "cells": ["9_found"], "caption": "Row 1, column 1 contains the target."}], "title": "Search in a 2-D matrix", "idea": "Treat a sorted matrix as one flat array, or start at a corner and drop a row or column at each step.", "stage": "Other search spaces", "why": "A sorted matrix is a sorted array with two indices, or a staircase walked from one corner.", "deps": ["SEARCH"], "practice": [[1351, "Count Negative Numbers in a Sorted Matrix", "E"], [74, "Search a 2D Matrix", "M"], [240, "Search a 2D Matrix II", "M"]]}, "MATH": {"question": "Find the integer square root of 30.", "rule": "Keep the largest m with m × m ≤ 30.", "pitfall": "For fixed-width integers, compare m to 30 // m when m is positive to avoid overflow.", "inputs": ["0", "1", "2", "3", "4", "5", "6", "7"], "source": "Guesses", "state": "Square", "kind": "strip", "edges": [], "frames": [{"active": [3], "cells": ["9"], "caption": "Start with bounds 0 and 7. Three squared fits."}, {"active": [5], "cells": ["25"], "caption": "Five also fits. Keep it while testing larger candidates."}, {"active": [6], "cells": ["36"], "caption": "Six is too large. The last feasible integer is 5."}], "title": "Integer and formula search", "idea": "Search the integers for the largest n whose formula value stays within the limit, such as n * n \u003c= x.", "stage": "Other search spaces", "why": "Search the integers instead of an array: the sorted order comes from a formula you can evaluate.", "deps": ["BOUND"], "practice": [[69, "Sqrt(x)", "E"], [367, "Valid Perfect Square", "E"], [441, "Arranging Coins", "E"]]}, "PAIR": {"question": "Which positive potions yield a product of at least 15 with a spell of power 3?", "rule": "threshold = ceil(15 / 3)    count = n − lower_bound(threshold)", "pitfall": "Use a ceiling for integer thresholds. Rounding down can include an invalid product.", "inputs": ["1", "3", "5", "6", "9"], "source": "Potions", "state": "First_valid", "kind": "strip", "edges": [], "frames": [{"active": [2], "cells": ["5"], "caption": "The middle value 5 meets the threshold exactly."}, {"active": [1], "cells": ["3"], "caption": "The previous potion produces only 9."}, {"active": [2, 3, 4], "cells": ["3_valid"], "caption": "All three potions from index 2 onward work."}], "title": "Sort, then find a partner", "idea": "After sorting, binary search or two pointers find, for each element, the partners that meet the pair condition.", "stage": "Other search spaces", "why": "Sort the input first, then search for each element's partner. Two pointers often do the same job.", "deps": ["BOUND"], "practice": [[349, "Intersection of Two Arrays", "E"], [167, "Two Sum II - Input Array Is Sorted", "M"], [611, "Valid Triangle Number", "M"]]}, "WIN": {"question": "Find the first end boundary for a sum of at least 6 starting at index 1.", "rule": "pre[end] ≥ pre[start] + target", "pitfall": "Nonnegative elements keep prefixes sorted. Search only after the starting boundary.", "inputs": ["0", "2", "3", "7", "9"], "source": "Prefix", "state": "End_index", "kind": "strip", "edges": [], "frames": [{"active": [1], "cells": ["target_8"], "caption": "The prefix before index 1 is 2. Add 6 to get 8."}, {"active": [3], "cells": ["7\u003c8"], "caption": "Boundary 3 gives a sum of only 5."}, {"active": [4], "cells": ["9≥8"], "caption": "Boundary 4 is the first match. The range length is 4 − 1 = 3."}], "title": "Prefix sums and sliding windows", "idea": "With non-negative values prefix sums only grow, so binary search or a two-pointer window finds each subarray boundary.", "stage": "Other search spaces", "why": "Prefix sums of non-negative values are sorted, so you can binary search for subarray ends.", "deps": ["PAIR"], "practice": [[209, "Minimum Size Subarray Sum", "M"], [1004, "Max Consecutive Ones III", "M"], [862, "Shortest Subarray with Sum at Least K", "H"]]}, "TIME": {"question": "A key was written at times 2, 5 and 9 with values A, B and C. Read it at time 7.", "rule": "i = upper_bound(times, queryTime) − 1", "pitfall": "If i is negative, there was no previous write. Avoid reading the last element by accident.", "inputs": ["2", "5", "9"], "source": "Times", "state": "Value", "kind": "strip", "edges": [], "frames": [{"active": [1], "cells": ["B"], "caption": "Time 5 is eligible. Look later for a fresher value."}, {"active": [2], "cells": ["9>7"], "caption": "Time 9 is the first future write."}, {"active": [1], "cells": ["B"], "caption": "Step back one slot to time 5 and return B."}], "title": "Sorted lists per key", "idea": "Keep a sorted list of timestamps or positions for each key, and answer each query with one binary search in that list.", "stage": "Other search spaces", "why": "Group positions or timestamps by key and binary search each list. This is the usual shape of design questions.", "deps": ["BOUND"], "practice": [[911, "Online Election", "M"], [981, "Time Based Key-Value Store", "M"], [1146, "Snapshot Array", "M"]]}, "ANS": {"question": "What is the slowest integer eating speed that finishes these piles within five hours?", "rule": "feasible(s) = Σ ceil(pile / s) ≤ 5", "pitfall": "Round each pile separately because switching piles consumes the rest of that hour.", "inputs": ["3", "6", "7"], "source": "Piles", "state": "Hours", "kind": "strip", "edges": [], "frames": [{"active": [0, 1, 2], "cells": ["speed_4", "5h"], "caption": "At speed 4 the piles take 1, 2 and 2 hours. Try slower."}, {"active": [0, 1, 2], "cells": ["speed_2", "9h"], "caption": "At speed 2 they take 2, 3 and 4 hours. Too slow."}, {"active": [0, 1, 2], "cells": ["speed_3", "6h"], "caption": "Speed 3 also fails. The first feasible speed is 4."}], "title": "Binary search on the answer", "idea": "If a value x works then every larger x works too, so binary search x and test it with a greedy feasibility check.", "stage": "Binary search on the answer", "why": "When feasibility is monotone in the answer, search the answer itself and write a greedy check.", "deps": ["MATH", "BOUND"], "practice": [[875, "Koko Eating Bananas", "M"], [1283, "Find the Smallest Divisor Given a Threshold", "M"], [1482, "Minimum Number of Days to Make m Bouquets", "M"]]}, "MINMAX": {"question": "Split these ordered weights into two groups to minimize the larger sum.", "rule": "A capacity fits if a greedy scan needs at most two groups.", "pitfall": "Start the search at the heaviest item. Groups must preserve the given order.", "inputs": ["3", "2", "4", "1"], "source": "Weights", "state": "Groups", "kind": "strip", "edges": [], "frames": [{"active": [0, 1, 2, 3], "cells": ["3+2", "4+1"], "caption": "Capacity 7 works with two groups."}, {"active": [0, 1, 2, 3], "cells": ["3", "2", "4", "1"], "caption": "At capacity 4 even 4 and 1 cannot share a group."}, {"active": [0, 1, 2, 3], "cells": ["5", "5"], "caption": "Capacity 5 supports two equal groups and is minimal."}], "title": "Minimise the maximum, maximise the minimum", "idea": "Guess the bound, then greedily check whether the items can be split or placed so that no part breaks it.", "stage": "Binary search on the answer", "why": "A common form of answer search: fix the limit and greedily split or place items under it.", "deps": ["ANS"], "practice": [[1011, "Capacity To Ship Packages Within D Days", "M"], [1552, "Magnetic Force Between Two Balls", "M"], [2064, "Minimized Maximum of Products Distributed to Any Store", "M"]]}, "GRAPH": {"question": "What is the smallest allowed height difference per move from top left to bottom right?", "rule": "feasible(d) = target reachable using edges with difference ≤ d", "pitfall": "Threshold the difference across an edge, rather than the total height gained.", "inputs": ["1", "7", "3", "5"], "source": "Heights", "state": "Reachable", "kind": "grid", "edges": [], "frames": [{"active": [0], "cells": ["d=1"], "caption": "Neither adjacent cell differs by at most 1."}, {"active": [0, 2], "cells": ["d=2"], "caption": "Move down from 1 to 3."}, {"active": [0, 2, 3], "cells": ["reachable"], "caption": "The step from 3 to 5 also costs 2. The minimum threshold is 2."}], "title": "Answer search with a graph check", "idea": "Binary search a weight or time limit and test it with BFS, DFS or union-find on the edges allowed under that limit.", "stage": "Binary search on the answer", "why": "The same idea with a BFS, DFS or union-find check. Do it once answer search feels routine.", "deps": ["ANS"], "practice": [[1631, "Path With Minimum Effort", "M"], [778, "Swim in Rising Water", "H"], [1970, "Last Day Where You Can Still Cross", "H"]]}, "KTH": {"question": "Find the fourth smallest entry when duplicates count separately.", "rule": "Find the first x with count(values ≤ x) ≥ k.", "pitfall": "A count can jump past k. Equality alone can skip the right boundary.", "inputs": ["1", "2", "4", "2", "3", "6"], "source": "Matrix", "state": "Count", "kind": "grid", "edges": [], "frames": [{"active": [0, 1, 3, 4], "cells": ["x=3", "4"], "caption": "Four cells are at most 3. Search smaller values."}, {"active": [0, 1, 3], "cells": ["x=2", "3"], "caption": "Only three cells are at most 2, including both copies."}, {"active": [4], "cells": ["answer_3"], "caption": "The smallest threshold with at least four cells is 3."}], "title": "K-th smallest by counting", "idea": "Binary search the value v and count how many candidates are \u003c= v; the k-th smallest is the first v whose count reaches k.", "stage": "Binary search on the answer", "why": "Search a value and count how many candidates are below it; counting fast is the real work.", "deps": ["ANS", "MATRIX"], "practice": [[378, "Kth Smallest Element in a Sorted Matrix", "M"], [4, "Median of Two Sorted Arrays", "H"], [668, "Kth Smallest Number in Multiplication Table", "H"]]}, "LIS": {"question": "How long is the longest strictly increasing subsequence?", "rule": "Replace the first tail ≥ x, or append x if none exists.", "pitfall": "The tails array records achievable endpoints. Its final entries may come from different subsequences.", "inputs": ["3", "5", "2", "4", "6"], "source": "Values", "state": "Tails", "kind": "strip", "edges": [], "frames": [{"active": [0, 1], "cells": ["3", "5"], "caption": "3 and 5 give the smallest known endings for lengths 1 and 2."}, {"active": [2], "cells": ["2", "5"], "caption": "Replace 3 with 2 to make future extensions easier."}, {"active": [3], "cells": ["2", "4"], "caption": "4 improves the length-two tail."}, {"active": [4], "cells": ["2", "4", "6"], "caption": "6 extends the longest length to 3."}], "example": "from bisect import bisect_left\n\n\ndef fast_lis(nums):\n    tails = []\n    for x in nums:\n        i = bisect_left(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)\n\n\nassert fast_lis([3, 5, 2, 4, 6]) == 3", "title": "Longest increasing subsequence", "idea": "Keep tails[len] = smallest possible last value of an increasing run of that length; each new value replaces its lower bound.", "stage": "Binary search inside data structures", "why": "Patience sorting keeps an array of tails sorted, so each new value is one lower-bound search.", "deps": ["BOUND"], "practice": [[1713, "Minimum Operations to Make a Subsequence", "H"], [1964, "Find the Longest Valid Obstacle Course at Each Position", "H"], [2111, "Minimum Operations to Make the Array K-Increasing", "H"]]}, "ORD": {"question": "For each value, count strictly smaller earlier entries.", "rule": "answer = Fenwick.prefix(rank − 1)    then add(rank, 1)", "pitfall": "Give duplicates the same compressed rank and query strictly below it.", "inputs": ["8", "2", "8", "5"], "source": "Values", "state": "Smaller_left", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0"], "caption": "Ranks for 2, 5, 8 are 1, 2, 3. Insert rank 3."}, {"active": [1], "cells": ["0", "0"], "caption": "Rank 1 has nothing below it. Insert it."}, {"active": [2], "cells": ["0", "0", "1"], "caption": "Below rank 3 there is only 2. The earlier 8 is equal."}, {"active": [3], "cells": ["0", "0", "1", "1"], "caption": "Below rank 2 there is still just one value."}], "title": "Sorted containers and indexed trees", "idea": "Keep the values seen so far in a sorted set, Fenwick tree or segment tree and binary search it for counts, neighbours or the first fit.", "stage": "Binary search inside data structures", "why": "When values arrive one by one you need a sorted set, Fenwick tree or segment tree instead of one sorted array.", "deps": ["TIME", "LIS"], "practice": [[729, "My Calendar I", "M"], [315, "Count of Smaller Numbers After Self", "H"], [327, "Count of Range Sum", "H"]]}, "MISC": {"question": "A job starts at 5 and pays 7. Earlier finish times have best profits 3, 6 and 10.", "rule": "take = currentProfit + best[upper_bound(ends, start) − 1]", "pitfall": "Use a zero-profit base case when no earlier job fits.", "inputs": ["2", "5", "8"], "source": "Ends", "state": "Profit", "kind": "strip", "edges": [], "frames": [{"active": [1], "cells": ["5≤5"], "caption": "The middle job can finish exactly when the new one starts."}, {"active": [2], "cells": ["8>5"], "caption": "The third job conflicts. The last compatible index is 1."}, {"active": [1], "cells": ["6+7=13"], "caption": "Take the new job for 13, beating the previous best of 10."}], "title": "Binary search inside something bigger", "idea": "Binary search is one step of a larger method: bit tricks, stacks, string matching, greedy or simulation.", "stage": "Binary search inside data structures", "why": "Problems where binary search is one step of a larger method. Use them as review.", "deps": ["ANS", "ORD"], "practice": [[456, "132 Pattern", "M"], [1862, "Sum of Floored Pairs", "H"], [3477, "Fruits Into Baskets II", "E"]]}};
+const practicePage="binary-search.html";
+const el=id=>document.getElementById(id);
+const links=[...el("syllabus").querySelectorAll("a")];
+const label=text=>text.replaceAll("_"," ");
+let lesson, position=0, timer=null;
+
+function drawNodes(){
+  const {kind, inputs}=lesson;
+  const tree=kind==="tree";
+  const height=tree&&inputs.length>3?196:152;
+  const points=inputs.map((_,i)=>{
+    if(tree){
+      const level=Math.floor(Math.log2(i+1)),count=2**level;
+      return [360*(i+1.5-count)/count,24+level*(height-48)/Math.floor(Math.log2(inputs.length))];
+    }
+    const angle=2*Math.PI*i/inputs.length;
+    return [180-135*Math.cos(angle),height/2-52*Math.sin(angle)];
+  });
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 360 "+height);
+  svg.setAttribute("role","img");
+  function add(tag,attrs,text){
+    const item=document.createElementNS(svg.namespaceURI,tag);
+    for(const [key,value] of Object.entries(attrs))item.setAttribute(key,value);
+    if(text!==undefined)item.textContent=text;
+    svg.append(item);
+    return item;
+  }
+  const edges=tree?inputs.flatMap((value,i)=>i&&value!=="·"?[[Math.floor((i-1)/2),i]]:[]):lesson.edges;
+  const descriptions=[];
+  for(const [a,b,directed,weight] of edges){
+    const [x,y]=points[a],[u,v]=points[b];
+    const distance=Math.hypot(u-x,v-y),dx=(u-x)/distance,dy=(v-y)/distance;
+    const endX=u-21*dx,endY=v-21*dy;
+    add("line",{x1:x,y1:y,x2:endX,y2:endY,class:"edge"});
+    if(directed){
+      const arrow=add("path",{d:"M-7 -4 L0 0 L-7 4",class:"edge"});
+      arrow.setAttribute("transform","translate("+endX+" "+endY+") rotate("+Math.atan2(dy,dx)*180/Math.PI+")");
+    }
+    if(weight)add("text",{x:(x+u)/2,y:(y+v)/2,class:"weight"},weight);
+    descriptions.push(inputs[a]+(directed?" to ":" and ")+inputs[b]+(weight?", weight "+weight:""));
+  }
+  svg.setAttribute("aria-label",descriptions.join(". "));
+  inputs.forEach((value,i)=>{
+    if(value==="·")return;
+    const [x,y]=points[i];
+    add("circle",{cx:x,cy:y,r:19,class:"node","data-node":i});
+    add("text",{x,y},label(value));
+  });
+  el("sourceRow").replaceChildren(svg);
+}
+
+function drawCells(row,values,previous=[]){
+  const grid=["grid","queens"].includes(lesson.kind)&&values.length===lesson.inputs.length;
+  row.classList.toggle("matrix",grid);
+  if(grid)row.style.setProperty("--columns",values.length===4?2:3);
+  row.replaceChildren(...values.map((value,i)=>{
+    const cell=document.createElement("span");
+    cell.className="token";
+    cell.textContent=label(value);
+    if(value==="·")cell.classList.add("empty");
+    else if(row.id==="stateRow"&&previous[i]!==value)cell.classList.add("changed");
+    if(row.id==="sourceRow"){
+      cell.dataset.node=i;
+      if(lesson.kind==="bars"){
+        cell.style.setProperty("--height",value);
+        if(value==="0")cell.classList.add("zero");
+      }
+    }
+    return cell;
+  }));
+}
+
+function stop(){
+  clearInterval(timer);
+  timer=null;
+  el("play").textContent="Play";
+}
+function showFrame(index){
+  position=index;
+  const frame=lesson.frames[index],last=lesson.frames.length-1;
+  for(const cell of el("sourceRow").querySelectorAll("[data-node]")){
+    const active=frame.active.includes(Number(cell.dataset.node));
+    cell.classList.toggle("on",active);
+    if(lesson.kind==="queens")cell.textContent=active?"♛":"·";
+  }
+  drawCells(el("stateRow"),frame.cells,lesson.frames[index-1]?.cells);
+  el("caption").textContent=frame.caption;
+  el("stepCount").textContent="Step "+(index+1)+" of "+(last+1);
+  el("scrub").value=index;
+  el("back").disabled=index===0;
+  el("step").disabled=index===last;
+  if(index===last)stop();
+}
+el("play").onclick=()=>{
+  if(timer){stop();return}
+  if(position===lesson.frames.length-1)showFrame(0);
+  el("play").textContent="Pause";
+  timer=setInterval(()=>showFrame(position+1),2600);
+};
+el("back").onclick=()=>{stop();showFrame(position-1)};
+el("step").onclick=()=>{stop();showFrame(position+1)};
+el("reset").onclick=()=>{stop();showFrame(0)};
+el("scrub").oninput=event=>{stop();showFrame(Number(event.target.value))};
+window.addEventListener("pagehide",stop);
+
+function readProgress(){
+  try{return JSON.parse(localStorage.getItem("dpDone"))||{}}catch{return {}}
+}
+function updateProgress(){
+  const done=readProgress();
+  for(const item of document.querySelectorAll("input[data-id]")){
+    item.checked=!!done[item.dataset.id];
+    item.closest("tr").classList.toggle("done",item.checked);
+  }
+}
+el("exercises").onchange=event=>{
+  const {checked,dataset}=event.target,done=readProgress();
+  if(checked)done[dataset.id]=1;
+  else delete done[dataset.id];
+  try{localStorage.setItem("dpDone",JSON.stringify(done))}catch{}
+  event.target.closest("tr").classList.toggle("done",checked);
+};
+window.addEventListener("storage",updateProgress);
+window.addEventListener("pageshow",updateProgress);
+function practice(key){
+  el("allProblems").href=practicePage+"#c-"+key;
+  const rows=el("exercises");
+  rows.replaceChildren();
+  for(const [id,title,difficulty] of lesson.practice){
+    const row=rows.insertRow();
+    const cell=(style,text="")=>{
+      const td=row.insertCell();
+      td.className=style;
+      td.textContent=text;
+      return td;
+    };
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.dataset.id=id;
+    check.setAttribute("aria-label","Mark "+title+" done");
+    cell("ck").append(check);
+    cell("num id",id);
+    const link=document.createElement("a");
+    link.href=practicePage+"#p-"+id;
+    link.textContent=title;
+    cell("t").append(link);
+    const level=document.createElement("span");
+    level.className="lv "+difficulty;
+    level.textContent={E:"Easy",M:"Medium",H:"Hard"}[difficulty];
+    cell("").append(level);
+    const solve=link.cloneNode();
+    solve.className="solve";
+    solve.textContent="Solve";
+    cell("go").append(solve);
+  }
+  updateProgress();
+}
+
+function neighbor(id,link,forward){
+  const anchor=el(id);
+  anchor.hidden=!link;
+  if(!link)return;
+  anchor.href=link.hash;
+  anchor.textContent=forward?link.textContent+" →":"← "+link.textContent;
+}
+function chooseLesson(){
+  stop();
+  const current=links.find(link=>link.hash===location.hash)||links[0];
+  for(const link of links)link.removeAttribute("aria-current");
+  current.setAttribute("aria-current","page");
+  el("browse").setAttribute("aria-expanded","false");
+  const key=current.hash.slice("#lesson-".length);
+  lesson=lessons[key];
+  if(el("basics"))el("basics").hidden=!!lesson;
+  el("lesson").hidden=!lesson;
+  if(!el("browse").offsetWidth)current.scrollIntoView({block:"nearest"});
+  if(!lesson){
+    updateProgress();
+    const section=el(location.hash.slice(1));
+    if(section&&el("basics").contains(section))section.scrollIntoView();
+    else window.scrollTo(0,0);
+    return;
+  }
+  el("stage").textContent=lesson.stage;
+  el("topic").textContent=lesson.title;
+  el("idea").textContent=lesson.idea;
+  el("question").textContent=lesson.question;
+  el("reason").textContent=lesson.why;
+  el("rule").textContent=lesson.rule;
+  el("mistake").textContent=lesson.pitfall;
+  el("example").hidden=!lesson.example;
+  el("example").open=false;
+  el("snippet").textContent=lesson.example||"";
+  el("sourceLabel").textContent=label(lesson.source);
+  el("stateLabel").textContent=label(lesson.state);
+  el("sourceRow").className=lesson.kind==="strip"?"":lesson.kind;
+  el("stateRow").className=lesson.kind==="stack"||lesson.state==="Stack"?"stack":"";
+  if(["tree","graph"].includes(lesson.kind))drawNodes();
+  else drawCells(el("sourceRow"),lesson.inputs);
+  el("scrub").max=lesson.frames.length-1;
+  showFrame(0);
+  const depends=el("depends");
+  depends.textContent=lesson.deps.length?"Builds on ":"";
+  lesson.deps.forEach((dep,i)=>{
+    const link=document.createElement("a");
+    link.href="#lesson-"+dep;
+    link.textContent=lessons[dep].title;
+    if(i)depends.append(" · ");
+    depends.append(link);
+  });
+  practice(key);
+  const i=links.indexOf(current);
+  neighbor("previous",links[i-1],false);
+  neighbor("nextLesson",links[i+1],true);
+  window.scrollTo(0,0);
+}
+el("browse").onclick=event=>{
+  const button=event.currentTarget;
+  button.setAttribute("aria-expanded",String(button.getAttribute("aria-expanded")!=="true"));
+};
+el("syllabus").onclick=event=>{
+  if(event.target.closest("a"))el("browse").setAttribute("aria-expanded","false");
+};
+window.addEventListener("hashchange",()=>{
+  chooseLesson();
+  if(lesson)el("topic").focus({preventScroll:true});
+});
+chooseLesson();
+
+}</script>
+</body></html>

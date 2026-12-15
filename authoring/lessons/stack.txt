@@ -1,0 +1,152 @@
+PAREN Input Stack stack
+Are these brackets balanced?
+Push each opener. Each closer must match the most recent opener.
+A leftover opener also makes a string invalid.
+( [ ] )
+01|( [|Open two nested groups. The square bracket is on top.
+2|(|The square closer removes its matching opener.
+3|∅|The round closer empties the stack. Every pair matched.
+
+ADJ Input Stack stack
+Remove equal neighboring pairs until none remain.
+same as top → pop    otherwise → push
+A removal exposes a new neighbor. Compare the next character with the new top.
+a b b a c
+01|a b|The letters differ, so keep both.
+2|a|The next b cancels the top b.
+3|∅|The newly exposed a cancels the incoming a.
+4|c|Only c survives.
+
+SIM Actions Stack stack
+Score a round where D doubles the previous score and C cancels the last one.
+Each valid operation reads or changes the top of the history.
+Undo removes the last live score, including one produced by another operation.
+5 2 C D +
+01|5 2|Record both scores.
+2|5|Cancel 2.
+3|5 10|Double the remaining 5.
+4|5 10 15|Add the last two for 15. The total is 30.
+
+DESIGN Actions Value/min stack
+How can a stack return its minimum after each pop?
+Push (value, min(value, previousMinimum)).
+Repeated minima must survive removing just one copy.
+5 2 2 pop pop
+0|5/5|The first value is also the minimum.
+12|5/5 2/2 2/2|Each 2 records its own minimum snapshot.
+3|5/5 2/2|One 2 remains, so the minimum stays 2.
+4|5/5|The earlier minimum 5 is restored automatically.
+
+LIST Nodes Digits chain
+Read a forward-only list in reverse order.
+Push values during traversal, then pop until empty.
+Storing values uses linear memory. If links must change, a value stack alone cannot reverse them.
+3 8 5
+012|3 8 5|Push every value. The final node is on top.
+2|5|Pop 5 into the output first.
+10|5 8 3|Pop 8 and then 3. The original links are intact.
+
+TREE Tree Stack tree
+Which nodes wait during an iterative inorder traversal?
+Push left until empty. Pop, visit and switch to the right subtree.
+After popping an ancestor, enter its right subtree before popping another.
+B A D · · C E
+01|B A|Save the left spine. A is next.
+1|B|Visit A, which has no right child.
+025|D C|Visit B, then push D and its left child C.
+526|∅|Visit C, D and E. The order is A, B, C, D, E.
+
+CALC Postfix Stack stack
+Evaluate the postfix expression 8 3 − 2 ×.
+right = pop()    left = pop()    push(left op right)
+Reversing the operands breaks subtraction and division.
+8 3 − 2 ×
+01|8 3|Push operands in reading order.
+2|5|Pop 3 first. Compute 8 − 3.
+3|5 2|Push the multiplier 2.
+4|10|Multiply and leave one final result.
+
+NEST Encoded Decoded
+Expand 2[a3[b]] from the inside out.
+closing bracket → savedPrefix + repeat × current
+Save both the repeat count and surrounding text when entering a nested group.
+2 [ a 3 [ b ] ]
+01|∅|Save a frame with repeat count 2.
+234|a|Save the prefix a and count 3 before reading the inner group.
+56|abbb|Repeat b three times and restore a in front.
+7|abbbabbb|Apply the outer repeat twice.
+
+COLL Asteroids Survivors stack
+Positive values move right and negative values move left. Larger magnitude survives.
+Only a positive top and a negative incoming value can collide.
+A surviving incoming object may collide again. Keep checking the new top.
+6 3 -4 -6
+01|6 3|Both travel right.
+2|6|−4 destroys 3, then loses to 6.
+3|∅|Equal magnitudes 6 and −6 destroy each other.
+
+NGE Values Waiting stack
+Find the first strictly greater value to the right of each item.
+While top < current, resolve that earlier position and pop.
+Store indices for repeated values. Equal values do not resolve each other.
+2 1 3 2
+01|2 1|Neither earlier value has a known greater neighbor.
+2|3|3 resolves 1 and 2, then waits for its own answer.
+3|3 2|Nothing larger arrives. The answers are [3,3,−1,−1].
+
+GREEDY Digits Kept stack
+Delete two digits to make the smallest possible number.
+While deletions remain and top > digit, remove the top.
+If the digits already increase, spend remaining deletions at the end.
+1 4 3 2 5
+01|1 4|The first digits increase.
+2|1 3|Replace 4 with the smaller 3. One deletion remains.
+3|1 2|Remove 3 before placing 2.
+4|1 2 5|The budget is exhausted. Append 5 to obtain 125.
+
+RAMP Values Starts stack
+Maximize j − i subject to i < j and a[i] ≤ a[j].
+Keep decreasing prefix minima. Scan right endpoints from right to left.
+After a successful match, that left endpoint can only get narrower widths later.
+6 0 8 2 1 5
+01|0 1|Only indices 0 and 1 set new lows.
+15|0|The rightmost 5 covers the 0 at index 1. Record width 4.
+02|∅|8 covers 6, giving width 2. The best remains 4.
+
+SORTED Values Chunks
+Where can we cut so sorting each piece sorts the entire array?
+A cut is valid when left maximum ≤ right minimum.
+For duplicate values, equality at the boundary is allowed.
+2 1 3 4
+0|2>1|A cut after 2 leaves a smaller 1 on the right.
+01|2≤3|After 1 the first two values form a safe chunk.
+2|[2,1] [3] [4]|The last cut is safe too. Three chunks suffice.
+
+SPAN Heights Stack bars
+Find the largest rectangle in a histogram.
+area = poppedHeight × (right − previousSmaller − 1)
+Flush pending bars at the end with a zero-height sentinel.
+2 1 5 6 2
+01|1|Height 1 closes the first bar at area 2.
+23|1 5 6|The rising bars can still extend right.
+4|1 2|Pop 6 for area 6 and 5 for area 10 over width 2.
+234|∅|Flush 2 and 1. Neither beats area 10.
+
+CONTRIB Values Contribution
+Sum the minimum of every nonempty subarray.
+contribution = value × leftChoices × rightChoices
+Use a strict comparison on one side and a non-strict one on the other to assign ties once.
+3 1 2
+0|3|3 owns only its singleton.
+1|3 4|At 1 there are two choices of start and two of end. It contributes 4.
+2|3 4 2|2 owns its singleton. The sum is 9.
+
+ADV Stream Span
+For each price, count consecutive days ending today with prices at most today’s.
+Pop smaller or equal prices and add their stored spans.
+Store a span alongside each price. A popped entry can represent several days.
+8 4 5 7
+0|1|The first day spans only itself.
+1|1 1|4 is below 8 and starts a new span.
+2|1 1 2|5 absorbs the day at 4.
+3|1 1 2 3|7 absorbs the two-day block at 5. The earlier 8 stops it.

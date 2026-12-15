@@ -30,6 +30,14 @@ python3 authoring/build.py
 
 If another topic reuses the changed problem, merge that topic too. For example, run `python3 authoring/merge.py graph` for graphs. The available topic names are in `authoring/merge.py`.
 
+## Update learning cards
+
+Edit the topic file in `authoring/lessons/`. Each blank-line-separated block has a pattern key from the topic’s categories, two diagram labels, and an optional diagram type on the first line. Then give the question, rule, common mistake, and input cells on separate lines. Use underscores for spaces in labels and cells.
+
+Each step has the form `01|3 5 ·|Add 2 to the first value to get 5.` The first field highlights zero-based input positions 0 and 1. Use `-` for none. The second field gives the state cells, with `·` for an empty cell. The last field explains the step. For graphs, positions follow the order in which vertices first occur in the edge list. Trees use level order with placeholders for missing children.
+
+For an optional Python example, add a self-contained section starting with `# lesson topic.KEY` in `authoring/lessons/examples.py`. Include an assertion for the worked example. Run `python3 authoring/lessons/examples.py` to check the examples and `python3 authoring/build.py` to validate coverage and regenerate the pages.
+
 ## Build a release
 
 Run the **Offline release** workflow in GitHub Actions. Leave the version blank to produce test artifacts, or supply a version such as `v1.1.0` to publish after the platform checks pass. Pushing a version tag also triggers the workflow.

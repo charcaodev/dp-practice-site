@@ -158,7 +158,8 @@
 <h2 id="practice">Practice</h2>
 <p>These cover Levels 1 to 3 of the <a href="prefix-roadmap.html">prefix sum roadmap</a>, in order. Each one opens in the editor on the problems page, and ticking one off here ticks it there too.</p>
 <div class="practice"><table><caption class="sr">Practice problems</caption><tbody id="prac"></tbody></table></div>
-<p>Next, Level 7 adds a hash map: <a href="prefix.html#p-560">Subarray Sum Equals K</a> asks how many ranges sum to k, using the same <code>pre[r + 1] − pre[l]</code> idea in reverse.</p>
+<p>Level 7 <a href="#lesson-HCNT">adds a hash map</a>. In <a href="prefix.html#p-560">Subarray Sum Equals K</a> you count how many ranges sum to k by using the same <code>pre[r + 1] − pre[l]</code> idea in reverse.</p>
+<nav class="neighbors" aria-label="Adjacent lessons"><a href="#lesson-RUN">Running sums →</a></nav>
 </div></main>
 
 <script>
@@ -201,6 +202,8 @@ function player(root,last,render){
   let k=0,t=null;const play=$("[data-act=play]",root),stepn=$(".stepn",root);
   const go=v=>{k=Math.max(0,Math.min(last,v));render(k);stepn.textContent=`Step ${k} of ${last}`};
   const stop=()=>{clearInterval(t);t=null;play.textContent="Play"};
+  window.addEventListener("hashchange",stop);
+  window.addEventListener("pagehide",stop);
   root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a)return;
     if(a==="play"){if(t){stop();return}if(k>=last)go(0);play.textContent="Pause";t=setInterval(()=>{if(k>=last)stop();else go(k+1)},RM.matches?1600:1100)}
     else{stop();go(a==="step"?k+1:a==="back"?k-1:0)}});
