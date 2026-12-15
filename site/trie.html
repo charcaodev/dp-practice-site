@@ -193,6 +193,21 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .muted{color:var(--mute)}
 @media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
 </style>
+<style>
+#bcustom[aria-expanded=true]{color:var(--coText);background:var(--coSoft);border-color:var(--co)}
+#comment{font:inherit;color:var(--mute);background:none;border:0;padding:0;cursor:pointer}
+#comment:hover,#comment:focus-visible{color:var(--ink);text-decoration:underline}
+#hl .pair,#hl .unpaired{border-radius:2px}
+#hl .pair{background:light-dark(#5e6ad21f,#98a4ff29)}
+#hl .unpaired{background:light-dark(#d9534f14,#eb57571f);color:var(--h)}
+#custom .bar2{justify-content:space-between;margin-bottom:10px;font-size:13px}
+#custom label{display:grid;grid-template-columns:minmax(100px,25%) 1fr;align-items:baseline;gap:10px;margin:7px 0;font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+#custom textarea{width:100%;resize:vertical;field-sizing:content;min-height:34px;max-height:180px;padding:6px 9px;background:var(--raise);color:var(--ink);border:1px solid var(--line2);border-radius:6px;font:13px/1.55 "JetBrains Mono",ui-monospace,Menlo,monospace}
+#custom textarea:focus{outline:2px solid var(--co);outline-offset:1px}
+#custom textarea[aria-invalid=true]{border-color:var(--h)}
+#results:not(:empty)+#custom{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:520px){#custom label{grid-template-columns:1fr;gap:3px}}
+</style>
 <script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -234,8 +249,22 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 <div class="split" id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="prd" aria-label="Resize the problem description" aria-valuemin="0" aria-valuemax="75" title="Drag to resize · double-click to hide or show the description"></div>
 <div class="work">
 <div class="edw"><pre id="ln" aria-hidden="true"></pre><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your solution in Python"></textarea></div>
-<div class="bar2"><select class="lang" id="lang" aria-label="Language"><option value="py">Python 3</option><option value="js">JavaScript</option></select><button class="run" id="brun">Run examples</button><button class="run pri" id="bsub">Submit</button><button class="run" id="brst">Reset code</button><span class="hint"><span id="pys"></span> · Ctrl+Enter runs · Tab indents · <span id="lhint">print()</span> shows below</span></div>
-<div id="out" aria-live="polite"><p class="muted">Write your solution, then Run the examples or Submit against all tests.</p></div>
+<div class="bar2">
+<select class="lang" id="lang" aria-label="Language"><option value="py">Python 3</option><option value="js">JavaScript</option></select>
+<button class="run" id="brun">Run examples</button>
+<button class="run" id="bcustom" aria-expanded="false" aria-controls="custom" disabled>Custom input</button>
+<button class="run pri" id="bsub">Submit</button>
+<button class="run" id="brst">Reset code</button>
+<span class="hint"><span id="pys"></span> · Ctrl+Enter runs · Tab indents · <button id="comment" type="button" aria-keyshortcuts="Control+/ Meta+/" title="Toggle comments on the selected lines or current line">Toggle comment (<span id="commentKey">Ctrl+/</span>)</button> · <span id="lhint">print()</span> shows below</span>
+</div>
+<div id="out">
+<div id="results" aria-live="polite"></div>
+<form id="custom" hidden>
+<div class="bar2"><span class="muted">Enter one JSON value per field. Use double quotes for strings.</span>
+<button class="run pri" id="runCustom">Run custom</button></div>
+<div id="fields"></div>
+</form>
+</div>
 </div></div></div>
 
 <script src="runner-config.js"></script>
@@ -291,7 +320,7 @@ list.addEventListener("click",e=>{const b=e.target.closest("[data-solve]");if(b)
 
 /* ---------- practice mode ---------- */
 const $=id=>document.getElementById(id);
-const pr=$("pr"),ed=$("ed"),out=$("out");
+const pr=$("pr"),ed=$("ed"),out=$("results"),custom=$("custom");
 let cur=null,lastFocus=null,runId=0,active=null;
 const DATA={},CATOF={};for(const p of P)CATOF[p[0]]=p[4];
 const getProblem=id=>{const c=CATOF[id];if(DATA[c])return Promise.resolve(DATA[c][id]);
@@ -343,18 +372,23 @@ function descHTML(d){
   return md(d.text)+ex+`<p class="muted">${d.tests.length} tests in total. ${d.cmp==="sorted"?"Order of the returned list does not matter.":d.cmp==="float"?"Answers within 1e-5 are accepted.":""}</p>`}
 function openP(id){
   const meta=P.find(p=>p[0]===id);if(!meta||!SV.has(id))return;
+  cancel();
   lastFocus=document.activeElement;cur=null;
   $("prt").textContent=`${id}. ${meta[1]}`;
   $("prl").className="lv "+meta[3];$("prl").textContent=LV[meta[3]];
   $("prx").href=`https://leetcode.com/problems/${meta[5]}/`;
   $("prd").innerHTML='<p class="muted">Loading problem…</p>';ed.value="";hl();
-  out.innerHTML=`<p class="muted">Write your solution, then Run the examples or Submit against all tests.</p>`;
+  $("bcustom").disabled=true;
+  showCustom(false);
   pr.classList.add("on");document.body.style.overflow="hidden";
   if(location.hash!=="#p-"+id)location.hash="p-"+id;
   boot(lang);
   getProblem(id).then(d=>{
+    if(location.hash!=="#p-"+id)return;
     if(!d)throw new Error("problem not found");
     cur={id,d,meta};
+    $("bcustom").disabled=false;
+    loadCustomFields(id,d);
     $("prd").innerHTML=descHTML(d);
     loadCode();
   }).catch(err=>{$("prd").innerHTML=`<p class="bad">Couldn't load the problem (${esc(err.message)}). Reload the page and try again.</p>`});
@@ -389,28 +423,66 @@ const hlEl=$("hl");
 const KW=new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
 const CONST=new Set(["self","True","False","None","cls"]);
 const BI=new Set("abs all any bin bool chr dict divmod enumerate filter float frozenset getattr hasattr hash hex int isinstance len list map max min next object ord pow print range repr reversed round set slice sorted str sum super tuple type zip deque defaultdict Counter OrderedDict heapq heappush heappop heapify heapreplace nlargest nsmallest bisect bisect_left bisect_right insort cache lru_cache inf math List Optional Dict Tuple Set TreeNode ListNode gcd comb factorial isqrt sqrt accumulate product permutations combinations reduce".split(" "));
-const TOKPY=/(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(@[A-Za-z_][\w.]*)|(\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?\b)|([A-Za-z_]\w*)/g;
+const TOKPY=/(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(@[A-Za-z_][\w.]*)|(\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?\b)|([A-Za-z_]\w*)|([()[\]{}])/g;
 const lnEl=$("ln");let lnCount=0;
 function lines(){const n=ed.value.split("\n").length;if(n!==lnCount){lnCount=n;let s="";for(let i=1;i<=n;i++)s+=i+"\n";lnEl.textContent=s+" "}}
 function syncScroll(){hlEl.scrollTop=ed.scrollTop;hlEl.scrollLeft=ed.scrollLeft;lnEl.scrollTop=ed.scrollTop}
-const TOKJS=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?)|((?!))|(\b0[xXoObB][\da-fA-F_]+n?\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?n?\b)|([A-Za-z_$][\w$]*)/g;
+const TOKJS=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?)|((?!))|(\b0[xXoObB][\da-fA-F_]+n?\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?n?\b)|([A-Za-z_$][\w$]*)|([()[\]{}])/g;
 const KWJS=new Set("break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new of return switch throw try typeof var void while with yield async await static".split(" "));
 const CONSTJS=new Set("true false null undefined this NaN Infinity".split(" "));
 const BIJS=new Set("Math Array Map Set WeakMap Object String Number BigInt Boolean JSON console Symbol Date RegExp Error isNaN isFinite parseInt parseFloat TreeNode ListNode".split(" "));
+const OPEN={"(":")","[":"]","{":"}"},CLOSE=new Set(Object.values(OPEN));
+const partners=new Map();
+let highlighted=[];
+function highlightPair(){
+  for(const node of highlighted)node.classList.remove("pair","unpaired");
+  highlighted=[];
+  const caret=ed.selectionStart;
+  if(document.activeElement!==ed||caret!==ed.selectionEnd)return;
+  // At consecutive opening or closing brackets, prefer the inner pair.
+  const before=caret-1;
+  const pos=partners.has(before)&&!OPEN[ed.value[caret]]?before:caret;
+  if(!partners.has(pos))return;
+  const other=partners.get(pos);
+  highlighted=other===null?[$("br-"+pos)]:[$("br-"+pos),$("br-"+other)];
+  for(const node of highlighted)node.classList.add(other===null?"unpaired":"pair");
+}
 function hl(){
   const js=lang!=="py",TOK=js?TOKJS:TOKPY,K=js?KWJS:KW,CN=js?CONSTJS:CONST,B=js?BIJS:BI,DEF=js?["function","class"]:["def","class"];
   const s=ed.value;let o="",last=0,prev="",m;TOK.lastIndex=0;
+  const stack=[];
+  partners.clear();
   while((m=TOK.exec(s))){
     if(!m[0]){TOK.lastIndex++;continue}
     o+=esc(s.slice(last,m.index));const w=m[0];let c="";
+    // Delimiters are the last token alternative, so strings and comments consume their own brackets.
+    if(m[6]){
+      const pos=m.index;
+      partners.set(pos,null);
+      if(OPEN[w])stack.push(pos);
+      else{
+        const opening=stack.pop();
+        if(opening!==undefined&&OPEN[s[opening]]===w){
+          partners.set(opening,pos);
+          partners.set(pos,opening);
+        }
+      }
+      o+='<span id="br-'+pos+'">'+w+'</span>';
+      last=TOK.lastIndex;
+      prev="";
+      continue;
+    }
     if(m[1])c="tc";else if(m[2])c="ts";else if(m[3])c="td";else if(m[4])c="tn";
     else if(m[5])c=DEF.includes(prev)?"tf":CN.has(w)?"tv":K.has(w)?"tk":B.has(w)?"tb":"";
     prev=m[5]?w:"";
     o+=c?`<span class="${c}">${esc(w)}</span>`:esc(w);last=TOK.lastIndex;
   }
-  hlEl.innerHTML=o+esc(s.slice(last))+"\n ";lines();syncScroll();
+  hlEl.innerHTML=o+esc(s.slice(last))+"\n ";lines();syncScroll();highlightPair();
 }
 ed.addEventListener("input",hl);
+document.addEventListener("selectionchange",highlightPair);
+ed.addEventListener("focus",highlightPair);
+ed.addEventListener("blur",highlightPair);
 ed.addEventListener("scroll",syncScroll);
 ed.addEventListener("input",()=>{if(cur)store.set(codeKey(cur.id),ed.value)});
 /* editor keys: indents snap to 4-space stops; Tab/Shift+Tab indent and dedent selected lines; Backspace in leading spaces removes one indent level */
@@ -434,23 +506,64 @@ ed.addEventListener("input",()=>{const kind=pendKind,now=Date.now(),s=snap();pen
   const merge=hi>0&&now-lastT<1500&&((kind==="type"&&lastKind==="type")||(kind==="space"&&lastKind==="type")||(kind==="del"&&lastKind==="del"));
   if(merge)hist[hi]=s;else{hist.push(s);hi++;if(hist.length>500){hist.shift();hi--}}
   lastKind=kind;lastT=now});
-function shiftLines(dir){
+function selectedLines(){
   const v=ed.value,a=ed.selectionStart,b=ed.selectionEnd;
-  const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",b>a&&v[b-1]==="\n"?b-1:b);if(le<0)le=v.length;
-  const lines=v.slice(ls,le).split("\n");let da=0,db=0;
+  const ls=a===0?0:v.lastIndexOf("\n",a-1)+1;
+  // A selection ending at column zero excludes that final line.
+  const end=v.indexOf("\n",b>a?b-1:b);
+  const le=end<0?v.length:end;
+  return {a,b,ls,le,lines:v.slice(ls,le).split("\n")};
+}
+function shiftLines(dir){
+  const {a,b,ls,le,lines}=selectedLines();
+  let da=0,db=0;
   const out=lines.map((l,i)=>{const lead=l.match(/^ */)[0].length;
     const d=dir>0?(l.trim()||lines.length===1?IND-lead%IND:0):-(lead?((lead-1)%IND)+1:0);
     if(i===0)da=a===ls&&a!==b?0:Math.max(d,-(a-ls));db+=d;return d>0?" ".repeat(d)+l:l.slice(-d)});
   rep(ls,le,out.join("\n"));
   ed.setSelectionRange(Math.max(ls,a+da),Math.max(ls,b+db));hl();
 }
+function toggleComment(){
+  const {a,b,ls,le,lines}=selectedLines();
+  const marker=lang==="py"?"#":"//";
+  const nonblank=lines.filter(line=>line.trim());
+  const remove=nonblank.length>0&&nonblank.every(line=>line.trimStart().startsWith(marker));
+  const direction=ed.selectionDirection;
+  const top=ed.scrollTop,left=ed.scrollLeft;
+  let offset=ls,start=a,end=b;
+  const edited=lines.map(line=>{
+    const indent=line.length-line.trimStart().length;
+    const pos=offset+indent;
+    offset+=line.length+1;
+    if(indent===line.length&&lines.length>1)return line;
+    const prefix=remove?"":marker+" ";
+    const cut=remove?marker.length+Number(line[indent+marker.length]===" "):0;
+    // Map each selection endpoint through the edit, including cursors inside a removed prefix.
+    if(a>pos||(a===pos&&a===b))start+=prefix.length-Math.min(cut,a-pos);
+    if(b>=pos)end+=prefix.length-Math.min(cut,b-pos);
+    return line.slice(0,indent)+prefix+line.slice(indent+cut);
+  }).join("\n");
+  if(edited===ed.value.slice(ls,le))return;
+  hist[hi]=snap();
+  rep(ls,le,edited);
+  ed.setSelectionRange(start,end,direction);
+  hist[hi]=snap();
+  ed.scrollTop=top;
+  ed.scrollLeft=left;
+  syncScroll();
+}
+if(/Mac|iPhone|iPad/.test(navigator.platform))$("commentKey").textContent="⌘/";
+$("comment").addEventListener("click",toggleComment);
 /* brackets: typing ( [ { inserts the pair with the cursor between (or wraps a selection); typing the closer next to it steps over;
    Backspace inside an empty pair removes both; Enter inside a pair opens an indented line between them */
-const OPEN={"(":")","[":"]","{":"}"},CLOSE=new Set([")","]","}"]);
 ed.addEventListener("keydown",e=>{
   const a=ed.selectionStart,b=ed.selectionEnd,v=ed.value,ls=v.lastIndexOf("\n",a-1)+1,before=v.slice(ls,a);
   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey){const k=e.key.toLowerCase();
-    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
+    if(!e.isComposing&&(e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="/"||e.code==="Slash"&&!e.shiftKey)){
+      e.preventDefault();
+      toggleComment();
+    }
+    else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCurrent()}
     else if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k==="z"||(k==="y"&&e.ctrlKey))){e.preventDefault();undoRedo(k==="z"&&!e.shiftKey?-1:1)}
     return}
   if(OPEN[e.key]){
@@ -466,14 +579,124 @@ ed.addEventListener("keydown",e=>{
     if(e.shiftKey||v.slice(a,b).includes("\n"))shiftLines(e.shiftKey?-1:1);
     else rep(a,b," ".repeat(IND-before.length%IND));}
   else if(e.key==="Backspace"&&a===b&&a>ls&&/^ +$/.test(before)){e.preventDefault();rep(a-(((before.length-1)%IND)+1),a,"")}
-  else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();judge(false)}
   else if(e.key==="Enter"&&!e.shiftKey){const line=before,ind=line.match(/^ */)[0]+((lang==="js"?/[{[(]\s*(\/\/.*)?$/:/:\s*(#.*)?$/).test(line)?" ".repeat(IND):"");e.preventDefault();rep(a,b,"\n"+ind)}
 });
 function ins(t){const a=ed.selectionStart,b=ed.selectionEnd;ed.value=ed.value.slice(0,a)+t+ed.value.slice(b);ed.selectionStart=ed.selectionEnd=a+t.length;ed.dispatchEvent(new Event("input"));return true}
 $("brst").addEventListener("click",()=>{if(!cur)return;const before=snap();ed.value=starter(cur.d);hl();store.del(codeKey(cur.id));ed.focus();
   if(before.v!==ed.value){hist.length=hi+1;hist.push(snap());hi++;lastKind=""}});
-$("brun").addEventListener("click",()=>judge(false));
-$("bsub").addEventListener("click",()=>judge(true));
+$("brun").addEventListener("click",()=>judge("examples"));
+$("bsub").addEventListener("click",()=>judge("submit"));
+
+function showCustom(open){
+  custom.hidden=!open;
+  $("bcustom").setAttribute("aria-expanded",String(open));
+  $("out").scrollTop=0;
+  out.innerHTML=open?"":'<p class="muted">Run examples, try a custom input, or submit against all tests.</p>';
+}
+function loadCustomFields(id,d){
+  const fields=$("fields");
+  fields.replaceChildren();
+  let draft;
+  try{draft=JSON.parse(store.get("dpCustom:"+id))}catch{}
+  const labels=d.params.map(([name])=>name).concat("Expected output (optional)");
+  labels.forEach((name,i)=>{
+    const label=document.createElement("label"),field=document.createElement("textarea");
+    label.textContent=name;
+    field.rows=1;
+    field.spellcheck=false;
+    field.autocapitalize="off";
+    const example=i<d.params.length?JSON.stringify(d.tests[0][0][i]):"";
+    field.value=typeof draft?.[i]==="string"?draft[i]:example;
+    label.append(field);
+    fields.append(label);
+  });
+}
+function valueValidator(type,samples){
+  // Some tree encodings use nulls in numeric arrays or strings as node values.
+  if(type.endsWith("[]")){
+    const items=samples.flat();
+    const nullable=items.includes(null);
+    const validItem=valueValidator(type.slice(0,-2),items);
+    return value=>Array.isArray(value)&&value.every(item=>item===null?nullable:validItem(item));
+  }
+  if(type==="ListNode")return value=>Array.isArray(value)&&value.every(Number.isSafeInteger);
+  if(type==="TreeNode"){
+    const strings=samples.some(tree=>tree.some(node=>typeof node==="string"));
+    const validNode=strings?node=>typeof node==="string":Number.isSafeInteger;
+    return value=>{
+      if(!Array.isArray(value))return false;
+      let slots=1;
+      for(const node of value){
+        if(!slots || (node!==null&&!validNode(node)))return false;
+        slots+=node===null?-1:1;
+      }
+      return true;
+    };
+  }
+  if(type==="number")return value=>Number.isFinite(value)&&(!Number.isInteger(value)||Number.isSafeInteger(value));
+  return value=>typeof value===type;
+}
+function readCustomTest(){
+  const {params,ret,link}=cur.d;
+  const fields=custom.querySelectorAll("textarea");
+  const values=[];
+  function invalid(index,message){
+    const field=fields[index];
+    field.setAttribute("aria-invalid","true");
+    field.setCustomValidity(message);
+    field.reportValidity();
+    return null;
+  }
+  for(const [i,field] of fields.entries()){
+    const raw=field.value.trim();
+    if(i===params.length&&!raw)break;
+    const type=params[i]?.[1]??ret;
+    let value;
+    try{value=JSON.parse(raw)}catch{return invalid(i,'Enter valid JSON, such as [1,2,3], 5 or "abc".')}
+    const samples=cur.d.tests.map(([args,result])=>i===params.length?result:args[i]);
+    const valid=valueValidator(type,samples);
+    if(!valid(value)){
+      const hint={TreeNode:"a level-order array with null for missing nodes",ListNode:"an array of integers"};
+      return invalid(i,"Expected "+(hint[type]||type)+".");
+    }
+    values.push(value);
+  }
+  if(link){
+    const [head,pos]=link;
+    if(!Number.isInteger(values[pos])||values[pos]<-1||values[pos]>=values[head].length)
+      return invalid(pos,"Use -1 or a valid zero-based index in the list.");
+  }
+  return [values.slice(0,params.length),values[params.length]];
+}
+$("bcustom").addEventListener("click",()=>{
+  showCustom(custom.hidden);
+  if(!custom.hidden)custom.querySelector("textarea").focus();
+});
+custom.addEventListener("input",()=>{
+  const fields=Array.from(custom.querySelectorAll("textarea"));
+  for(const field of fields){
+    field.setCustomValidity("");
+    field.removeAttribute("aria-invalid");
+  }
+  out.replaceChildren();
+  store.set("dpCustom:"+cur.id,JSON.stringify(fields.map(field=>field.value)));
+});
+custom.addEventListener("submit",event=>{
+  event.preventDefault();
+  if(!cur||active)return;
+  const test=readCustomTest();
+  if(test)judge("custom",test);
+});
+function runCurrent(){
+  if(custom.hidden)judge("examples");
+  else custom.requestSubmit();
+}
+custom.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&(event.ctrlKey||event.metaKey)){
+    event.preventDefault();
+    runCurrent();
+  }
+});
 
 /* Python runs in a worker with Pyodide; the worker stays warm between runs and is restarted after a time-out. */
 const PYODIDE=runner.offlinePython?new URL("vendor/pyodide/",location.href).href:
@@ -660,14 +883,23 @@ function applyLang(){const L=LANGS[lang];$("lhint").textContent=L.log;ed.setAttr
 applyLang();
 langSel.addEventListener("change",()=>{if(active){langSel.value=lang;return}
   lang=langSel.value;store.set("dpLang",lang);applyLang();
-  if(cur){$("prd").innerHTML=descHTML(cur.d);loadCode();boot(lang);out.innerHTML='<p class="muted">Write your solution, then Run the examples or Submit against all tests.</p>'}});
-function busy(on){$("brun").disabled=$("bsub").disabled=langSel.disabled=on}
+  if(cur){$("prd").innerHTML=descHTML(cur.d);loadCode();boot(lang);showCustom(!custom.hidden)}});
+function busy(on){
+  $("brun").disabled=$("bsub").disabled=langSel.disabled=$("runCustom").disabled=on;
+  $("bcustom").disabled=on||!cur;
+  for(const field of custom.querySelectorAll("textarea"))field.readOnly=on;
+}
 function same(d,o,e){
   if(d.cmp==="float"){const near=(x,y)=>Array.isArray(y)?Array.isArray(x)&&x.length===y.length&&y.every((v,i)=>near(x[i],v)):typeof x==="number"&&Math.abs(x-y)<=1e-5;return near(o,e)}
   if(d.cmp==="sorted"){if(!Array.isArray(o))return false;const k=x=>JSON.stringify(x);return k(o.map(k).sort())===k(e.map(k).sort())}
   return JSON.stringify(o)===JSON.stringify(e);
 }
-async function judgeNative(c,all,tests){
+function checkResult(d,row,test){
+  const pass=test[1]===undefined?null:!row.err&&same(d,row.o,test[1]);
+  return {...row,pass};
+}
+async function judgeNative(c,mode,tests){
+  const all=mode==="submit";
   const request=new AbortController(),run={request};
   active=run;
   busy(true);
@@ -676,40 +908,45 @@ async function judgeNative(c,all,tests){
     const response=await fetch("judge",{method:"POST",signal:request.signal,
       headers:{"Content-Type":"application/json",
         "X-Local-Judge":document.querySelector('meta[name="local-judge-token"]')?.content||""},
-      body:JSON.stringify({language:lang,problem:c.id,code:ed.value,submit:all})});
+      body:JSON.stringify({language:lang,problem:c.id,code:ed.value,submit:all,
+        custom:mode==="custom"?tests[0][0]:undefined})});
     if(!response.ok)throw new Error("The local runner returned HTTP "+response.status+".");
     const result=await response.json();
     if(active!==run||cur!==c)return;
     const rows=[];
     for(const [i,row] of (result.rows||[]).entries()){
-      rows.push({...row,pass:!row.err&&same(c.d,row.o,tests[i][1])});
+      rows.push(checkResult(c.d,row,tests[i]));
       if(all&&!rows.at(-1).pass){result.tle=false;break}
     }
-    report(all,tests,rows,result);
+    report(mode,tests,rows,result);
   }catch(error){
-    if(active===run&&cur===c)report(all,tests,[],{fatal:error.message});
+    if(active===run&&cur===c)report(mode,tests,[],{fatal:error.message});
   }finally{
     if(active===run)cancel();
   }
 }
-async function judge(all){
+async function judge(mode,customTest){
   if(!cur||active)return;
-  const c=cur,{d}=c,tests=all?d.tests:d.tests.slice(0,d.ex),l=lang,r=RT[l];
-  if(isNative(l))return judgeNative(c,all,tests);
+  const c=cur,{d}=c,l=lang,r=RT[l],all=mode==="submit";
+  const tests=customTest?[customTest]:all?d.tests:d.tests.slice(0,d.ex);
+  showCustom(mode==="custom");
+  if(isNative(l))return judgeNative(c,mode,tests);
+  const pending={};
+  active=pending;
   busy(true);
   if(r.state!=="ready"&&l==="py")out.innerHTML='<p class="verdict muted">Starting Python…</p>'+
     (runner.offlinePython?"":'<p class="muted">The first run downloads Python (about 10 MB).</p>');
   const err=await whenReady(l);
-  if(err){busy(false);out.innerHTML=`<p class="verdict bad">Error</p><p>${esc(err)}</p>`;return}
-  if(cur!==c){busy(false);return}
+  if(active!==pending)return;
+  if(err){cancel();out.innerHTML=`<p class="verdict bad">Error</p><p>${esc(err)}</p>`;return}
   out.innerHTML=`<p class="verdict muted">Running ${tests.length} test${tests.length>1?"s":""}…</p>`;
   const id=++runId,res=[],LIMIT=all?20000:10000;
-  const finish=m=>{clearTimeout(active&&active.timer);active=null;busy(false);if(cur===c)report(all,tests,res,m)};
+  const finish=m=>{cancel();if(cur===c)report(mode,tests,res,m)};
   active={id,lang:l,timer:0,on:m=>{
     if(m.fatal)return finish({fatal:m.fatal});
-    if(m.start){active.timer=setTimeout(()=>{active=null;restart(l);busy(false);if(cur===c)report(all,tests,res,{tle:true})},LIMIT);return}
+    if(m.start){active.timer=setTimeout(()=>{restart(l);finish({tle:true})},LIMIT);return}
     if(m.end)return finish({});
-    const r={...m,pass:!m.err&&same(d,m.o,tests[m.i][1])};res.push(r);
+    const r=checkResult(d,m,tests[m.i]);res.push(r);
     if(all&&!r.pass)finish({})
   }};
   r.w.postMessage({id,code:ed.value,fn:d.fn,types:d.params.map(p=>p[1]),ret:d.ret,link:d.link||null,cases:tests.map(t=>t[0]),stopOnFail:all});
@@ -719,9 +956,26 @@ function caseHTML(t,r,d,i){
   return `<div class="case"><span class="${r?r.pass?"ok":"bad":"muted"}">${r?r.pass?"✓ Passed":"✗ Failed":"— Not run"}</span> <span class="k">Test ${i+1}${r?` · ${r.ms.toFixed(1)} ms`:""}</span>
 <pre><span class="k">Input</span>\n${esc(inp)}</pre>${r?`<pre><span class="k">Expected</span>\n${esc(fmt(t[1]))}</pre><pre><span class="k">Your output</span>\n${esc(r.err?r.err:fmt(r.o))}</pre>`:""}${r&&r.logs?`<pre><span class="k">Printed output</span>\n${esc(r.logs.slice(-2000))}</pre>`:""}</div>`;
 }
-function report(all,tests,res,m){
+function report(mode,tests,res,m){
   const {d,id}=cur||{};if(!d)return;
+  const all=mode==="submit";
+  $("out").scrollTop=0;
   if(m.fatal){out.innerHTML=`<p class="verdict bad">Error</p><pre class="case">${esc(m.fatal)}</pre>`;return}
+  if(mode==="custom"){
+    if(m.tle){out.innerHTML='<p class="verdict bad">Time limit exceeded (10s)</p>';return}
+    const row=res[0];
+    let verdict="Custom result",color="";
+    if(row.err){verdict="Runtime error";color="bad"}
+    else if(row.pass!==null){
+      verdict=row.pass?"Custom test passed":"Custom test failed";
+      color=row.pass?"ok":"bad";
+    }
+    out.innerHTML=`<p class="verdict ${color}">${verdict}</p>
+      <div class="case"><span class="k">${row.err?"Error":"Your output"} · ${row.ms.toFixed(1)} ms</span>
+      <pre>${esc(row.err||JSON.stringify(row.o))}</pre>
+      ${row.logs?`<pre><span class="k">Printed output</span>\n${esc(row.logs.slice(-2000))}</pre>`:""}</div>`;
+    return;
+  }
   const passed=res.filter(r=>r.pass).length;
   if(m.tle){const i=res.length;out.innerHTML=`<p class="verdict bad">Time limit exceeded</p><p>Passed ${passed} of ${tests.length} before test ${i+1} ran too long (limit ${all?20:10}s for the whole run). Look for an infinite loop or a slower-than-needed approach.</p>`+(i<tests.length?caseHTML(tests[i],null,d,i):"");return}
   const ms=res.reduce((a,r)=>a+r.ms,0);

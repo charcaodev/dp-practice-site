@@ -3,6 +3,7 @@
 import argparse
 import hmac
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -153,8 +154,47 @@ def tail(path):
         return stream.read().decode("utf-8", errors="replace")
 
 
-def judge(problem, language, code, submit, tool):
-    cases = problem["tests"] if submit else problem["tests"][:problem["ex"]]
+def valid_argument(kind, value):
+    if kind.endswith("[]"):
+        return isinstance(value, list) and all(valid_argument(kind[:-2], item) for item in value)
+    if kind == "ListNode":
+        return valid_argument("number[]", value)
+    if kind == "TreeNode":
+        if not isinstance(value, list):
+            return False
+        slots = 1
+        for node in value:
+            if not slots or (node is not None and not valid_argument("number", node)):
+                return False
+            slots += -1 if node is None else 1
+        return True
+    if kind == "string":
+        return isinstance(value, str)
+    if kind == "boolean":
+        return isinstance(value, bool)
+    if kind == "real":
+        return type(value) in (int, float) and math.isfinite(value)
+    bits = 64 if kind == "wide" else 32
+    return type(value) is int and -(2 ** (bits - 1)) <= value < 2 ** (bits - 1)
+
+
+def judge(problem, language, code, submit, tool, custom=None):
+    if submit:
+        cases = problem["tests"]
+    elif custom is None:
+        cases = problem["tests"][:problem["ex"]]
+    else:
+        types = problem["native"][0]
+        if not isinstance(custom, list) or len(custom) != len(types):
+            return {"fatal": "Provide one value for each parameter."}
+        for (name, _), kind, value in zip(problem["params"], types, custom):
+            if not valid_argument(kind, value):
+                return {"fatal": f"Invalid input for {name}. Check the type and numeric range."}
+        if problem.get("link"):
+            head, pos = problem["link"]
+            if not -1 <= custom[pos] < len(custom[head]):
+                return {"fatal": "Use -1 or a valid zero-based index in the list."}
+        cases = [(custom, None)]
     with tempfile.TemporaryDirectory(prefix="patterns-") as directory:
         folder = Path(directory)
         logs, inputs, results = (folder / name for name in ("logs", "inputs", "results"))
@@ -317,15 +357,15 @@ class Handler(SimpleHTTPRequestHandler):
                 raise ValueError("Language unavailable")
             problem = self.server.problems[str(request["problem"])]
             submit = request["submit"] is True
-        except (ValueError, TypeError, KeyError):
+        except (ValueError, TypeError, KeyError, RecursionError):
             self.send_error(400)
             return
         if not JUDGE_LOCK.acquire(blocking=False):
             self.send_data(b'{"fatal":"Another submission is running. Try again when it finishes."}')
             return
         try:
-            result = judge(problem, lang, request["code"], submit, tool)
-        except (OSError, ValueError) as error:
+            result = judge(problem, lang, request["code"], submit, tool, request.get("custom"))
+        except (OSError, ValueError, OverflowError) as error:
             result = {"fatal": str(error)}
         finally:
             JUDGE_LOCK.release()
