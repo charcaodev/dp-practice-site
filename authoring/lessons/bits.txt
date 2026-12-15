@@ -1,0 +1,129 @@
+READ Binary Count bits
+How many bits are set in 1011?
+Read n & 1, then shift the nonnegative number right by one.
+A signed negative integer can keep its sign bit forever. Mask to a fixed width first.
+1 0 1 1
+3|1|The rightmost bit contributes 1. Shift to 101.
+2|2|Another 1 brings the count to 2. Shift to 10.
+1|2|The next bit is 0. The count stays at 2.
+0|3|Read the last 1. The number is now zero.
+
+POW Binary Remaining bits
+Is 12 a power of two?
+n > 0 and (n & (n − 1)) == 0
+Zero passes the bit test alone. Check positivity as well.
+1 1 0 0
+0123|1 1 0 0|12 is positive. Its lowest set bit is worth 4.
+123|1 0 1 1|Subtracting 1 clears that bit and sets every lower bit.
+0|1 0 0 0|AND with the original leaves 8. A bit survived, so 12 fails.
+
+XOR Values XOR
+Find the only value that appears once.
+x ^ x = 0 and x ^ 0 = x
+This cancellation leaves one answer only if all other values occur an even number of times.
+5 2 5
+0|101|Start at zero and XOR in 5.
+1|111|XOR with 010 flips the middle bit.
+2|010|The second 5 undoes the first. Only 2 remains.
+
+BIN Columns Sum
+Add binary 11 and 01. Where does the carry go?
+digit = total & 1, carry = total >> 1
+After the last input column, a carry can create one more output digit.
+1+0 1+1
+1|· · 0|The right column totals 2. Write 0 and carry 1.
+0|· 0 0|The left column totals 1 + 0 + 1. Carry again.
+-|1 0 0|Write the final carry. Binary 100 is decimal 4.
+
+PREFX Letters Mask_ba
+What is the longest substring with even counts of both a and b?
+Toggle one bit per letter. Equal prefix masks bound a range with all counts even.
+Seed mask 00 at index −1 so a range may start at index 0.
+a b b a
+0|0 1|Toggle a. Record mask 01 at index 0.
+1|1 1|Toggle b. Both counts are now odd.
+2|0 1|Mask 01 returns. Between these prefixes, bb has length 2.
+3|0 0|Return to the empty prefix mask. All four letters qualify.
+
+SET Members Mask_cba
+Build the set {a, c} and then remove a.
+Insert with mask OR bit. Remove with mask AND the complement of bit.
+XOR toggles a bit. Inserting the same member twice with XOR would remove it.
+c b a
+2|0 0 1|Assign a the low bit and set it.
+0|1 0 1|Set bit 2 for c. Leave a untouched.
+2|1 0 0|Clear just bit 0. The remaining member is c.
+
+ANDOR Range Common_bits
+What is the AND of every integer from 5 to 7?
+Shift both endpoints right until equal, then shift the shared prefix back.
+Endpoint AND alone misses the zero in the low bit of 6.
+101 110 111
+02|10 11|Shift 5 and 7 once. The remaining prefixes still differ.
+02|1 1|Shift again. Only the high bit is shared across the entire range.
+012|1 0 0|Restore two zeroes. The range AND is 4.
+
+PERBIT Numbers Distance
+Sum Hamming distances over all unordered pairs of 00, 01 and 11.
+Each bit contributes ones × (n − ones) differing pairs.
+Each cross-group choice counts one unordered pair. Doubling counts both directions.
+00 01 11
+12|2 ·|Two numbers have the low bit set and one does not. That gives two pairs.
+2|2 2|The high bit separates 11 from both other numbers, adding two more.
+012|4|The pair 00 and 11 differs twice. Each other pair differs once.
+
+SUBSET Elements Subsets
+List every subset of {a, b} using a two-bit mask.
+Loop from mask 0 through (1 << n) − 1. Include item i when bit i is set.
+Starting at 1 drops the empty subset.
+b a
+-|∅|Mask 00 selects nothing.
+1|∅ a|Mask 01 selects a.
+0|∅ a b|Mask 10 selects b.
+01|∅ a b ab|Mask 11 selects both. There are four subsets in total.
+
+STATE Hallway Position_/_keys chain
+Can you reach the exit behind door A if you start at S?
+Mark (position, key_mask) visited. A new key changes which doors are reachable.
+Marking positions alone blocks the return trip through S with key a.
+a S A E
+1|S 0|Start without a key. Door A is locked.
+0|a 1|Walk left and collect key a.
+1|S 1|Return to S with the bit set. This state is new.
+23|E 1|Go through A to reach E in four moves.
+
+CONS Indices Gray_code
+Generate a two-bit Gray code with one bit changing per step.
+gray(i) = i ^ (i >> 1)
+Keep leading zeroes when comparing adjacent fixed-width codes.
+0 1 2 3
+01|00 01|Zero and one both shift to zero. The low bit flips.
+2|00 01 11|10 XOR 01 gives 11. Only the high bit changes.
+3|00 01 11 10|11 XOR 01 gives 10. Even the wrap back to 00 flips one bit.
+
+GREEDY Numbers Best_OR
+Pick two numbers to maximize their bitwise OR.
+Try setting each high bit first. Keep it only if one pair can realize the whole target so far.
+A bit available somewhere may be incompatible with earlier choices.
+100 010 001
+0|1 · ·|The high bit is feasible, but requires 100.
+01|1 1 ·|A pair can also supply the middle bit. Keep 100 and 010.
+2|1 1 0|Setting the low bit too would need all three values. The best pair gives 6.
+
+TRIE Stored XOR_bits
+For the query 101, which stored value gives the maximum XOR?
+At each trie node follow the child opposite the query bit if possible.
+Stay in the selected subtree. Later choices must belong to the same stored number.
+010 011 100
+01|1 · ·|Pick the 0 branch opposite the leading 1.
+01|1 1 ·|Both remaining numbers supply 1 opposite the middle 0.
+0|1 1 1|Choose the final 0 of 010. XOR with 101 gives 7.
+
+MISC Index Visited
+Which Fenwick tree nodes contribute to a prefix sum through index 7?
+Add tree[i], then subtract i & −i until i reaches zero.
+Use one-based indices here. The low bit of zero is zero, so an update from zero would stall.
+1 2 3 4 5 6 7
+6|7|The low bit of 7 is 1. Read position 7 and jump to 6.
+45|7 6|The low bit of 6 is 2. Its node covers positions 5 and 6.
+0123|7 6 4|Node 4 covers positions 1 through 4. Subtract 4 to finish at zero.

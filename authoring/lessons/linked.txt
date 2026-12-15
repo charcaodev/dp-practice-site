@@ -1,0 +1,81 @@
+TRAV List Result chain
+Delete every 2, including the head. Which pointer moves?
+prev.next = curr.next on deletion. Otherwise advance prev.
+Advancing prev after a deletion skips the next candidate if you read from prev.next.
+D 2 2 5
+01|D → 2 → 5|Start at dummy D. Bypass the first 2.
+02|D → 5|Stay at D. Its new neighbor is also a 2, so bypass it.
+03|5|Keep 5 and advance. Return D.next, which now points to 5.
+
+REV Original Reversed chain
+How can you reverse three links without losing the suffix?
+Save next, point curr.next at prev, then advance prev and curr.
+Reading curr.next after rewiring takes you back into the reversed part.
+A B C
+0|A → ∅|Save B, then point A to null. A becomes the reversed head.
+1|B → A → ∅|Save C before turning B around.
+2|C → B → A → ∅|C has no successor. Point C to B and return C.
+
+FAST List Slow_/_fast chain
+Which middle node does a two-speed walk return on an even list?
+while fast and fast.next, advance slow once and fast twice.
+Starting fast one node ahead changes which middle you return.
+A B C D
+0|A A|Both pointers start at the head.
+12|B C|Slow walks one edge and fast walks two.
+2|C ∅|Fast steps past D. Slow points to the second middle, C.
+
+MERGE Heads Merged
+Merge the sorted chains 1 → 5 and 2 → 3.
+Attach the smaller head to tail, then advance just that input.
+When one list ends, attach the entire remaining chain.
+1 5 2 3
+02|1|1 beats 2. Advance the first head to 5.
+12|1 2|2 beats 5. Advance the second head to 3.
+13|1 2 3 5|Take 3. The second list ends, so append 5.
+
+SPLIT Original Order chain
+Reorder this list by alternating the first and last remaining nodes.
+Split at the middle, reverse the right half, then weave the chains.
+Cut the old middle link before weaving or the tail may point back into the list.
+1 2 3 4 5
+2|123 45|Cut after 3 so the left side holds the extra node.
+34|123 54|Reverse the second chain. Its head is now 5.
+04|1 5|Take one node from each side, saving both successors.
+132|1 5 2 4 3|Weave 2 and 4. The leftover 3 is the tail.
+
+MATH Digits Output chain
+Add 99 and 1 with the least significant digit first.
+carry, digit = divmod(left + right + carry, 10)
+Keep going while either list has digits or a carry remains.
+9 9
+0|0|9 + 1 gives 10. Write 0 and carry 1.
+1|0 0|The second list is empty. Add 9 + 0 + 1 and carry again.
+-|0 0 1|Append the last carry. Reading backwards gives 100.
+
+HELPERS List Next_larger chain
+Find the next strictly larger value after each node.
+Keep a decreasing stack of unresolved (position, value) pairs.
+Equal values cannot resolve each other in a strictly larger query.
+4 2 3 5
+01|· · · ·|4 and 2 are both waiting. The smaller value sits on top.
+2|· 3 · ·|3 resolves 2. Leave 4 waiting and push 3.
+3|5 3 5 0|5 resolves 3 and 4. No larger value follows 5, so write 0.
+
+PTR Original Clone_links chain
+Copy A → B → C when A also points randomly to C and C points to itself.
+Allocate every clone first. Then map both next and random through the clone table.
+Key the table by node identity. Different nodes can hold the same value.
+A B C
+012|A′ B′ C′|Make one fresh node per original and wire their next links in order.
+02|A′ ↝ C′|Look up C’s clone to set the random link from A′.
+2|C′ ↝ C′|Reuse that same clone for the self-link. B′ keeps a null random link.
+
+DESIGN Requests LRU_to_MRU
+Which key leaves a two-entry LRU cache when C arrives?
+Map keys to list nodes. Move each hit to the recent end and evict from the opposite end.
+On a hit, unlink the existing node before reinserting it.
+put_A put_B get_A put_C
+01|A B|Insert A then B. The older entry A is at the front.
+2|B A|Reading A makes B the least recently used key.
+3|A C|Evict B from both the map and the list, then append C.

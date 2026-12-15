@@ -1,0 +1,224 @@
+L Stair Ways
+How many ways can you climb four stairs with steps of one or two?
+ways[i] = ways[i − 1] + ways[i − 2]
+There is one way to climb zero stairs. That empty path makes a single two-step jump count.
+0 1 2 3 4
+01|1 1 · · ·|Start on the floor. Only one path reaches stair 1.
+012|1 1 2 · ·|Reach stair 2 directly or take two single steps.
+123|1 1 2 3 ·|The final jump to 3 starts at stair 1 or 2.
+234|1 1 2 3 5|Two paths from 2 and three from 3 give five ways.
+
+K Values Ending_here
+Which contiguous run has the largest sum?
+end = max(x, end + x)    best = max(best, end)
+Initialize from the first value. An all-negative array still needs a nonempty answer.
+-2 3 -1 4 -5
+0|-2 · · · ·|Only −2 can end at index 0.
+1|-2 3 · · ·|Starting again at 3 beats carrying −2 forward.
+12|-2 3 2 · ·|Keep the run. Adding −1 leaves 2.
+123|-2 3 2 6 ·|Extending by 4 reaches 6.
+1234|-2 3 2 6 1|The final run ends at 1. The best seen anywhere is 6.
+
+G Costs Min_cost grid
+Find the cheapest path from the top left to the bottom right, moving right or down.
+cost[r,c] = grid[r,c] + min(cost[r−1,c], cost[r,c−1])
+On an outer edge only one predecessor exists. Treat missing paths as infinitely costly.
+1 3 1 2 1 2
+0|1 · · · · ·|Include the starting cell once.
+0123|1 4 5 3 · ·|The first row and column each have one possible route.
+134|1 4 5 3 4 ·|Enter the middle cell from the left. Its cost is 3 + 1.
+245|1 4 5 3 4 6|The cheaper arrival costs 4. Adding 2 gives 6.
+
+KS Budget Profit
+With $5, buy each stock at most once. Prices are $3 and $2, with profits $4 and $3.
+best[b] = max(best[b], profit + best[b − price])
+Scan budgets downward in a one-row table. An upward scan could spend the same stock twice.
+0 1 2 3 4 5
+0|0 0 0 0 0 0|Buying nothing is legal at every budget.
+345|0 0 0 4 4 4|The $3 stock earns $4 wherever it fits.
+35|0 0 0 4 4 7|At $5, skip for $4 or buy for $3 plus the previous $4 at budget 3.
+24|0 0 0 4 4 7|At $4 the old entry for $2 is still zero. Keep the first stock.
+02|0 0 3 4 4 7|At $2 buy the second stock alone. Both stocks fit at $5 for $7 profit.
+
+UK Amount Min_coins
+What’s the fewest number of coins needed to make 6 using 2s and 3s?
+dp[j] = min(dp[j], 1 + dp[j − coin])
+Set dp[0] to 0 and unreachable amounts to infinity. Read smaller amounts from the current row to reuse a coin.
+0 1 2 3 4 5 6
+0|0 ∞ ∞ ∞ ∞ ∞ ∞|Zero coins make zero. No positive amount is reachable yet.
+02|0 ∞ 1 ∞ ∞ ∞ ∞|Use the 2-unit coin once. Add one to dp[0].
+246|0 ∞ 1 ∞ 2 ∞ 3|Scanning upward lets 4 reuse 2 and 6 reuse 4.
+03|0 ∞ 1 1 2 ∞ 3|Start the 3-unit coin at amount 3. It takes one coin.
+25|0 ∞ 1 1 2 2 3|A 2 and a 3 make 5.
+36|0 ∞ 1 1 2 2 2|Two 3s beat three 2s. Amount 1 stays unreachable.
+
+LIS Values Length
+Find the longest strictly increasing subsequence. You can skip values.
+length[i] = 1 + max([0] + [length[j] for j in range(i) if a[j] < a[i]])
+Equal values cannot extend a strictly increasing run. Return the maximum over all endpoints.
+3 1 2 5 4
+01|1 1 · · ·|Neither of the first two values can extend a smaller one.
+12|1 1 2 · ·|Only 1 can precede 2.
+123|1 1 2 3 ·|Extend 1, 2 with 5 to reach length 3.
+124|1 1 2 3 3|4 can replace 5 as the last value. The length stays 3.
+
+TS Prefixes LCS_row
+How long is the longest common subsequence of “abc” and “ac”?
+match → diagonal + 1     otherwise → max(above, left)
+Use an empty row and column. For substrings, mismatches would instead reset the run.
+∅ a ab abc
+0|0 0 0 0|The empty second string shares no letters with any prefix.
+123|0 1 1 1|Read “a”. Matching the first letter earns 1, which carries right.
+23|0 1 1 2|Read “c”. The match at the final column extends “a” to “ac”.
+
+PAL Letters Palindromes
+Which palindromic substrings occur in “abba”?
+pal[l,r] = s[l] == s[r] and (r − l < 2 or pal[l+1,r−1])
+An even palindrome has an empty center. Seed matching pairs as well as single characters.
+a b b a
+0123|a b b a|Every one-letter interval is valid.
+12|a b b a bb|The two b’s match, so the length-two center is valid.
+03|a b b a bb abba|Matching a’s wrap a valid center. There are six occurrences.
+
+INT Cuts Cost
+Cut a stick of length 7 at 2 and 4. Each cut costs the length of its current piece.
+cost[l,r] = length + min(cost[l,k] + cost[k,r])
+A piece with no interior cut costs zero. Keep both physical endpoints in the sorted cut list.
+0 2 4 7
+02|4|On [0,4], cutting at 2 costs 4.
+13|4 5|On [2,7], cutting at 4 costs 5.
+1|12|Cutting at 2 first costs 7 + 5.
+2|11|Cutting at 4 first costs 7 + 4. Choose 11.
+
+PART Boundary Can_split
+Can “cats” be split using the words “cat”, “cats” and “s”?
+ok[end] = any(ok[start] and s[start:end] in words)
+A dictionary suffix counts only when the prefix before it can also be split.
+∅ c ca cat cats
+0|T · · · ·|The empty prefix requires zero words.
+12|T F F · ·|Neither “c” nor “ca” is a word.
+03|T F F T ·|“cat” starts at the reachable boundary 0.
+34|T F F T T|Append “s” to “cat”. The whole word “cats” also works.
+
+STK Prices Cash/hold
+Trade one share at a time with unlimited transactions and no fees.
+cash′ = max(cash, hold + p)    hold′ = max(hold, cash − p)
+Keep the hold state unreachable before buying. Only cash counts after the final sale.
+3 1 4 2 5
+0|0 -3|Buy for 3 or keep the initial cash.
+1|0 -1|Buying at 1 gives a better holding balance.
+2|3 -1|Selling at 4 realizes profit 3.
+3|3 1|Buy at 2 using the earlier profit. The balance is 1 with a share.
+4|6 1|Sell for 5. Finish with 6 in cash.
+
+SM Red/blue Min_R/B
+Paint three houses different colors from their neighbors. Each pair lists red and blue costs.
+red′ = costR + blue    blue′ = costB + red
+Compute both new states before overwriting either old value.
+2/5 4/1 3/6
+0|2 5|Either color can start the row.
+1|9 3|Red follows blue for 5 + 4. Blue follows red for 2 + 1.
+2|6 15|Finish red for 3 + 3. The cheapest coloring is red, blue, red.
+
+BM Tasks Used_mask
+Assign jobs A and B once each. Worker 1 costs (2,5), worker 2 costs (3,1).
+dp[mask | bit] = min(dp[mask | bit], dp[mask] + cost[worker,job])
+Only add a job whose bit is clear. The number of set bits selects the next worker.
+A B
+-|00=0|No jobs assigned and no cost yet.
+01|01=2 10=5|Worker 1 takes A for 2 or B for 5.
+01|11=3|Complete both branches. A then B costs 3, while B then A costs 8.
+
+DIG Digits Count
+How many numbers from 0 through 23 contain no digit 2?
+next_tight = tight and digit == bound[i]
+Leading zeros model shorter numbers. Track whether the number has started if zeros affect the property.
+2 3
+0|0? 1?|Tens may be 0 or 1. Choosing 2 is forbidden.
+1|9 9|Both prefixes are below the limit. Each allows nine units digits.
+01|18|Add both groups. Zero is included as 00.
+
+TREE Values Skip/take tree
+Choose nonadjacent nodes for the largest sum. A parent and its child cannot both be taken.
+take = value + Σ child.skip    skip = Σ max(child.skip, child.take)
+A skipped parent frees each child to choose independently.
+4 2 3 5 · · 1
+36|5 1|Taking each leaf earns its value. Skipping earns zero.
+1|5 2|At 2, skip to keep 5 or take 2 alone.
+2|1 3|At 3, skip to keep 1 or take 3.
+0|8 10|Taking 4 permits the grandchildren 5 and 1. The answer is 10.
+
+GAME Piles Advantage
+Two players take either end. How far ahead can the first player finish?
+lead[l,r] = max(a[l] − lead[l+1,r], a[r] − lead[l,r−1])
+Subtract the opponent’s best lead because the player to move changes after every pick.
+1 5 2
+012|1 5 2|With one pile left, take its whole value.
+01|4|On [1,5], taking 5 leaves 1 for a lead of 4.
+12|3|On [5,2], taking 5 leaves 2 for a lead of 3.
+02|-2|Both moves yield −2. The second player can win by 2.
+
+CNT Total Ways
+Count ordered sequences of 1s and 3s that sum to 4.
+ways[t] = ways[t − 1] + ways[t − 3]    when indices exist
+Here 1+3 and 3+1 are distinct. Counting combinations needs a different loop order.
+0 1 2 3 4
+0|1 · · · ·|One empty sequence makes 0.
+12|1 1 1 · ·|Only repeated 1s can reach 1 and 2.
+03|1 1 1 2 ·|Append 3 to the empty sequence or 1 to the sequence for 2.
+13|1 1 1 2 3|Two sequences end in 1 and one ends in 3.
+
+PROB Heads Probability
+Two independent coins land heads with probabilities 0.5 and 0.8. What is the chance of exactly one head?
+new[h] = old[h] × (1 − p) + old[h−1] × p
+For a one-row update, scan head counts down so one toss contributes once.
+0 1 2
+0|1 0 0|Before any toss, zero heads is certain.
+01|0.5 0.5 0|The first coin splits the mass evenly.
+01|0.1 0.5 0.4|One head comes from heads then tails or tails then heads. Add 0.1 and 0.4.
+
+GRAPH DAG Distances graph
+Find cheapest distances from A in this directed acyclic graph.
+dist[v] = min(dist[v], dist[u] + weight)
+Relax each node after all predecessors. A cycle breaks this single-pass argument.
+A>B:2 B>C:-1 A>C:5
+0|A=0 B=∞ C=∞|Start with zero cost at A.
+012|0 2 5|A offers a direct route to each neighbor.
+12|0 2 1|B improves C to 2 − 1 = 1. This order works even with a negative edge.
+
+SCHED Jobs Best_profit
+Each job shows start, finish and profit. Touching endpoints are compatible.
+best[i] = max(best[i−1], profit[i] + best[lastCompatible])
+Find the last finish at or before the start. Search only previously processed jobs.
+1–3:$4 2–5:$7 3–6:$5
+0|4|Accept the first job for $4.
+1|4 7|The second overlaps the first. Take $7 instead.
+02|4 7 9|Job 3 starts when job 1 finishes. Their $9 beats $7.
+
+MATH Factors Sequence
+Generate the first six positive numbers whose only prime factors are 2 and 3.
+next = min(2 × a[i], 3 × a[j])
+Advance every pointer that produces the minimum. Both streams produce 6.
+2 3
+-|1|Seed the sequence with 1.
+01|1 2 3|Choose 2, then 3 before the next candidate 4.
+0|1 2 3 4|The product 2 × 2 beats 3 × 2.
+01|1 2 3 4 6 8|Emit 6 once, advance both streams, then choose 8 over 9.
+
+STR Digits Ways
+Count decodings of 226 using codes 1 through 26.
+ways[i] = validSingle × ways[i−1] + validPair × ways[i−2]
+A zero cannot stand alone. It only works inside 10 or 20.
+2 2 6
+0|1|The first 2 has one decoding.
+01|1 2|Use two single letters or the code 22.
+12|1 2 3|Append 6 to either earlier decoding, or append 26 to the first 2.
+
+PRE Heights Maxima_/_water bars
+How much rain stays between these bars?
+water[i] = min(leftMax[i], rightMax[i]) − height[i]
+Include the current bar in both maxima so the contribution never goes negative.
+3 0 2 0 4
+01234|3 3 3 3 4|Sweep from the left and save the tallest bar so far.
+43210|4 4 4 4 4|The rightmost 4 bounds every position from the right.
+123|0 3 1 3 0|The lower wall is 3 inside the basin. Add the depths to get 7.

@@ -1,0 +1,151 @@
+SIM Stones Remaining
+Smash the two heaviest stones and return their difference if positive.
+a, b = popMax(), popMax()    push(a − b) if a > b
+Equal stones both disappear. Stop when fewer than two remain.
+8 7 4 1
+01|4 1 1|8 and 7 leave 1. The remaining maximum is 4.
+23|3 1|Smash 4 with a 1 to leave 3.
+-|2|Smash 3 and 1. The final stone weighs 2.
+
+TOPK Stream Top_3
+Find the third largest value as the stream arrives.
+Push into a min-heap and pop its minimum whenever size exceeds 3.
+The smallest retained value is the cutoff. Duplicates count as separate entries.
+4 1 7 3 9
+012|1 4 7|Fill the heap. Its minimum is 1.
+3|3 4 7|3 displaces 1. The cutoff rises to 3.
+4|4 7 9|9 displaces 3. The third largest value is 4.
+
+MERGE Heads Output
+Merge sorted lists [1,6], [2,4] and [3,5] with one candidate per list.
+Pop the smallest head and push its successor from the same list.
+Track the source list alongside the value so a pop advances the right stream.
+1 2 3
+0|1|Choose 1 and replace it with 6. The candidates are 2, 3 and 6.
+1|1 2|Choose 2 and introduce 4.
+2|1 2 3|Choose 3 and introduce 5.
+-|1 2 3 4 5 6|The last three candidates now leave in increasing order.
+
+KPAIR Rows Small_sums grid
+Take the three smallest pair sums from [1,4] and [2,3,6].
+Seed each sorted row at column 0 and advance only the winning row.
+Enqueue each pair of indices once. Equal sums can come from different pairs.
+3 4 7 6 7 10
+03|3|The row heads are 3 and 6. Pop 3 from the top row.
+13|3 4|The next top-row sum 4 still beats 6.
+23|3 4 6|6 now beats 7. The winning pair is (4,2).
+
+REARR Letters Output
+Rearrange these letters so equal neighbors never touch.
+Pop the highest count, then release the previously held letter.
+A held letter with positive count and no alternative means the task is impossible.
+a a a b b
+0|a|Use the most frequent letter and hold its two remaining copies.
+3|a b|Choose b before returning a to the heap.
+14|a b a b|Alternate as each held letter becomes available.
+2|a b a b a|Use the final a. No equal neighbors touch.
+
+SORTH Projects Capital
+Start with 1 unit of capital and choose two projects. Each pair shows required capital and profit.
+Sort by requirement. Push affordable profits and pop the largest.
+Unlock newly affordable projects after each profit. The affordable set changes.
+1/2 1/1 3/5
+01|1|Both low-cost projects are feasible. Their profits are 2 and 1.
+0|3|Take profit 2. Capital rises to 3.
+2|8|The third project is now affordable. Take profit 5 to finish with 8.
+
+REGRET Courses Durations
+Maximize courses completed. Each pair gives duration and deadline.
+Sort by deadline, add a course and drop the longest if late.
+The course to remove can be an earlier one. Keep the shortest total for a given count.
+4/4 2/5 3/6
+0|4|The first course fits its deadline.
+1|2|Total time 6 exceeds 5. Drop the four-day course.
+2|2 3|Five days fit the last deadline. Two courses finish.
+
+EVT Meetings End_times
+How many rooms do these half-open meetings require?
+Before the next start, pop every finish time ≤ start.
+Use the peak heap size. The final heap might be smaller after rooms are released.
+1–4 2–3 4–6
+0|4|The first room is occupied through time 4.
+1|3 4|At time 2 both meetings overlap. A second room opens.
+2|6|Both prior meetings finish by 4. Reuse a room. Peak usage was 2.
+
+TWO Stream Median
+Maintain a median while values arrive.
+max(lower) ≤ min(upper)    sizes differ by at most one
+Keep the halves balanced as well as ordered. Average both roots for even sizes.
+5 1 9 3
+0|5|Lower contains 5 and upper is empty.
+1|3|Split into [1] and [5]. Average the roots.
+2|5|With 9 added, the three sorted values have middle 5.
+3|4|The halves are [1,3] and [5,9]. Average 3 and 5.
+
+WIN Values Maximum
+Find each width-two maximum with a heap of value and index pairs.
+While top.index < left, discard the stale top.
+Expired entries below the root can remain until they surface. A lazy heap may grow beyond the window.
+5 2 4 1
+01|5|Both first entries are live. The maximum is 5.
+12|5_expired|Insert 4. The old top at index 0 is outside the window.
+12|4|Pop 5 to expose 4.
+23|4|Insert 1. The 4 remains live and wins again.
+
+DESIGN Seat_requests Free_seats
+Always reserve the smallest available seat from seats 1 through 3.
+reserve → popMin    release(i) → push(i)
+Validate releases so a seat cannot enter the free set twice.
+take take free_1 take
+0|2 3|Reserve seat 1.
+1|3|Reserve seat 2.
+2|1 3|Return seat 1 to the free heap.
+3|3|The next reservation takes 1 again.
+
+LAZY Updates Live_max
+A score can change. Which player leads after every update?
+Pop while heapTop.score differs from current[heapTop.player].
+An obsolete record can still outrank every valid score.
+A:9 B:6 A:4
+0|A:9|Push A’s first record.
+1|A:9|B’s 6 sits below A’s 9.
+2|A:9_stale|Record A’s new 4 in the map and push a new entry.
+1|B:6|Discard the old 9 because the map says 4. B now leads.
+
+DIJK Routes Heap graph
+Which pending route should be processed next from A?
+Pop the minimum distance and skip it if it exceeds the stored best.
+A vertex may have several pending entries when a cheaper route arrives.
+A>B:8 B>C:1 A>D:2 D>B:1
+0|A:0|Seed the source with cost zero.
+13|D:2 B:8|A offers two routes. Expand D first.
+31|B:3 B:8|D improves B to 3. Leave the old entry until it reaches the top.
+12|C:4 B:8|B at 3 offers C at 4. The old B at 8 will be skipped.
+
+MINMAX Roads Effort graph
+Reach B from A while minimizing the largest edge used.
+candidate = max(effort[u], weight)
+A path can have a larger total cost and still have a smaller worst edge.
+A-B:6 A-C:4 C-B:4
+0|A:0|Begin without crossing an edge.
+12|B:6 C:4|The direct path to B has effort 6. Visit C first.
+21|B:4|The two-edge path has total cost 8 but effort only 4.
+
+STATE Roads Cost graph
+Travel from A to C with one optional half-price coupon.
+dist[node, couponRemaining] stores a separate cost for each state.
+Using the coupon early may leave a cheaper arrival but a worse finish.
+A>B:2 B>C:10
+0|A:0|Start with the coupon available.
+1|B:1 B:2|Reach B for 1 without the coupon or 2 while keeping it.
+2|11 7|Spend it on the 10-unit edge instead. The minimum is 7.
+
+ADV Lists Range
+Find the smallest interval containing a value from each of [1,8], [4,9] and [6,10].
+Track the maximum and advance the list owning the minimum.
+Once the minimum’s list is exhausted, no later range can contain every list.
+1,8 4,9 6,10
+0|1 4 6|Current range [1,6] has width 5. Advance 1.
+1|8 4 6|Range [4,8] improves to width 4. Advance 4.
+2|8 9 6|Range [6,9] has width 3. Advance 6.
+0|8 9 10|Range [8,10] has width 2. The first list is exhausted.

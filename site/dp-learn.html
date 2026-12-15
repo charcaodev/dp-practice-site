@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn · Dynamic programming</title>
+<style>
+/*
+DIRECTION: Linear. A quiet, dark-first tool surface: near-black canvas, hairline borders, one indigo accent.
+TYPE: Inter only, tight tracking on display sizes; headline set in a white-to-grey gradient.
+LIST: problems read like an issue list: round status circle, id, title, label pill, signal-bar difficulty.
+LAYOUT: blurred top bar, hero, pattern index panel, sticky filter bar, grouped list panels.
+*/
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#08090a);--panel:light-dark(#fbfbfc,#0f1011);--raise:light-dark(#f3f3f5,#16171a);
+--hover:light-dark(#f0f0f3,#18191c);--line:light-dark(#e6e6ea,#1f2023);--line2:light-dark(#d6d6dc,#2b2d31);
+--ink:light-dark(#18191b,#f7f8f8);--ink2:light-dark(#3c3f45,#d0d6e0);--mute:light-dark(#6b6f76,#8a8f98);--faint:light-dark(#9a9ea6,#62666d);
+--co:#5e6ad2;--coText:light-dark(#4f5bc4,#8f98ff);--coSoft:light-dark(#5e6ad21a,#5e6ad226);
+--zone:var(--raise);
+--e:light-dark(#2f9e6e,#4cb782);--m:light-dark(#c48a10,#f2c94c);--h:light-dark(#d9534f,#eb5757);
+--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03";overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.012em}
+a{color:var(--coText)}
+::selection{background:color-mix(in srgb,var(--co) 40%,transparent)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#8f98ff,#5e6ad2 55%,#3b42a0);box-shadow:inset 0 1px 0 #ffffff55}
+.top .sep{color:var(--faint)}
+.top .here{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin-left:14px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.tabs a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:3px 10px;border-radius:5px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.lesson-link{font-size:13px;font-weight:500;color:var(--coText);text-decoration:none;width:fit-content;margin-block:4px}
+.lesson-link:hover{text-decoration:underline}
+@media(max-width:450px){.top .wrap{gap:4px}.tabs a{padding:3px 6px;font-size:12px}.top .theme{padding:0 6px}.top .logo{display:none}.top .brand{font-size:13px}}
+@media(max-width:600px){.top .sep,.top .here{display:none}.tabs{margin-left:4px}}
+.theme{margin-left:auto;font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.theme:hover{color:var(--ink);background:var(--hover)}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 70% at 50% -10%,color-mix(in srgb,var(--co) 22%,transparent),transparent 70%)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.035em;max-width:18ch;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,var(--bg)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:20px 0 0;max-width:64ch;color:var(--mute);font-size:16px;line-height:1.65}
+.hero p a{color:var(--ink2);text-decoration-color:var(--line2);text-underline-offset:3px}
+.hero p b{color:var(--ink2);font-weight:500}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}}
+
+/* pattern index */
+.index{padding-top:0}
+.index>.wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 14px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:0 28px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.5em;align-items:center;gap:14px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);min-height:38px}
+.bar:hover,.bar:focus-visible{background:var(--hover);color:var(--ink);outline:none}
+.bar .n{font-size:13.5px;line-height:1.35}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--faint)}
+.track{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px}
+.track i[style*="width:0.00%"]{display:none}
+.ie{background:var(--e)}.im{background:var(--m)}.ih{background:var(--h)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:12px 10px 0;padding-top:12px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--k)}
+
+/* filter bar */
+.tools{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:56px}}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+input[type=search]{font:inherit;font-size:14px;padding:0 12px 0 32px;height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel) no-repeat 11px 50%/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");color:var(--ink);flex:1 1 240px;max-width:340px}
+input[type=search]::placeholder{color:var(--faint)}
+input[type=search]:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--coSoft)}
+.seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:13px;font-weight:500;height:28px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.btn{height:34px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.btn:hover{background:var(--hover);color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);height:34px;padding:0 10px 0 8px;border:1px dashed var(--line2);border-radius:var(--r);cursor:pointer;user-select:none}
+label.chk:hover{color:var(--ink);background:var(--hover)}
+label.chk:has(input:checked){border-style:solid;border-color:color-mix(in srgb,var(--co) 55%,transparent);background:var(--coSoft);color:var(--ink)}
+.chk input{appearance:none;margin:0;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.chk input:checked{background:var(--co);border-color:var(--co)}
+.chk input:checked::after{content:"";width:8px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+:focus-visible{outline:2px solid var(--coText);outline-offset:2px}
+.stat{font-size:13px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){input[type=search],.btn,label.chk{height:44px}.seg button{height:38px}}
+
+/* grouped list */
+main.band{padding-top:20px}
+section.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;overflow:hidden;scroll-margin-top:120px}
+details>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 18px;background:var(--raise);border-bottom:1px solid transparent}
+details[open]>summary{border-bottom-color:var(--line)}
+details>summary:hover{background:var(--hover)}
+details>summary::-webkit-details-marker{display:none}
+summary h2{font-size:15px;line-height:1.35;letter-spacing:-.006em;display:flex;align-items:baseline}
+summary h2::before{content:"";flex:none;width:0;height:0;margin:0 12px 2px 0;border-style:solid;border-width:4.5px 0 4.5px 6px;border-color:transparent transparent transparent var(--mute);transition:transform .15s;align-self:center}
+details[open] summary h2::before{transform:rotate(90deg)}
+summary .idea{color:var(--mute);font-size:13.5px;flex:1 1 300px}
+summary .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+td{padding:0 10px;height:44px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{color:var(--faint);width:4.6em;font-size:13px}
+td.ck{width:42px;padding-left:18px}
+td.t a{text-decoration:none;color:var(--ink);font-weight:500}
+td.t a:hover{color:var(--coText)}
+tr.done td.t a{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+td.ck input{appearance:none;margin:0;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-content:center;cursor:pointer;background:transparent}
+td.ck input:hover{border-color:var(--mute)}
+td.ck input:checked{background:var(--co);border-color:var(--co)}
+td.ck input:checked::after{content:"";width:9px;height:9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2 4.2 7.4 8 3'/%3E%3C/svg%3E")}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:1px 8px 1px 7px;border:1px solid var(--line2);border-radius:999px;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:1px}
+.star::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--co)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);--b1:var(--faint);--b2:var(--faint);--b3:var(--faint)}
+.lv::before{content:"";width:14px;height:12px;flex:none;opacity:.95;
+background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 5px no-repeat,linear-gradient(var(--b2),var(--b2)) 5.5px 100%/3px 8.5px no-repeat,linear-gradient(var(--b3),var(--b3)) 11px 100%/3px 12px no-repeat}
+.lv.E{--b1:var(--e);--b2:var(--line2);--b3:var(--line2)}
+.lv.M{--b1:var(--m);--b2:var(--m);--b3:var(--line2)}
+.lv.H{--b1:var(--h);--b2:var(--h);--b3:var(--h)}
+td:has(>.lv){width:8.5em}
+.empty{color:var(--mute);padding:48px 0;text-align:center}
+.note{font-size:13px;color:var(--faint);max-width:75ch;margin-top:28px}
+@media(max-width:600px){td{font-size:13.5px;padding:6px 6px}td.id{width:3.4em}td.ck{padding-left:12px;width:32px}td.go{width:auto;padding-right:12px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em}.stat{margin-left:0;width:100%}.star{display:none}td:has(>.lv){width:auto}.lv{font-size:0;gap:0}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+.solve{font:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.solve:hover,tr:hover .solve{background:var(--co);border-color:var(--co);color:#fff}
+td.go{width:6.5em;text-align:right;padding-right:18px}
+.ext{font-size:12.5px;color:var(--faint);text-decoration:none;white-space:nowrap}
+.ext:hover{color:var(--ink2)}
+
+/* practice view */
+#pr{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#pr.on{display:flex}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,16px);min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prh h2{font-size:16px;flex:1 1 260px;letter-spacing:-.01em}
+.prh a{color:var(--mute);font-size:13px;text-decoration:none}
+.prh a:hover{color:var(--ink)}
+.prh .x{font:inherit;font-size:13px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer}
+.prh .x:hover{color:var(--ink);background:var(--hover)}
+.prb{flex:1;display:grid;grid-template-columns:minmax(0,var(--split,41.667%)) 12px minmax(0,1fr);min-height:0}
+.desc{overflow:auto;padding:24px max(3vw,16px);color:var(--ink2)}
+.prb.min .desc{visibility:hidden;padding:0;overflow:hidden}
+.split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.split::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;transform:translate(-50%,-50%);border-radius:2px;background:var(--mute);opacity:.35}
+.split:hover,.split:focus-visible,.split.drag{background-image:linear-gradient(var(--co),var(--co));background-size:2px 100%;outline:none}
+.split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--co);opacity:1}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
+.desc p{margin:0 0 14px;max-width:70ch}
+.desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
+.work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
+.edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.edw:focus-within{border-color:color-mix(in srgb,var(--co) 70%,transparent);box-shadow:0 0 0 3px var(--coSoft)}
+.edw{--gw:3.4em}
+#ln{position:absolute;top:0;bottom:0;left:0;width:var(--gw);margin:0;padding:12px 10px 12px 0;overflow:hidden;text-align:right;color:var(--faint);border-right:1px solid var(--line);font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#ed,#hl{position:absolute;top:0;bottom:0;left:var(--gw);margin:0;width:calc(100% - var(--gw));height:100%;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;padding:12px;white-space:pre;border:0;border-radius:0}
+#ed{resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto;z-index:1}
+#ed::selection{background:color-mix(in srgb,var(--co) 35%,transparent);color:transparent}
+#ed:focus,#ed:focus-visible{outline:none}
+#hl{overflow:hidden;color:var(--ink);pointer-events:none;padding-right:40px}
+.tk{color:light-dark(#6e3fd0,#b4a2ff);font-weight:500}.ts{color:light-dark(#2f8a5b,#8fd6a8)}.tn{color:light-dark(#b3661a,#f5b97a)}
+.tc{color:var(--faint);font-style:italic}.tb{color:light-dark(#1f7a94,#7fd0e3)}.tf{color:light-dark(#4f5bc4,#a3abff);font-weight:500}
+.td{color:light-dark(#b0306a,#f59ac4)}.tv{color:light-dark(#c2410c,#ffab85)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+.lang{font:inherit;font-size:13px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);cursor:pointer}
+.run{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:var(--raise);color:var(--ink2)}
+.run:hover{color:var(--ink);background:var(--hover)}
+.run.pri{background:var(--co);border-color:var(--co);color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.run.pri:hover{background:color-mix(in srgb,var(--co) 88%,#fff)}
+.run:disabled{opacity:.55;cursor:progress}
+@media(pointer:coarse){.lang,.run{height:44px}}
+#out{flex:1 1 45%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;font-size:14px;min-height:140px}
+.verdict{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.ok{color:var(--e)}.bad{color:var(--h)}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case pre{margin:4px 0 0;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .k{color:var(--faint);font-size:12.5px}
+.muted{color:var(--mute)}
+@media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
+
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.topic{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px;color:var(--ink);
+background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:border-color .15s}
+.topic:hover{border-color:var(--line2)}
+.topic:has(.stretch:focus-visible){box-shadow:0 0 0 3px var(--coSoft);border-color:var(--co)}
+.stretch{color:inherit;text-decoration:none}.stretch:focus-visible{outline:none}
+.stretch::after{content:"";position:absolute;inset:0;border-radius:12px}
+.topic h2{font-size:17px;letter-spacing:-.015em}
+.topic p{color:var(--mute);margin:6px 0 14px;font-size:13.5px;line-height:1.5}
+.topic .foot{margin:auto 0 0;display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.topic .foot span{flex:1;text-wrap:balance}
+.rml{position:relative;z-index:1;color:var(--mute);text-decoration:none;padding:3px 9px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-weight:500}
+.rml:hover{color:var(--ink);border-color:var(--co)}
+.dots{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden;margin-bottom:12px}
+.dots i{display:block;height:100%;border-radius:2px}
+.hero.home-hero{padding-bottom:36px}
+main.home{padding-top:0}
+</style>
+<style>.course{display:grid;grid-template-columns:260px minmax(0,760px);justify-content:space-between;gap:clamp(24px,5vw,72px);padding:0 24px 60px}
+.course aside{position:sticky;top:56px;max-height:calc(100dvh - 56px);overflow:auto;padding:32px 12px 32px 0;scrollbar-width:thin;align-self:start}
+#browse{display:none}
+#syllabus h2{font-size:12px;line-height:1.45;font-weight:600;color:var(--mute);margin:24px 10px 6px}
+#syllabus h2:first-child{margin-top:0}
+#syllabus a{display:block;padding:7px 10px;font-size:13.5px;line-height:1.4;text-decoration:none;color:var(--ink2);border-radius:7px}
+#syllabus a:hover{background:var(--hover)}
+#syllabus a[aria-current]{background:var(--coSoft);color:var(--coText);font-weight:600}
+#lesson{padding-top:36px}
+#lesson h1{font:600 clamp(27px,3.6vw,40px)/1.14 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:8px 0 14px;outline:none;text-wrap:balance}
+#lesson h2{font-size:20px;line-height:1.35;letter-spacing:-.02em}
+#lesson p{margin:0;color:var(--ink2);line-height:1.7}
+#lesson #stage{font-size:13px;font-weight:500;color:var(--coText)}
+#lesson #idea{font-size:16px;max-width:68ch}
+#lesson a{font-size:14px;text-underline-offset:3px}
+.demo{margin:26px 0 32px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);overflow:hidden}
+.demo #question{font-size:16px;letter-spacing:-.01em;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--raise);line-height:1.5}
+.board{padding:26px 18px;display:grid;gap:22px;background:radial-gradient(ellipse at 50% 10%,var(--coSoft),transparent 80%)}
+.lane{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center}
+.lane>span{font-size:13px;color:var(--mute);text-align:right;overflow-wrap:anywhere}
+#sourceRow,#stateRow{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;min-height:48px}
+#sourceRow.matrix,#stateRow.matrix{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,52px));justify-content:center}
+.token{font:500 15px/1.3 "JetBrains Mono",ui-monospace,Menlo,monospace;display:grid;place-items:center;min-width:40px;min-height:40px;padding:7px 9px;color:var(--ink2);background:var(--bg);border:1px solid var(--line2);border-radius:7px;overflow-wrap:anywhere;position:relative}
+.token.on{color:light-dark(#233ba3,#d3e3ff);border-color:light-dark(#7585e3,#768ee8);background:light-dark(#e1e8ff,#213869)}
+.token.empty:not(.on){border-style:dashed;color:var(--faint);background:transparent}
+.token.changed{background:light-dark(#cdf5e7,#133b34);color:light-dark(#126348,#9af5d5);border-color:light-dark(#51ae95,#42aa8d)}
+.chain .token+.token{margin-left:19px}
+.chain .token+.token::before{content:"→";position:absolute;left:-21px;color:var(--mute)}
+#stateRow.stack{border-left:2px solid var(--mute);justify-content:flex-start;padding:0 9px}
+#stateRow.stack::after{content:"top";color:var(--mute);font-size:12px;margin-left:4px}
+.bits .token{min-width:30px;padding-inline:4px;border-radius:4px}
+#sourceRow.bars{align-items:end;gap:3px}
+.bars .token{width:16%;max-width:56px;min-height:0;height:calc(var(--height) * 26px);border-radius:5px 5px 0 0;padding:2px;align-content:start}
+.bars .token.on{background:light-dark(#d6e0ff,#304f91)}
+#sourceRow.bars .zero{height:auto;background:none;border:none;border-bottom:2px dashed currentColor}
+.board svg{display:block;width:100%;max-width:420px;overflow:visible}
+.board svg .edge{stroke:light-dark(#8390a8,#e0e9ff);stroke-width:1.35;fill:none}
+.board svg .node{fill:light-dark(#eff4ff,#152b4e);stroke:light-dark(#95a6c1,#45618c);stroke-width:1.4}
+.board svg .on{fill:light-dark(#d9e4ff,#304f91);stroke:light-dark(#3653ad,#a9c6ff);stroke-width:2.5}
+.board svg text{font:500 15px ui-monospace,Menlo,monospace;fill:light-dark(#223765,#d9e8ff);text-anchor:middle;dominant-baseline:central}
+.board svg .weight{font-size:13px;fill:var(--ink2);stroke:var(--panel);stroke-width:6px;paint-order:stroke}
+.explanation{border-top:1px solid var(--line);padding:16px 20px 10px;display:flex;gap:16px;align-items:baseline;min-height:80px;color:var(--ink2);line-height:1.55}
+#stepCount{color:var(--coText);white-space:nowrap;font:500 13px ui-monospace,Menlo,monospace}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 20px 18px}
+.player button:disabled{cursor:default;opacity:.45}
+#play{min-width:72px}
+#scrub{accent-color:var(--co);flex:1 1 120px;margin:0 0 0 8px;cursor:pointer}
+.notes h2{margin:0 0 10px}
+#rule{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--co);padding:14px 16px;background:var(--coSoft);border-radius:0 8px 8px 0;font:14px/1.65 "JetBrains Mono",ui-monospace,Menlo,monospace;margin:16px 0}
+#lesson .pitfall strong{color:light-dark(#925d0d,#f1c374);margin-right:5px;font-weight:600}
+#example{margin-top:18px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+#example summary{font-size:14px;font-weight:500;align-items:center;gap:10px}
+#example summary::before{content:"▸";color:var(--coText)}
+#example[open] summary::before{content:"▾"}
+#example pre{overflow:auto;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0;padding:16px}
+#depends{margin-top:12px;color:var(--mute);font-size:14px}
+.drills{margin-top:30px}
+.drills>div:first-child,.neighbors{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.drill-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+#lesson .solve{display:inline-flex;align-items:center;text-decoration:none;font-size:13px}
+.neighbors{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.neighbors a{max-width:48%;text-decoration:none}
+.neighbors a:last-child{margin-left:auto;text-align:right}
+.neighbors a:hover{text-decoration:underline}
+#basics .band{padding-inline:0}
+#basics .hero{padding-top:36px}
+#basics .hero h1{font-size:clamp(32px,4vw,44px)}
+#basics .hero::before{height:240px}
+@media(prefers-reduced-motion:no-preference){
+  .token,.board svg .node{transition:background-color .2s,border-color .2s,fill .2s,stroke .2s}
+  .token.changed{animation:arrive .26s ease-out}
+  @keyframes arrive{from{transform:translateY(-4px);opacity:.6}}
+}
+@media(max-width:920px){
+  .course{display:block;max-width:800px;padding-inline:16px}
+  .course aside{position:relative;top:0;max-height:none;overflow:visible;padding:18px 0 0}
+  #browse{display:block;max-width:100%;height:auto;min-height:36px;padding-block:7px;text-align:left}
+  #browse::after{content:" ▾"}
+  #browse[aria-expanded=false]+nav{display:none}
+  #syllabus{padding:14px 8px;border:1px solid var(--line);background:var(--panel);max-height:60dvh;overflow:auto;border-radius:10px;margin-top:8px}
+  #lesson,#basics .hero{padding-top:22px}
+}
+@media(max-width:610px){
+  .board{padding:18px 10px;gap:18px}
+  .lane{grid-template-columns:minmax(0,1fr);gap:6px}
+  .lane>span{text-align:center}
+  .token{min-width:26px;min-height:34px;font-size:13px;padding:6px}
+  .explanation{display:grid;gap:6px;padding:14px;min-height:114px}
+  .player{padding:8px 12px 16px;gap:6px}
+  .player .run{flex:1;padding:0 7px}
+  #scrub{margin:8px 0 0;flex-basis:100%}
+  .demo #question{padding:14px}
+  #lesson .drills a{font-size:13px}
+  .drill-box td.go{padding-right:6px}
+  #lesson .solve{padding:0 7px}
+  #lesson .drills td.id{display:none}
+  .board svg{max-width:360px}
+}
+</style>
+<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Patterns</a><span class="sep" aria-hidden="true">/</span><span class="here">Dynamic programming</span>
+<nav class="tabs" aria-label="View"><a href="dp.html">Problems</a><a href="dp-roadmap.html">Roadmap</a><a href="dp-learn.html" aria-current="page">Learn</a></nav>
+<button class="theme" id="theme" type="button">Light</button>
+</div></nav>
+<div class="course wrap">
+<aside><button id="browse" class="run" aria-controls="syllabus" aria-expanded="false">Browse patterns</button>
+<nav id="syllabus" aria-label="Dynamic programming lessons"><h2>Foundations</h2><a href="#lesson-L">1D linear DP</a><a href="#lesson-K">Subarray / Kadane</a><a href="#lesson-G">Grid / matrix DP</a><h2>Classic families</h2><a href="#lesson-KS">0/1 knapsack &amp; subset sum</a><a href="#lesson-UK">Unbounded knapsack / coin change</a><a href="#lesson-LIS">Longest increasing / single-sequence subsequence</a><a href="#lesson-TS">Two-string / two-sequence DP</a><a href="#lesson-PAL">Palindromes</a><h2>Shaping the state</h2><a href="#lesson-STK">Stock buy &amp; sell</a><a href="#lesson-SM">State machine DP</a><a href="#lesson-PART">Partition / split into pieces</a><a href="#lesson-STR">String DP (one string)</a><a href="#lesson-INT">Interval DP</a><h2>Advanced states</h2><a href="#lesson-BM">Bitmask DP</a><a href="#lesson-DIG">Digit DP</a><a href="#lesson-TREE">Tree DP</a><a href="#lesson-GAME">Game theory</a><a href="#lesson-CNT">Counting &amp; combinatorics</a><a href="#lesson-PROB">Probability &amp; expected value</a><h2>Mixed techniques</h2><a href="#lesson-SCHED">Scheduling &amp; intervals</a><a href="#lesson-GRAPH">Graph &amp; shortest-path DP</a><a href="#lesson-MATH">Math &amp; number theory</a><a href="#lesson-PRE">Prefix / suffix, greedy &amp; monotonic stack</a></nav></aside>
+<div class="reading"><main id="lesson" hidden>
+  <header>
+    <p id="stage"></p>
+    <h1 id="topic" tabindex="-1"></h1>
+    <p id="idea"></p>
+  </header>
+  <section class="demo" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <div class="board">
+      <div class="lane"><span id="sourceLabel"></span><div id="sourceRow"></div></div>
+      <div class="lane"><span id="stateLabel"></span><div id="stateRow"></div></div>
+    </div>
+    <div class="explanation" aria-live="polite" aria-atomic="true">
+      <span id="stepCount"></span><span id="caption"></span>
+    </div>
+    <div class="player">
+      <button class="run" id="back">Back</button><button class="run" id="step">Step</button>
+      <button class="run pri" id="play">Play</button><button class="run" id="reset">Reset</button>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Walkthrough step">
+    </div>
+  </section>
+  <section class="notes">
+    <h2>How it works</h2>
+    <p id="reason"></p>
+    <pre id="rule"></pre>
+    <p class="pitfall"><strong>Watch for</strong> <span id="mistake"></span></p>
+    <details id="example" hidden>
+      <summary>Python example</summary>
+      <pre><code id="snippet"></code></pre>
+    </details>
+    <div id="depends"></div>
+  </section>
+  <section class="drills">
+    <div><h2>Practice</h2><a id="allProblems">All problems ↗</a></div>
+    <div class="drill-box"><table aria-label="Practice problems"><tbody id="exercises"></tbody></table></div>
+  </section>
+  <nav class="neighbors" aria-label="Adjacent lessons"><a id="previous"></a><a id="nextLesson"></a></nav>
+</main>
+</div>
+</div>
+<script>{const thb=document.getElementById("theme");
+const curT=()=>document.documentElement.dataset.theme||"dark";
+const setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();
+thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()})}</script>
+<script>{
+const lessons={"L": {"question": "How many ways can you climb four stairs with steps of one or two?", "rule": "ways[i] = ways[i − 1] + ways[i − 2]", "pitfall": "There is one way to climb zero stairs. That empty path makes a single two-step jump count.", "inputs": ["0", "1", "2", "3", "4"], "source": "Stair", "state": "Ways", "kind": "strip", "edges": [], "frames": [{"active": [0, 1], "cells": ["1", "1", "·", "·", "·"], "caption": "Start on the floor. Only one path reaches stair 1."}, {"active": [0, 1, 2], "cells": ["1", "1", "2", "·", "·"], "caption": "Reach stair 2 directly or take two single steps."}, {"active": [1, 2, 3], "cells": ["1", "1", "2", "3", "·"], "caption": "The final jump to 3 starts at stair 1 or 2."}, {"active": [2, 3, 4], "cells": ["1", "1", "2", "3", "5"], "caption": "Two paths from 2 and three from 3 give five ways."}], "example": "def climb(n):\n    ways = [1] * (n + 1)\n    for i in range(2, n + 1):\n        ways[i] = ways[i - 1] + ways[i - 2]\n    return ways[n]\n\n\nassert climb(4) == 5", "title": "1D linear DP", "idea": "dp[i] built from a few earlier states: stairs, robbers, jumps.", "stage": "Foundations", "why": "The smallest possible state: one index, built from a couple of earlier answers. Get comfortable going from recursion to memo to a table here.", "deps": [], "practice": [[70, "Climbing Stairs", "E"], [746, "Min Cost Climbing Stairs", "E"], [45, "Jump Game II", "M"]]}, "K": {"question": "Which contiguous run has the largest sum?", "rule": "end = max(x, end + x)    best = max(best, end)", "pitfall": "Initialize from the first value. An all-negative array still needs a nonempty answer.", "inputs": ["-2", "3", "-1", "4", "-5"], "source": "Values", "state": "Ending_here", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["-2", "·", "·", "·", "·"], "caption": "Only −2 can end at index 0."}, {"active": [1], "cells": ["-2", "3", "·", "·", "·"], "caption": "Starting again at 3 beats carrying −2 forward."}, {"active": [1, 2], "cells": ["-2", "3", "2", "·", "·"], "caption": "Keep the run. Adding −1 leaves 2."}, {"active": [1, 2, 3], "cells": ["-2", "3", "2", "6", "·"], "caption": "Extending by 4 reaches 6."}, {"active": [1, 2, 3, 4], "cells": ["-2", "3", "2", "6", "1"], "caption": "The final run ends at 1. The best seen anywhere is 6."}], "example": "def max_subarray(nums):\n    end = best = nums[0]\n    for x in nums[1:]:\n        end = max(x, end + x)\n        best = max(best, end)\n    return best\n\n\nassert max_subarray([-2, 3, -1, 4, -5]) == 6\nassert max_subarray([-5, -2]) == -2", "title": "Subarray / Kadane", "idea": "Best contiguous run ending at i; max/min sums, products, slices.", "stage": "Foundations", "why": "The first state that means \"best answer ending exactly at i\", which comes back in LIS, strings and stocks.", "deps": ["L"], "practice": [[53, "Maximum Subarray", "M"], [152, "Maximum Product Subarray", "M"], [918, "Maximum Sum Circular Subarray", "M"]]}, "G": {"question": "Find the cheapest path from the top left to the bottom right, moving right or down.", "rule": "cost[r,c] = grid[r,c] + min(cost[r−1,c], cost[r,c−1])", "pitfall": "On an outer edge only one predecessor exists. Treat missing paths as infinitely costly.", "inputs": ["1", "3", "1", "2", "1", "2"], "source": "Costs", "state": "Min_cost", "kind": "grid", "edges": [], "frames": [{"active": [0], "cells": ["1", "·", "·", "·", "·", "·"], "caption": "Include the starting cell once."}, {"active": [0, 1, 2, 3], "cells": ["1", "4", "5", "3", "·", "·"], "caption": "The first row and column each have one possible route."}, {"active": [1, 3, 4], "cells": ["1", "4", "5", "3", "4", "·"], "caption": "Enter the middle cell from the left. Its cost is 3 + 1."}, {"active": [2, 4, 5], "cells": ["1", "4", "5", "3", "4", "6"], "caption": "The cheaper arrival costs 4. Adding 2 gives 6."}], "example": "def min_path(grid):\n    cols = len(grid[0])\n    dp = [float(\"inf\")] * cols\n    dp[0] = 0\n    for row in grid:\n        for j, cost in enumerate(row):\n            left = dp[j - 1] if j else float(\"inf\")\n            dp[j] = cost + min(dp[j], left)\n    return dp[-1]\n\n\nassert min_path([[1, 3, 1], [2, 1, 2]]) == 6", "title": "Grid / matrix DP", "idea": "dp[r][c] from neighbours: paths, squares, falling sums, pickups.", "stage": "Foundations", "why": "The same recurrence with two indices. You learn to fill a table in the right order and squeeze it to one row.", "deps": ["L"], "practice": [[62, "Unique Paths", "M"], [63, "Unique Paths II", "M"], [64, "Minimum Path Sum", "M"]]}, "KS": {"question": "With $5, buy each stock at most once. Prices are $3 and $2, with profits $4 and $3.", "rule": "best[b] = max(best[b], profit + best[b − price])", "pitfall": "Scan budgets downward in a one-row table. An upward scan could spend the same stock twice.", "inputs": ["0", "1", "2", "3", "4", "5"], "source": "Budget", "state": "Profit", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0", "0", "0", "0", "0", "0"], "caption": "Buying nothing is legal at every budget."}, {"active": [3, 4, 5], "cells": ["0", "0", "0", "4", "4", "4"], "caption": "The $3 stock earns $4 wherever it fits."}, {"active": [3, 5], "cells": ["0", "0", "0", "4", "4", "7"], "caption": "At $5, skip for $4 or buy for $3 plus the previous $4 at budget 3."}, {"active": [2, 4], "cells": ["0", "0", "0", "4", "4", "7"], "caption": "At $4 the old entry for $2 is still zero. Keep the first stock."}, {"active": [0, 2], "cells": ["0", "0", "3", "4", "4", "7"], "caption": "At $2 buy the second stock alone. Both stocks fit at $5 for $7 profit."}], "example": "def max_profit(present, future, budget):\n    best = [0] * (budget + 1)\n    for price, sale in zip(present, future):\n        profit = sale - price\n        # Read the previous row before overwriting it.\n        for b in range(budget, price - 1, -1):\n            best[b] = max(best[b], profit + best[b - price])\n    return best[budget]\n\n\nassert max_profit([3, 2], [7, 5], 5) == 7\nassert max_profit([2], [5], 4) == 3", "title": "0/1 knapsack & subset sum", "idea": "Take-or-skip each item under a capacity or target.", "stage": "Classic families", "why": "Take or skip each item under a budget. The loop order (items outside, capacity inside, backwards) is the lesson.", "deps": ["L", "G"], "practice": [[416, "Partition Equal Subset Sum", "M"], [474, "Ones and Zeroes", "M"], [494, "Target Sum", "M"]]}, "UK": {"question": "What’s the fewest number of coins needed to make 6 using 2s and 3s?", "rule": "dp[j] = min(dp[j], 1 + dp[j − coin])", "pitfall": "Set dp[0] to 0 and unreachable amounts to infinity. Read smaller amounts from the current row to reuse a coin.", "inputs": ["0", "1", "2", "3", "4", "5", "6"], "source": "Amount", "state": "Min_coins", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0", "∞", "∞", "∞", "∞", "∞", "∞"], "caption": "Zero coins make zero. No positive amount is reachable yet."}, {"active": [0, 2], "cells": ["0", "∞", "1", "∞", "∞", "∞", "∞"], "caption": "Use the 2-unit coin once. Add one to dp[0]."}, {"active": [2, 4, 6], "cells": ["0", "∞", "1", "∞", "2", "∞", "3"], "caption": "Scanning upward lets 4 reuse 2 and 6 reuse 4."}, {"active": [0, 3], "cells": ["0", "∞", "1", "1", "2", "∞", "3"], "caption": "Start the 3-unit coin at amount 3. It takes one coin."}, {"active": [2, 5], "cells": ["0", "∞", "1", "1", "2", "2", "3"], "caption": "A 2 and a 3 make 5."}, {"active": [3, 6], "cells": ["0", "∞", "1", "1", "2", "2", "2"], "caption": "Two 3s beat three 2s. Amount 1 stays unreachable."}], "example": "def coin_change(coins, amount):\n    dp = [0] + [float(\"inf\")] * amount\n    for coin in coins:\n        # Start where j - coin first reaches zero.\n        for j in range(coin, amount + 1):\n            dp[j] = min(dp[j], 1 + dp[j - coin])\n    return -1 if dp[amount] == float(\"inf\") else dp[amount]\n\n\nassert coin_change([2, 3], 6) == 2\nassert coin_change([2, 3], 1) == -1\nassert coin_change([2, 3], 0) == 0", "title": "Unbounded knapsack / coin change", "idea": "Items reusable: count or minimise ways to reach an amount.", "stage": "Classic families", "why": "Knapsack where items can be reused: flip the capacity loop to go forwards and count or minimise ways.", "deps": ["KS"], "practice": [[279, "Perfect Squares", "M"], [322, "Coin Change", "M"], [377, "Combination Sum IV", "M"]]}, "LIS": {"question": "Find the longest strictly increasing subsequence. You can skip values.", "rule": "length[i] = 1 + max([0] + [length[j] for j in range(i) if a[j] \u003c a[i]])", "pitfall": "Equal values cannot extend a strictly increasing run. Return the maximum over all endpoints.", "inputs": ["3", "1", "2", "5", "4"], "source": "Values", "state": "Length", "kind": "strip", "edges": [], "frames": [{"active": [0, 1], "cells": ["1", "1", "·", "·", "·"], "caption": "Neither of the first two values can extend a smaller one."}, {"active": [1, 2], "cells": ["1", "1", "2", "·", "·"], "caption": "Only 1 can precede 2."}, {"active": [1, 2, 3], "cells": ["1", "1", "2", "3", "·"], "caption": "Extend 1, 2 with 5 to reach length 3."}, {"active": [1, 2, 4], "cells": ["1", "1", "2", "3", "3"], "caption": "4 can replace 5 as the last value. The length stays 3."}], "example": "def lis_length(nums):\n    length = [1] * len(nums)\n    for i, x in enumerate(nums):\n        for j in range(i):\n            if nums[j] \u003c x:\n                length[i] = max(length[i], length[j] + 1)\n    return max(length, default=0)\n\n\nassert lis_length([3, 1, 2, 5, 4]) == 3", "title": "Longest increasing / single-sequence subsequence", "idea": "dp[i] = best subsequence ending at i, often with sort or binary search.", "stage": "Classic families", "why": "\"Ending at i\" again, but now looking back over every earlier j. Then the O(n log n) version with binary search.", "deps": ["K"], "practice": [[300, "Longest Increasing Subsequence", "M"], [673, "Number of Longest Increasing Subsequence", "M"], [354, "Russian Doll Envelopes", "H"]]}, "TS": {"question": "How long is the longest common subsequence of “abc” and “ac”?", "rule": "match → diagonal + 1     otherwise → max(above, left)", "pitfall": "Use an empty row and column. For substrings, mismatches would instead reset the run.", "inputs": ["∅", "a", "ab", "abc"], "source": "Prefixes", "state": "LCS_row", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0", "0", "0", "0"], "caption": "The empty second string shares no letters with any prefix."}, {"active": [1, 2, 3], "cells": ["0", "1", "1", "1"], "caption": "Read “a”. Matching the first letter earns 1, which carries right."}, {"active": [2, 3], "cells": ["0", "1", "1", "2"], "caption": "Read “c”. The match at the final column extends “a” to “ac”."}], "title": "Two-string / two-sequence DP", "idea": "dp[i][j] over prefixes of two inputs: LCS, edit distance, matching.", "stage": "Classic families", "why": "dp[i][j] over prefixes of two strings: LCS and edit distance are the templates for this whole family.", "deps": ["G"], "practice": [[72, "Edit Distance", "M"], [97, "Interleaving String", "M"], [583, "Delete Operation for Two Strings", "M"]]}, "PAL": {"question": "Which palindromic substrings occur in “abba”?", "rule": "pal[l,r] = s[l] == s[r] and (r − l \u003c 2 or pal[l+1,r−1])", "pitfall": "An even palindrome has an empty center. Seed matching pairs as well as single characters.", "inputs": ["a", "b", "b", "a"], "source": "Letters", "state": "Palindromes", "kind": "strip", "edges": [], "frames": [{"active": [0, 1, 2, 3], "cells": ["a", "b", "b", "a"], "caption": "Every one-letter interval is valid."}, {"active": [1, 2], "cells": ["a", "b", "b", "a", "bb"], "caption": "The two b’s match, so the length-two center is valid."}, {"active": [0, 3], "cells": ["a", "b", "b", "a", "bb", "abba"], "caption": "Matching a’s wrap a valid center. There are six occurrences."}], "title": "Palindromes", "idea": "Expand or dp[i][j] on whether / how much of s[i..j] is a palindrome.", "stage": "Classic families", "why": "dp[i][j] over one string's substrings, filled by length. A bridge from two-string DP to interval DP.", "deps": ["TS"], "practice": [[5, "Longest Palindromic Substring", "M"], [516, "Longest Palindromic Subsequence", "M"], [647, "Palindromic Substrings", "M"]]}, "INT": {"question": "Cut a stick of length 7 at 2 and 4. Each cut costs the length of its current piece.", "rule": "cost[l,r] = length + min(cost[l,k] + cost[k,r])", "pitfall": "A piece with no interior cut costs zero. Keep both physical endpoints in the sorted cut list.", "inputs": ["0", "2", "4", "7"], "source": "Cuts", "state": "Cost", "kind": "strip", "edges": [], "frames": [{"active": [0, 2], "cells": ["4"], "caption": "On [0,4], cutting at 2 costs 4."}, {"active": [1, 3], "cells": ["4", "5"], "caption": "On [2,7], cutting at 4 costs 5."}, {"active": [1], "cells": ["12"], "caption": "Cutting at 2 first costs 7 + 5."}, {"active": [2], "cells": ["11"], "caption": "Cutting at 4 first costs 7 + 4. Choose 11."}], "title": "Interval DP", "idea": "dp[l][r] by choosing a split point or the last action inside [l, r].", "stage": "Shaping the state", "why": "dp[l][r] by choosing the split or the last action inside the range. Hardest of the classic families; burst balloons is the key example.", "deps": ["PAL"], "practice": [[1039, "Minimum Score Triangulation of Polygon", "M"], [312, "Burst Balloons", "H"], [1000, "Minimum Cost to Merge Stones", "H"]]}, "PART": {"question": "Can “cats” be split using the words “cat”, “cats” and “s”?", "rule": "ok[end] = any(ok[start] and s[start:end] in words)", "pitfall": "A dictionary suffix counts only when the prefix before it can also be split.", "inputs": ["∅", "c", "ca", "cat", "cats"], "source": "Boundary", "state": "Can_split", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["T", "·", "·", "·", "·"], "caption": "The empty prefix requires zero words."}, {"active": [1, 2], "cells": ["T", "F", "F", "·", "·"], "caption": "Neither “c” nor “ca” is a word."}, {"active": [0, 3], "cells": ["T", "F", "F", "T", "·"], "caption": "“cat” starts at the reachable boundary 0."}, {"active": [3, 4], "cells": ["T", "F", "F", "T", "T"], "caption": "Append “s” to “cat”. The whole word “cats” also works."}], "title": "Partition / split into pieces", "idea": "dp[i] = best way to cut the prefix into valid groups (word break, k parts).", "stage": "Shaping the state", "why": "dp[i] = best way to cut the prefix into valid pieces. Word break is the template.", "deps": ["L", "PAL"], "practice": [[139, "Word Break", "M"], [1043, "Partition Array for Maximum Sum", "M"], [140, "Word Break II", "H"]]}, "STK": {"question": "Trade one share at a time with unlimited transactions and no fees.", "rule": "cash′ = max(cash, hold + p)    hold′ = max(hold, cash − p)", "pitfall": "Keep the hold state unreachable before buying. Only cash counts after the final sale.", "inputs": ["3", "1", "4", "2", "5"], "source": "Prices", "state": "Cash/hold", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0", "-3"], "caption": "Buy for 3 or keep the initial cash."}, {"active": [1], "cells": ["0", "-1"], "caption": "Buying at 1 gives a better holding balance."}, {"active": [2], "cells": ["3", "-1"], "caption": "Selling at 4 realizes profit 3."}, {"active": [3], "cells": ["3", "1"], "caption": "Buy at 2 using the earlier profit. The balance is 1 with a share."}, {"active": [4], "cells": ["6", "1"], "caption": "Sell for 5. Finish with 6 in cash."}], "title": "Stock buy & sell", "idea": "Hold / not-hold states, with limits, fees or cooldowns.", "stage": "Shaping the state", "why": "Hold or not hold: a tiny state machine with a clear story. Six variants of one problem show how limits add states.", "deps": ["L"], "practice": [[121, "Best Time to Buy and Sell Stock", "E"], [122, "Best Time to Buy and Sell Stock II", "M"], [309, "Best Time to Buy and Sell Stock with Cooldown", "M"]]}, "SM": {"question": "Paint three houses different colors from their neighbors. Each pair lists red and blue costs.", "rule": "red′ = costR + blue    blue′ = costB + red", "pitfall": "Compute both new states before overwriting either old value.", "inputs": ["2/5", "4/1", "3/6"], "source": "Red/blue", "state": "Min_R/B", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["2", "5"], "caption": "Either color can start the row."}, {"active": [1], "cells": ["9", "3"], "caption": "Red follows blue for 5 + 4. Blue follows red for 2 + 1."}, {"active": [2], "cells": ["6", "15"], "caption": "Finish red for 3 + 3. The cheapest coloring is red, blue, red."}], "title": "State machine DP", "idea": "A small set of states per step: colours, last choice, mode.", "stage": "Shaping the state", "why": "Generalises stocks: a few states per step (colour, last choice, mode) with transitions between them.", "deps": ["STK"], "practice": [[256, "Paint House", "M"], [265, "Paint House II", "H"], [801, "Minimum Swaps To Make Sequences Increasing", "H"]]}, "BM": {"question": "Assign jobs A and B once each. Worker 1 costs (2,5), worker 2 costs (3,1).", "rule": "dp[mask | bit] = min(dp[mask | bit], dp[mask] + cost[worker,job])", "pitfall": "Only add a job whose bit is clear. The number of set bits selects the next worker.", "inputs": ["A", "B"], "source": "Tasks", "state": "Used_mask", "kind": "strip", "edges": [], "frames": [{"active": [], "cells": ["00=0"], "caption": "No jobs assigned and no cost yet."}, {"active": [0, 1], "cells": ["01=2", "10=5"], "caption": "Worker 1 takes A for 2 or B for 5."}, {"active": [0, 1], "cells": ["11=3"], "caption": "Complete both branches. A then B costs 3, while B then A costs 8."}], "title": "Bitmask DP", "idea": "State is a set of used items/people/cells packed into bits.", "stage": "Advanced states", "why": "When n is about 20, the set of used items fits in an integer. The state is (mask, last).", "deps": ["KS", "SM"], "practice": [[526, "Beautiful Arrangement", "M"], [698, "Partition to K Equal Sum Subsets", "M"], [847, "Shortest Path Visiting All Nodes", "H"]]}, "DIG": {"question": "How many numbers from 0 through 23 contain no digit 2?", "rule": "next_tight = tight and digit == bound[i]", "pitfall": "Leading zeros model shorter numbers. Track whether the number has started if zeros affect the property.", "inputs": ["2", "3"], "source": "Digits", "state": "Count", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["0?", "1?"], "caption": "Tens may be 0 or 1. Choosing 2 is forbidden."}, {"active": [1], "cells": ["9", "9"], "caption": "Both prefixes are below the limit. Each allows nine units digits."}, {"active": [0, 1], "cells": ["18"], "caption": "Add both groups. Zero is included as 00."}], "title": "Digit DP", "idea": "Count numbers up to N digit by digit with a 'tight' flag.", "stage": "Advanced states", "why": "Count numbers up to N digit by digit with a tight flag. A fixed template that unlocks a whole class of counting problems.", "deps": ["SM"], "practice": [[233, "Number of Digit One", "H"], [902, "Numbers At Most N Given Digit Set", "H"], [1012, "Numbers With Repeated Digits", "H"]]}, "TREE": {"question": "Choose nonadjacent nodes for the largest sum. A parent and its child cannot both be taken.", "rule": "take = value + Σ child.skip    skip = Σ max(child.skip, child.take)", "pitfall": "A skipped parent frees each child to choose independently.", "inputs": ["4", "2", "3", "5", "·", "·", "1"], "source": "Values", "state": "Skip/take", "kind": "tree", "edges": [], "frames": [{"active": [3, 6], "cells": ["5", "1"], "caption": "Taking each leaf earns its value. Skipping earns zero."}, {"active": [1], "cells": ["5", "2"], "caption": "At 2, skip to keep 5 or take 2 alone."}, {"active": [2], "cells": ["1", "3"], "caption": "At 3, skip to keep 1 or take 3."}, {"active": [0], "cells": ["8", "10"], "caption": "Taking 4 permits the grandchildren 5 and 1. The answer is 10."}], "title": "Tree DP", "idea": "Post-order: combine children's answers; rerooting for all roots.", "stage": "Advanced states", "why": "Post-order: combine the children's answers, with a take or skip state per node.", "deps": ["SM"], "practice": [[337, "House Robber III", "M"], [124, "Binary Tree Maximum Path Sum", "H"], [834, "Sum of Distances in Tree", "H"]]}, "GAME": {"question": "Two players take either end. How far ahead can the first player finish?", "rule": "lead[l,r] = max(a[l] − lead[l+1,r], a[r] − lead[l,r−1])", "pitfall": "Subtract the opponent’s best lead because the player to move changes after every pick.", "inputs": ["1", "5", "2"], "source": "Piles", "state": "Advantage", "kind": "strip", "edges": [], "frames": [{"active": [0, 1, 2], "cells": ["1", "5", "2"], "caption": "With one pile left, take its whole value."}, {"active": [0, 1], "cells": ["4"], "caption": "On [1,5], taking 5 leaves 1 for a lead of 4."}, {"active": [1, 2], "cells": ["3"], "caption": "On [5,2], taking 5 leaves 2 for a lead of 3."}, {"active": [0, 2], "cells": ["-2"], "caption": "Both moves yield −2. The second player can win by 2."}], "title": "Game theory", "idea": "Win/lose or score difference with both players optimal (minimax memo).", "stage": "Advanced states", "why": "Both players play optimally: memoise the score difference or a win/lose flag.", "deps": ["INT"], "practice": [[486, "Predict the Winner", "M"], [877, "Stone Game", "M"], [1140, "Stone Game II", "M"]]}, "CNT": {"question": "Count ordered sequences of 1s and 3s that sum to 4.", "rule": "ways[t] = ways[t − 1] + ways[t − 3]    when indices exist", "pitfall": "Here 1+3 and 3+1 are distinct. Counting combinations needs a different loop order.", "inputs": ["0", "1", "2", "3", "4"], "source": "Total", "state": "Ways", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["1", "·", "·", "·", "·"], "caption": "One empty sequence makes 0."}, {"active": [1, 2], "cells": ["1", "1", "1", "·", "·"], "caption": "Only repeated 1s can reach 1 and 2."}, {"active": [0, 3], "cells": ["1", "1", "1", "2", "·"], "caption": "Append 3 to the empty sequence or 1 to the sequence for 2."}, {"active": [1, 3], "cells": ["1", "1", "1", "2", "3"], "caption": "Two sequences end in 1 and one ends in 3."}], "title": "Counting & combinatorics", "idea": "Count arrangements, permutations, tilings mod 1e9+7.", "stage": "Advanced states", "why": "Count arrangements mod 1e9+7. The same recurrences, but with sums instead of maxima and care with overcounting.", "deps": ["KS", "SM"], "practice": [[96, "Unique Binary Search Trees", "M"], [935, "Knight Dialer", "M"], [629, "K Inverse Pairs Array", "H"]]}, "PROB": {"question": "Two independent coins land heads with probabilities 0.5 and 0.8. What is the chance of exactly one head?", "rule": "new[h] = old[h] × (1 − p) + old[h−1] × p", "pitfall": "For a one-row update, scan head counts down so one toss contributes once.", "inputs": ["0", "1", "2"], "source": "Heads", "state": "Probability", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["1", "0", "0"], "caption": "Before any toss, zero heads is certain."}, {"active": [0, 1], "cells": ["0.5", "0.5", "0"], "caption": "The first coin splits the mass evenly."}, {"active": [0, 1], "cells": ["0.1", "0.5", "0.4"], "caption": "One head comes from heads then tails or tails then heads. Add 0.1 and 0.4."}], "title": "Probability & expected value", "idea": "dp over states holding a probability instead of a count.", "stage": "Advanced states", "why": "Store a probability or an expected value instead of a count.", "deps": ["CNT"], "practice": [[688, "Knight Probability in Chessboard", "M"], [837, "New 21 Game", "M"], [808, "Soup Servings", "M"]]}, "GRAPH": {"question": "Find cheapest distances from A in this directed acyclic graph.", "rule": "dist[v] = min(dist[v], dist[u] + weight)", "pitfall": "Relax each node after all predecessors. A cycle breaks this single-pass argument.", "inputs": ["A", "B", "C"], "source": "DAG", "state": "Distances", "kind": "graph", "edges": [[0, 1, true, "2"], [1, 2, true, "-1"], [0, 2, true, "5"]], "frames": [{"active": [0], "cells": ["A=0", "B=∞", "C=∞"], "caption": "Start with zero cost at A."}, {"active": [0, 1, 2], "cells": ["0", "2", "5"], "caption": "A offers a direct route to each neighbor."}, {"active": [1, 2], "cells": ["0", "2", "1"], "caption": "B improves C to 2 − 1 = 1. This order works even with a negative edge."}], "title": "Graph & shortest-path DP", "idea": "DP on a DAG, BFS states, Bellman-Ford / Dijkstra with extra dimensions.", "stage": "Mixed techniques", "why": "DP along a DAG, or shortest paths with an extra dimension in the state.", "deps": ["G", "BM"], "practice": [[787, "Cheapest Flights Within K Stops", "M"], [1334, "Find the City With the Smallest Number of Neighbors at a Threshold Distance", "M"], [1786, "Number of Restricted Paths From First to Last Node", "M"]]}, "SCHED": {"question": "Each job shows start, finish and profit. Touching endpoints are compatible.", "rule": "best[i] = max(best[i−1], profit[i] + best[lastCompatible])", "pitfall": "Find the last finish at or before the start. Search only previously processed jobs.", "inputs": ["1–3:$4", "2–5:$7", "3–6:$5"], "source": "Jobs", "state": "Best_profit", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["4"], "caption": "Accept the first job for $4."}, {"active": [1], "cells": ["4", "7"], "caption": "The second overlaps the first. Take $7 instead."}, {"active": [0, 2], "cells": ["4", "7", "9"], "caption": "Job 3 starts when job 1 finishes. Their $9 beats $7."}], "title": "Scheduling & intervals", "idea": "Sort by time, then dp with binary search for the previous compatible job.", "stage": "Mixed techniques", "why": "Sort by time, then dp with a binary search for the previous compatible job.", "deps": ["LIS", "KS"], "practice": [[435, "Non-overlapping Intervals", "M"], [1235, "Maximum Profit in Job Scheduling", "H"], [1024, "Video Stitching", "M"]]}, "MATH": {"question": "Generate the first six positive numbers whose only prime factors are 2 and 3.", "rule": "next = min(2 × a[i], 3 × a[j])", "pitfall": "Advance every pointer that produces the minimum. Both streams produce 6.", "inputs": ["2", "3"], "source": "Factors", "state": "Sequence", "kind": "strip", "edges": [], "frames": [{"active": [], "cells": ["1"], "caption": "Seed the sequence with 1."}, {"active": [0, 1], "cells": ["1", "2", "3"], "caption": "Choose 2, then 3 before the next candidate 4."}, {"active": [0], "cells": ["1", "2", "3", "4"], "caption": "The product 2 × 2 beats 3 × 2."}, {"active": [0, 1], "cells": ["1", "2", "3", "4", "6", "8"], "caption": "Emit 6 once, advance both streams, then choose 8 over 9."}], "title": "Math & number theory", "idea": "DP on integers: ugly numbers, egg drop, bits, divisibility.", "stage": "Mixed techniques", "why": "DP over integers: ugly numbers, egg drop, divisibility.", "deps": ["L"], "practice": [[264, "Ugly Number II", "M"], [887, "Super Egg Drop", "H"], [338, "Counting Bits", "E"]]}, "STR": {"question": "Count decodings of 226 using codes 1 through 26.", "rule": "ways[i] = validSingle × ways[i−1] + validPair × ways[i−2]", "pitfall": "A zero cannot stand alone. It only works inside 10 or 20.", "inputs": ["2", "2", "6"], "source": "Digits", "state": "Ways", "kind": "strip", "edges": [], "frames": [{"active": [0], "cells": ["1"], "caption": "The first 2 has one decoding."}, {"active": [0, 1], "cells": ["1", "2"], "caption": "Use two single letters or the code 22."}, {"active": [1, 2], "cells": ["1", "2", "3"], "caption": "Append 6 to either earlier decoding, or append 26 to the first 2."}], "title": "String DP (one string)", "idea": "Decoding, parentheses, compression and counting over a single string.", "stage": "Shaping the state", "why": "Decoding, parentheses and counting over a single string, mixing partition and state-machine ideas.", "deps": ["PART", "SM"], "practice": [[91, "Decode Ways", "M"], [32, "Longest Valid Parentheses", "H"], [639, "Decode Ways II", "H"]]}, "PRE": {"question": "How much rain stays between these bars?", "rule": "water[i] = min(leftMax[i], rightMax[i]) − height[i]", "pitfall": "Include the current bar in both maxima so the contribution never goes negative.", "inputs": ["3", "0", "2", "0", "4"], "source": "Heights", "state": "Maxima_/_water", "kind": "bars", "edges": [], "frames": [{"active": [0, 1, 2, 3, 4], "cells": ["3", "3", "3", "3", "4"], "caption": "Sweep from the left and save the tallest bar so far."}, {"active": [4, 3, 2, 1, 0], "cells": ["4", "4", "4", "4", "4"], "caption": "The rightmost 4 bounds every position from the right."}, {"active": [1, 2, 3], "cells": ["0", "3", "1", "3", "0"], "caption": "The lower wall is 3 inside the basin. Add the depths to get 7."}], "title": "Prefix / suffix, greedy & monotonic stack", "idea": "Tagged DP but solved mainly with left/right passes, stacks or greedy.", "stage": "Mixed techniques", "why": "Tagged DP but solved with left and right passes, stacks or greedy. Good practice in spotting when DP isn't needed.", "deps": ["K"], "practice": [[907, "Sum of Subarray Minimums", "M"], [42, "Trapping Rain Water", "H"], [838, "Push Dominoes", "M"]]}};
+const practicePage="dp.html";
+const el=id=>document.getElementById(id);
+const links=[...el("syllabus").querySelectorAll("a")];
+const label=text=>text.replaceAll("_"," ");
+let lesson, position=0, timer=null;
+
+function drawNodes(){
+  const {kind, inputs}=lesson;
+  const tree=kind==="tree";
+  const height=tree&&inputs.length>3?196:152;
+  const points=inputs.map((_,i)=>{
+    if(tree){
+      const level=Math.floor(Math.log2(i+1)),count=2**level;
+      return [360*(i+1.5-count)/count,24+level*(height-48)/Math.floor(Math.log2(inputs.length))];
+    }
+    const angle=2*Math.PI*i/inputs.length;
+    return [180-135*Math.cos(angle),height/2-52*Math.sin(angle)];
+  });
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 360 "+height);
+  svg.setAttribute("role","img");
+  function add(tag,attrs,text){
+    const item=document.createElementNS(svg.namespaceURI,tag);
+    for(const [key,value] of Object.entries(attrs))item.setAttribute(key,value);
+    if(text!==undefined)item.textContent=text;
+    svg.append(item);
+    return item;
+  }
+  const edges=tree?inputs.flatMap((value,i)=>i&&value!=="·"?[[Math.floor((i-1)/2),i]]:[]):lesson.edges;
+  const descriptions=[];
+  for(const [a,b,directed,weight] of edges){
+    const [x,y]=points[a],[u,v]=points[b];
+    const distance=Math.hypot(u-x,v-y),dx=(u-x)/distance,dy=(v-y)/distance;
+    const endX=u-21*dx,endY=v-21*dy;
+    add("line",{x1:x,y1:y,x2:endX,y2:endY,class:"edge"});
+    if(directed){
+      const arrow=add("path",{d:"M-7 -4 L0 0 L-7 4",class:"edge"});
+      arrow.setAttribute("transform","translate("+endX+" "+endY+") rotate("+Math.atan2(dy,dx)*180/Math.PI+")");
+    }
+    if(weight)add("text",{x:(x+u)/2,y:(y+v)/2,class:"weight"},weight);
+    descriptions.push(inputs[a]+(directed?" to ":" and ")+inputs[b]+(weight?", weight "+weight:""));
+  }
+  svg.setAttribute("aria-label",descriptions.join(". "));
+  inputs.forEach((value,i)=>{
+    if(value==="·")return;
+    const [x,y]=points[i];
+    add("circle",{cx:x,cy:y,r:19,class:"node","data-node":i});
+    add("text",{x,y},label(value));
+  });
+  el("sourceRow").replaceChildren(svg);
+}
+
+function drawCells(row,values,previous=[]){
+  const grid=["grid","queens"].includes(lesson.kind)&&values.length===lesson.inputs.length;
+  row.classList.toggle("matrix",grid);
+  if(grid)row.style.setProperty("--columns",values.length===4?2:3);
+  row.replaceChildren(...values.map((value,i)=>{
+    const cell=document.createElement("span");
+    cell.className="token";
+    cell.textContent=label(value);
+    if(value==="·")cell.classList.add("empty");
+    else if(row.id==="stateRow"&&previous[i]!==value)cell.classList.add("changed");
+    if(row.id==="sourceRow"){
+      cell.dataset.node=i;
+      if(lesson.kind==="bars"){
+        cell.style.setProperty("--height",value);
+        if(value==="0")cell.classList.add("zero");
+      }
+    }
+    return cell;
+  }));
+}
+
+function stop(){
+  clearInterval(timer);
+  timer=null;
+  el("play").textContent="Play";
+}
+function showFrame(index){
+  position=index;
+  const frame=lesson.frames[index],last=lesson.frames.length-1;
+  for(const cell of el("sourceRow").querySelectorAll("[data-node]")){
+    const active=frame.active.includes(Number(cell.dataset.node));
+    cell.classList.toggle("on",active);
+    if(lesson.kind==="queens")cell.textContent=active?"♛":"·";
+  }
+  drawCells(el("stateRow"),frame.cells,lesson.frames[index-1]?.cells);
+  el("caption").textContent=frame.caption;
+  el("stepCount").textContent="Step "+(index+1)+" of "+(last+1);
+  el("scrub").value=index;
+  el("back").disabled=index===0;
+  el("step").disabled=index===last;
+  if(index===last)stop();
+}
+el("play").onclick=()=>{
+  if(timer){stop();return}
+  if(position===lesson.frames.length-1)showFrame(0);
+  el("play").textContent="Pause";
+  timer=setInterval(()=>showFrame(position+1),2600);
+};
+el("back").onclick=()=>{stop();showFrame(position-1)};
+el("step").onclick=()=>{stop();showFrame(position+1)};
+el("reset").onclick=()=>{stop();showFrame(0)};
+el("scrub").oninput=event=>{stop();showFrame(Number(event.target.value))};
+window.addEventListener("pagehide",stop);
+
+function readProgress(){
+  try{return JSON.parse(localStorage.getItem("dpDone"))||{}}catch{return {}}
+}
+function updateProgress(){
+  const done=readProgress();
+  for(const item of document.querySelectorAll("input[data-id]")){
+    item.checked=!!done[item.dataset.id];
+    item.closest("tr").classList.toggle("done",item.checked);
+  }
+}
+el("exercises").onchange=event=>{
+  const {checked,dataset}=event.target,done=readProgress();
+  if(checked)done[dataset.id]=1;
+  else delete done[dataset.id];
+  try{localStorage.setItem("dpDone",JSON.stringify(done))}catch{}
+  event.target.closest("tr").classList.toggle("done",checked);
+};
+window.addEventListener("storage",updateProgress);
+window.addEventListener("pageshow",updateProgress);
+function practice(key){
+  el("allProblems").href=practicePage+"#c-"+key;
+  const rows=el("exercises");
+  rows.replaceChildren();
+  for(const [id,title,difficulty] of lesson.practice){
+    const row=rows.insertRow();
+    const cell=(style,text="")=>{
+      const td=row.insertCell();
+      td.className=style;
+      td.textContent=text;
+      return td;
+    };
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.dataset.id=id;
+    check.setAttribute("aria-label","Mark "+title+" done");
+    cell("ck").append(check);
+    cell("num id",id);
+    const link=document.createElement("a");
+    link.href=practicePage+"#p-"+id;
+    link.textContent=title;
+    cell("t").append(link);
+    const level=document.createElement("span");
+    level.className="lv "+difficulty;
+    level.textContent={E:"Easy",M:"Medium",H:"Hard"}[difficulty];
+    cell("").append(level);
+    const solve=link.cloneNode();
+    solve.className="solve";
+    solve.textContent="Solve";
+    cell("go").append(solve);
+  }
+  updateProgress();
+}
+
+function neighbor(id,link,forward){
+  const anchor=el(id);
+  anchor.hidden=!link;
+  if(!link)return;
+  anchor.href=link.hash;
+  anchor.textContent=forward?link.textContent+" →":"← "+link.textContent;
+}
+function chooseLesson(){
+  stop();
+  const current=links.find(link=>link.hash===location.hash)||links[0];
+  for(const link of links)link.removeAttribute("aria-current");
+  current.setAttribute("aria-current","page");
+  el("browse").setAttribute("aria-expanded","false");
+  const key=current.hash.slice("#lesson-".length);
+  lesson=lessons[key];
+  if(el("basics"))el("basics").hidden=!!lesson;
+  el("lesson").hidden=!lesson;
+  if(!el("browse").offsetWidth)current.scrollIntoView({block:"nearest"});
+  if(!lesson){
+    updateProgress();
+    const section=el(location.hash.slice(1));
+    if(section&&el("basics").contains(section))section.scrollIntoView();
+    else window.scrollTo(0,0);
+    return;
+  }
+  el("stage").textContent=lesson.stage;
+  el("topic").textContent=lesson.title;
+  el("idea").textContent=lesson.idea;
+  el("question").textContent=lesson.question;
+  el("reason").textContent=lesson.why;
+  el("rule").textContent=lesson.rule;
+  el("mistake").textContent=lesson.pitfall;
+  el("example").hidden=!lesson.example;
+  el("example").open=false;
+  el("snippet").textContent=lesson.example||"";
+  el("sourceLabel").textContent=label(lesson.source);
+  el("stateLabel").textContent=label(lesson.state);
+  el("sourceRow").className=lesson.kind==="strip"?"":lesson.kind;
+  el("stateRow").className=lesson.kind==="stack"||lesson.state==="Stack"?"stack":"";
+  if(["tree","graph"].includes(lesson.kind))drawNodes();
+  else drawCells(el("sourceRow"),lesson.inputs);
+  el("scrub").max=lesson.frames.length-1;
+  showFrame(0);
+  const depends=el("depends");
+  depends.textContent=lesson.deps.length?"Builds on ":"";
+  lesson.deps.forEach((dep,i)=>{
+    const link=document.createElement("a");
+    link.href="#lesson-"+dep;
+    link.textContent=lessons[dep].title;
+    if(i)depends.append(" · ");
+    depends.append(link);
+  });
+  practice(key);
+  const i=links.indexOf(current);
+  neighbor("previous",links[i-1],false);
+  neighbor("nextLesson",links[i+1],true);
+  window.scrollTo(0,0);
+}
+el("browse").onclick=event=>{
+  const button=event.currentTarget;
+  button.setAttribute("aria-expanded",String(button.getAttribute("aria-expanded")!=="true"));
+};
+el("syllabus").onclick=event=>{
+  if(event.target.closest("a"))el("browse").setAttribute("aria-expanded","false");
+};
+window.addEventListener("hashchange",()=>{
+  chooseLesson();
+  if(lesson)el("topic").focus({preventScroll:true});
+});
+chooseLesson();
+
+}</script>
+</body></html>

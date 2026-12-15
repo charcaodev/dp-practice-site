@@ -1,0 +1,186 @@
+DEG Trust In/out graph
+Find a person trusted by everyone else who trusts nobody.
+indegree[v] == n − 1 and outdegree[v] == 0
+A popular person may still have outgoing edges. Check both counts.
+A>C B>C A>B
+0|A:0/2|A trusts two people, so A cannot qualify.
+2|B:1/1|B has an outgoing edge to C.
+1|C:2/0|Both other people trust C and C trusts nobody.
+
+TRAV Network Visited graph
+Can A reach D by following the arrows?
+Visit a node once, then explore its unseen neighbors.
+Mark nodes when scheduling them. Two parents may discover the same child.
+A>B B>C C>A C>D
+0|A|Begin at A and mark it seen.
+1|A B|Follow the outgoing edge to B.
+2|A B C|C points back to A. Skip that visited neighbor.
+3|A B C D|The other edge reaches D.
+
+FLOOD Land Seen grid
+How many islands of 1s touch along an edge?
+Start one flood for each unseen land cell.
+Diagonal contact only connects cells when the problem explicitly permits it.
+1 1 0 0 1 0 1 0 1
+014|1 1 · · 1 · · · ·|Flood from the corner. Three cells belong to island 1.
+6|1 1 · · 1 · 2 · ·|The bottom-left cell touches island 1 only diagonally.
+8|1 1 · · 1 · 2 · 3|The bottom-right cell starts island 3. All land is labeled.
+
+BFS Routes Frontier graph
+How many unit edges separate A from C?
+distance[next] = distance[current] + 1 on first discovery
+Only equal edge costs let first discovery settle the shortest distance.
+A>B B>C A>D D>C
+0|A|Distance 0 contains just the source.
+13|B D|Queue both one-hop neighbors before going deeper.
+2|C|Both paths reach C in two hops. Enqueue it once.
+
+ZB Costs Deque graph
+Find the cheapest path from A to B using only zero- and one-cost edges.
+weight 0 → appendleft    weight 1 → append
+Relax a neighbor again if a cheaper path appears. First discovery can be expensive.
+A>B:1 A>C:0 C>B:0
+0|A:0|Begin with A at distance 0.
+12|C:0 B:1|C goes to the front because reaching it costs nothing.
+21|B:0 B:1|C improves B to zero. Discard the obsolete cost of 1 later.
+
+DIJK Roads Distance graph
+Find the cost from A to B when the direct road costs 7.
+candidate = dist[u] + weight    push if smaller
+Only finalize a vertex when its cheapest pending entry is popped. Edge costs must be nonnegative.
+A>B:7 A>C:2 C>B:3
+0|A:0 B:∞ C:∞|Only A has a known route.
+12|A:0 B:7 C:2|Relax both roads. C has the smaller tentative cost.
+21|A:0 B:5 C:2|From C, reaching B costs 2 + 3. Replace 7 with 5.
+1|A:0 B:5 C:2|Pop B at 5. The direct entry at 7 is stale.
+
+HOP Flights Fare graph
+Compare the cheapest A-to-C fares with one flight and two flights.
+next[v] = min(next[v], previous[u] + fare)
+Read from a snapshot. In-place updates can chain several flights in one round.
+A>B:2 B>C:3 A>C:9
+0|0 ∞ ∞|With zero flights only A is reachable.
+012|0 2 9|One round reaches B for 2 and C for 9.
+12|0 2 5|The second round may use B. The fare drops to 5.
+
+FLOYD Roads A_to_C graph
+Can an intermediate city shorten the A-to-C route?
+d[i,j] = min(d[i,j], d[i,k] + d[k,j])
+Put the allowed intermediate vertex k in the outermost loop.
+A-B:3 B-C:2 A-C:8
+02|8|Initialize from direct roads, with zero on the diagonal.
+01|3 2|Allow B as a stop. Read the two legs A–B and B–C.
+012|5|The detour costs 5. Update both directions for this undirected graph.
+
+TOPO Tasks Ready graph
+Which tasks can run once all their prerequisites are complete?
+Remove a ready vertex and decrement each successor’s incoming count.
+If the ready queue empties early, a cycle prevents a complete ordering.
+A>B B>C A>D D>C
+0|A|Only A has zero incoming edges.
+13|B D|Finishing A releases B and D.
+1|D|Finishing B leaves one unmet prerequisite for C.
+32|C|Finish D to release C. A, B, D, C is a valid order.
+
+UF Edges Components graph
+Which edge would create a cycle when added last?
+find(u) == find(v) → already connected
+After a merge, old parent pointers can be stale. Compare representatives.
+A-B B-C C-A
+-|A B C|Start with three separate sets.
+01|AB C|Join A and B.
+12|ABC|Join the representative of B to C.
+20|ABC|C and A now share a root. Their edge closes a cycle.
+
+MST Links Cost graph
+Connect all three sites for the lowest total cost.
+Sort edges by cost and accept only edges joining different components.
+A spanning tree needs n − 1 accepted edges. Stop only when the whole graph is connected.
+A-B:4 B-C:2 A-C:1
+02|1|Take A–C, the cheapest edge.
+12|1 +2|B is outside the component. Join it through C.
+012|3|All sites are connected. A–B would add a cycle.
+
+BIP Conflicts Teams graph
+Can adjacent vertices always be placed on opposite teams?
+color[v] = 1 − color[u] across an edge
+Restart coloring at every unseen component.
+A-B B-C C-A
+0|A:0|Choose team 0 for A.
+12|B:1 C:1|Both its neighbors must join team 1.
+12|Conflict|B and C share an edge and a color. The triangle cannot be split.
+
+CYC Next First_visit graph
+How long is the cycle reached from A?
+cycle length = current step − first step on this walk
+A node visited on a different walk need not be part of a new cycle.
+A>B B>C C>D D>B
+01|A:0 B:1|Record the entry step of each new node.
+23|C:2 D:3|Follow the unique next edge twice more.
+31|4−1=3|Return to B at step 4. A is outside the three-node cycle.
+
+EUL Tickets Route graph
+Use every directed ticket once starting at A.
+When a node runs out of edges, append it to the reversed route.
+Track used edges. Revisiting an airport is allowed.
+A>B B>C C>A A>D
+03|D|Try A to D first. D has no exits, so it must end the route.
+012|D A C B|Back at A, consume the three-edge loop. Pop its exhausted nodes.
+0|A B C A D|Append the starting A and reverse the pop order.
+
+SCC Links Low_link graph
+Which single undirected edge disconnects this network?
+For a DFS tree edge u–v, low[v] > discovery[u] marks a bridge.
+Skip the incoming edge by identity in a multigraph. A parallel edge can provide a return path.
+A-B B-C C-A C-D
+0123|0 1 2 3|DFS visits A, B, C and D in order.
+23|D:3|D has no return edge. Its 3 exceeds C’s 2, so C–D is a bridge.
+20|C:0 B:0|The C–A edge lets C and B reach discovery 0. The triangle stays connected.
+
+TREE Tree Distance graph
+Find the longest simple path in this unweighted tree.
+Run BFS from any vertex, then again from a farthest vertex.
+The two-sweep guarantee relies on the tree structure.
+A-B B-C B-D D-E
+1|B:0|Start at B. Its neighbors are A, C and D.
+34|E:2|E is two edges away, a farthest endpoint.
+4310|E D B A|Starting from E, A and C are three edges away. The diameter is 3.
+
+BMS Rooms Mask graph
+Start at A and visit every room in the fewest moves. The mask uses bits C, B, A.
+state = (room, seen | bit[nextRoom])
+Two visits to the same room can carry different sets of keys or visited rooms.
+A-B A-C
+0|A:001|Only A has been seen.
+1|B:011|Move to B and set its bit.
+0|A:011|Return to A. This state differs from the starting state.
+2|C:111|Reach C on move 3. All bits are set.
+
+GAME Moves Outcome graph
+A player with no legal move loses. Who wins from A?
+Any losing child → win    all children winning → loss
+A cycle may remain a draw. Only label a loss once all exits are known wins.
+A>B B>C A>C
+2|C:loss|C has no outgoing moves.
+1|B:win|B can hand the opponent C.
+0|A:win|A can move directly to C. Choosing B would let the opponent win.
+
+MATCH Choices Assigned graph
+Place A and B in different jobs. A can do X or Y, while B can only do X.
+An augmenting path alternates unused and matched edges.
+A blocked first choice can become available by moving its current owner.
+A-X X-B A-Y
+01|A–X|Give A the first available job X.
+21|B_waits|B wants X. Search for another job for A.
+03|A–Y|Move A to its unused alternative Y.
+21|A–Y B–X|Give the freed job X to B. Both workers are assigned.
+
+IMPL Words Moves graph
+Change “hit” to “dog” using one-letter edits through allowed words.
+A word is a node. A valid one-letter change is an edge.
+Count edges for edits and vertices for sequence length. The two answers differ by one.
+hit-hot hot-dot dot-dog
+0|0|Start at hit. Generate neighbors by substituting one letter.
+1|1|Only hot is a valid first edit.
+2|2|Change h to d to reach dot.
+3|3|Change t to g. This takes three edits across four words.

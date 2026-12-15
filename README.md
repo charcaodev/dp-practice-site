@@ -2,6 +2,8 @@
 
 ![Patterns site showing the dynamic programming topic and its subpatterns, including 0/1 knapsack, unbounded knapsack, and grid or matrix DP.](docs/images/patterns-and-subpatterns.png)
 
+Choose **Learn** on a topic, problem list, or roadmap to step through a worked example for each pattern. The diagrams work offline. Open a practice problem from its card to try it in the editor.
+
 ## Choose your setup
 
 ### Python and JavaScript

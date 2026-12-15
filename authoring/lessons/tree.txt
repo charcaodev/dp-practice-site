@@ -1,0 +1,172 @@
+TRAV Tree Inorder tree
+In what order does an inorder traversal visit these nodes?
+inorder(left) → visit(root) → inorder(right)
+An empty child returns immediately. The order is sorted only for a search tree.
+4 2 6 1 3 5 7
+31|1 2|Descend left, visit 1, then return to 2.
+40|1 2 3 4|Finish the left subtree with 3 before visiting 4.
+526|1 2 3 4 5 6 7|Repeat left, root, right under 6.
+
+LEVEL Tree Right_view tree
+What can you see from the right side?
+Process exactly the queue length measured at the start of a level.
+A deeper node on the left can still be visible below a short right subtree.
+1 2 3 4 5
+0|1|The root forms the first level.
+12|1 3|Visit 2 then 3. Record the last node.
+34|1 3 5|Only the left subtree reaches this level. Record 5.
+
+TOP Tree Path_sum tree
+Does a root-to-leaf path sum to 10?
+remaining′ = remaining − node.val
+A matching sum at an internal node only counts if the path may end there.
+5 3 6 1 2
+0|5|Start with 5. Each child receives a remaining target of 5.
+13|5 8 9|Taking the leftmost branch ends at 9. Backtrack to 3.
+014|5 8 10|The other leaf adds 2 to 8. This path matches.
+
+POST Tree Subtotals tree
+Find the sum of the whole tree using one return value per call.
+sum(node) = node.val + sum(left) + sum(right)
+The contribution of a missing subtree is zero.
+5 3 7 1 2
+34|1 2|The two lower leaves return their values.
+12|6 7|The subtree at 3 returns 3 + 1 + 2. The leaf 7 returns 7.
+0|18|The root combines both subtotals with its own 5.
+
+DIAM Tree Best_edges tree
+How many edges are on the longest path?
+height = 1 + max(left, right)    candidate = left + right
+Only one branch can extend upward. A complete path can use both.
+A B C D E · F
+346|0|Each leaf returns height 1 measured in nodes.
+12|2|B joins D and E. Both B and C return height 2.
+31026|4|The root joins two branches of height 2. D–B–A–C–F has four edges.
+
+DP Weights Skip/take tree
+Choose nodes of maximum weight without selecting both ends of an edge.
+skip = Σ max(child states)    take = weight + Σ child.skip
+Store both choices. A parent may need the less profitable child state.
+7 5 4 3 3
+34|0/3 0/3|Either leaf gives 3 when taken.
+1|6/5|Skipping 5 allows both leaves for 6.
+2|0/4|The right leaf earns 4 alone.
+0|10/13|Take 7 with both grandchildren for 13, beating 6 + 4.
+
+REROOT Tree Distances tree
+How does the sum of distances change when the root moves from A to B?
+sum[B] = sum[A] + n − 2 × size[B]
+Measure the child side before moving the root. Every other node moves one step farther away.
+A B C D E
+0|0 1 1 2 2|From A the five distances total 6.
+134|3_closer|B, D and E get one step closer. A and C move farther away.
+1|1 0 2 1 1|From B the sum is 6 − 3 + 2 = 5.
+
+CUT Tree Pairs tree
+How many unordered paths pass through edge A–B?
+pairs = subtreeSize × (n − subtreeSize)
+Use one endpoint on each side. Multiplying by two would count both directions.
+A B C D E
+134|3|Removing A–B isolates B, D and E.
+02|3 2|The other side contains A and C.
+01|6|Each of three nodes can pair with either of two nodes across the cut.
+
+PATHS Tree Count tree
+Count downward paths summing to 3, even if they start below the root.
+count += frequency[runningSum − target]
+Remove a prefix when leaving a subtree. Siblings cannot share a downward path.
+1 2 3 1
+0|0|Seed sum 0 once. The root alone has sum 1.
+01|1|The path 1 → 2 reaches 3.
+13|2|The running total is 4. Drop the prefix 1 to count 2 → 1.
+2|3|Return to the root and enter 3. The single node adds a third match.
+
+LCA Tree Returns tree
+Where do the paths from D and E first meet?
+If both children return a target, return the current node.
+A target can itself be the ancestor. Check the current node before descending.
+A B C D E
+3|D|The left search under B returns D.
+4|D E|The right search returns E.
+1|B|B receives both hits. A receives only the combined answer B.
+
+GRAPH Tree Frontier tree
+Which nodes are exactly two edges from B?
+neighbors = children + parent
+Record where you came from so the next wave cannot immediately walk back.
+A B C D E
+1|B|Begin a breadth-first search at B.
+034|A D E|At distance 1, include B’s parent as well as its children.
+2|C|Only A leads to a new node. C is exactly two edges away.
+
+BST Tree Bounds tree
+Find 6 in this binary search tree.
+target < node → left    target > node → right
+Validating a BST requires inherited bounds from all ancestors.
+8 4 10 2 6
+0|−∞ 8|6 is smaller than 8. Discard the right subtree.
+1|4 8|6 exceeds 4, so descend right while keeping the upper bound.
+4|6|The value lies between 4 and 8 and equals the target.
+
+BUILD Inorder Preorder
+Rebuild the tree with preorder B, A, C and the inorder sequence below.
+Take the next preorder root, split inorder there, then build left before right.
+A single index per value assumes distinct labels.
+A B C
+1|B|Preorder starts with B. Find B in the middle of inorder.
+0|B A|Only A lies to the left, so it becomes B’s left child.
+2|B A C|C fills the right subtree. Both children are leaves.
+
+MOD Tree Kept tree
+Prune every subtree containing only zeros.
+keep = node.val == 1 or leftKept or rightKept
+Decide after processing both children. A zero can lead to a required one.
+0 0 0 · 1
+2|drop_0|Remove the right leaf because it contains no 1.
+4|keep_1|The lower leaf survives.
+10|0 → 0 → 1|Keep both zero ancestors because their subtrees contain the surviving leaf.
+
+CMP Tree Signatures tree
+Which subtree appears twice?
+key = (value, leftID, rightID)
+Keep left and right ordered, and report each signature when its count reaches two.
+a b b c · c
+35|c=1|Both c leaves have signature (c,0,0). Assign them the same ID.
+12|c=1 b=2|Each b has left ID 1 and right ID 0. Its entire subtree repeats.
+0|c b|The root is unique. Report the two repeated subtree types once each.
+
+SER Tree Stream tree
+Serialize this tree in preorder so the shape can be reconstructed.
+Write a null marker for every absent child.
+Without null markers a single child could have been on either side.
+A B C · D
+01|A B|Write the root and then its left child.
+14|A B ∅ D ∅ ∅|B has no left child. Record the gap before writing D and its two gaps.
+2|A B ∅ D ∅ ∅ C ∅ ∅|Finish the right subtree. A decoder consumes one token per call.
+
+IDX Tree Positions tree
+Find the maximum level width, counting gaps between endpoints.
+children = 2i, 2i + 1    width = last − first + 1
+Subtract the first index on each level before doubling to keep deep indices small.
+A B C D · · E
+0|1|Give the root index 1.
+12|2 3|Its two children occupy consecutive positions.
+36|4 · · 7|D and E span positions 4 through 7. The width is 4.
+
+EULER Tree Visit_order tree
+Which contiguous part of a DFS order represents B’s subtree?
+subtree(u) = order[entry[u] : exit[u]]
+Record exit after the last descendant. The right boundary is exclusive.
+A B C D E
+01|A B|B enters at index 1.
+34|A B D E|Visit both children. On leaving B, the next index is 4.
+2|A B D E C|C comes later. The slice [1,4) contains exactly B, D and E.
+
+DESIGN Tree Stack tree
+Pause an inorder iterator after yielding 2. What remains?
+Pop the next node and push the left spine of its right subtree.
+Store pending ancestors. Pushing every node up front uses linear space.
+4 2 6 1 3
+013|4 2 1|Push the initial left spine. The top is on the right.
+3|4 2|Pop 1. It has no right child.
+14|4 3|Pop 2 and push 3. The next call returns 3.

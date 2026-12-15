@@ -1,0 +1,164 @@
+ONE Prices Best_profit
+How much can you earn from one buy followed by one sale?
+Keep the cheapest price so far and compare each possible sale against it.
+An earlier high price cannot be paired with a later purchase.
+7 2 5 1 4
+01|0|The price falls to 2. Remember that cheaper entry.
+2|3|Selling at 5 after buying at 2 earns 3.
+3|3|Update the minimum to 1 while preserving the best completed trade.
+4|3|Buying at 1 and selling at 4 ties the best profit of 3.
+
+SORT Prices Purchased
+How many items can you buy with 7 coins?
+Take the cheapest remaining item. No other choice leaves more money for later.
+Stop when the next sorted price exceeds the remaining budget.
+5 1 3 2
+1|1|Buy the cheapest item for 1. Six coins remain.
+3|1 2|Pay 2 next. Four coins remain.
+2|1 2 3|Pay 3. The last coin cannot cover 5, so three items is optimal.
+
+PAIR Weights Boats
+How many two-person boats with capacity 5 are needed?
+Seat the heaviest remaining person. Add the lightest if they fit together.
+If even the lightest cannot fit, the heaviest must ride alone.
+1 2 3 5
+03|5|1 + 5 exceeds capacity. Send 5 alone.
+02|5 3+1|3 fits with 1. Pair them and move both pointers.
+1|5 3+1 2|Send 2 alone. Three boats are necessary because 5 needs its own boat.
+
+COUNT Letters Slots
+Can these letters be arranged with no two equal neighbors?
+The largest frequency must be at most ceil(n / 2).
+With an odd length, the extra occurrence can occupy the last slot.
+a a a b c
+012|a · a · a|Three copies of a need two separators.
+3|a b a · a|Use b to fill one gap.
+4|a b a c a|Use c for the last gap. Three copies fit exactly at the limit.
+
+INTV Intervals Selected
+Select as many non-overlapping intervals as possible. Touching endpoints are allowed.
+Sort by finish time. Take the next interval whose start is at least the last finish.
+Choosing the earliest start can block several shorter intervals.
+[0,6) [1,3) [3,4) [4,7)
+1|[1,3)|Finishing at 3 leaves the most room for the next choice.
+2|[1,3) [3,4)|The next start equals the last finish, so it fits.
+0|[1,3) [3,4)|Skip the interval ending at 6. It starts too early.
+3|[1,3) [3,4) [4,7)|The final interval starts at 4, giving three compatible choices.
+
+PREF Jumps Reach
+Can you reach the last index if each value is a maximum jump?
+For each reachable i, update farthest = max(farthest, i + jumps[i]).
+Stop when i exceeds farthest. An unreachable jump cannot extend the frontier.
+2 1 0 4
+0|2|From index 0 you can reach every index through 2.
+1|2|Index 1 offers only one step. It reaches the same boundary.
+2|2|Index 2 has no jump. Index 3 stays out of reach despite its 4.
+
+DIGIT Digits Result
+Make the largest number with at most one swap.
+Improve the earliest possible digit with the rightmost occurrence of the largest later digit.
+Swapping with the first copy leaves the displaced smaller digit too far left.
+2 7 3 7
+0|2 7 3 7|Improving the thousands place outweighs any change farther right.
+13|2 7 3 7|Both 7s can improve the first digit. Choose the last one.
+03|7 7 3 2|Swap to get 7732. Using the first 7 would give 7237.
+
+STACK Digits Kept stack
+Remove two digits from 1432 to obtain the smallest possible number.
+While removals remain and the top is larger than the next digit, pop.
+If digits are already increasing, spend leftover removals at the end.
+1 4 3 2
+01|1 4|Keep the increasing pair. Two removals remain.
+2|1 3|3 improves the second digit, so remove 4 before pushing 3.
+3|1 2|2 improves it again. Remove 3 and append 2 to finish.
+
+BAL String Open_/_added
+How many parentheses must you insert to balance this string?
+Match each close with a pending open if possible. Otherwise insert an open.
+Count leftover opens after the scan. Each still needs a closing partner.
+) ( ( )
+0|0 1|The first closing parenthesis needs an inserted opening partner.
+12|2 1|Read two opens. Both are waiting for partners.
+3|1 1|Match the final close. One open remains, so insert a close for two insertions total.
+
+SWAP Colors Swaps
+Move every white tile left of every black tile using adjacent swaps.
+Each white tile must cross every black tile before it exactly once.
+One long move may require several adjacent swaps.
+B W B W
+0|0|Count one black tile. No white tiles have moved yet.
+1|1|The first white tile must pass one black tile.
+23|3|The second white tile passes both black tiles. The minimum is 1 + 2 = 3.
+
+HEAP Time/deadline Durations
+How many courses can you finish by their deadlines?
+Sort by deadline. If total time exceeds it, drop the longest course taken so far.
+The course to drop may have been chosen earlier.
+4/4 2/5 3/6
+0|4|The first course fills four days and meets its deadline.
+1|2|Total time 6 exceeds 5. Removing 4 frees more time than removing 2.
+2|2 3|Finish the remaining two courses on days 2 and 5. Both deadlines hold.
+
+EXCH Values Order
+How should you concatenate these numbers to get the largest result?
+Place a before b if the string ab is greater than ba.
+Numeric order misses the effect of one string being a prefix of another.
+3 30 34
+01|3 30|330 beats 303, so put 3 before 30.
+02|34 3 30|343 beats 334. Move 34 ahead of 3.
+012|34330|Concatenate the sorted strings. No adjacent swap improves the result.
+
+MATH Steps Distance
+Starting at zero, reach 2 by moving exactly i spaces left or right on move i.
+Accumulate steps until sum ≥ abs(target) and the difference is even.
+Flipping a step of size i changes the total by 2i, so an odd overshoot cannot be fixed.
+1 2 3
+0|1|One move falls short.
+01|3|Two forward moves overshoot by 1. No sign change can remove just 1.
+012|2|Three moves sum to 6. Flip the step of size 2 to get 1 − 2 + 3 = 2.
+
+CONS Pattern Sequence
+Arrange 0 through 3 to satisfy increase, decrease, increase.
+For an increase emit the smallest unused value. For a decrease emit the largest.
+A pattern of n comparisons needs n + 1 values.
+I D I
+0|0|Any remaining value is greater than 0.
+1|0 3|Choose 3. The next value is guaranteed to be smaller.
+2|0 3 1 2|Choose the remaining minimum 1 and append 2. All comparisons hold.
+
+BIT Source Result bits
+Choose a number with exactly two set bits to minimize its XOR with 1101.
+Match the highest set bits first. Place any extra ones in the lowest free bits.
+Matching the low bits first can leave a more expensive high bit unmatched.
+1 1 0 1
+0|1 · · ·|Spend one bit matching the 8 position. A mismatch here would cost 8.
+1|1 1 · ·|Spend the second bit matching the 4 position.
+23|1 1 0 0|Only zeros remain available. The final XOR is 0001, worth 1.
+
+GAME Senate Active
+In a circular senate, each senator bans one opponent. Who wins for RDD?
+Compare the front indices of both team queues. Requeue the earlier senator at index + n.
+A surviving senator acts again only after everyone else in this round.
+R D D
+01|D₂ R₃|R at 0 bans the next D at 1. R returns at time 3.
+2|D₂|D at 2 acts before the returning R, so D bans R.
+2|D|No R remains in the queue. D wins.
+
+BSA Packages Loads
+What is the minimum capacity for shipping these packages in order over two days?
+Pack each day as fully as possible. Search for the first capacity using at most two days.
+A package cannot be split. The heaviest package sets the lower bound.
+3 2 2 3
+0123|3 4 3|Try capacity 4. The middle pair fits together, but three days are needed.
+01|5|Try capacity 5. Pack 3 and 2 on day one.
+23|5 5|The rest fit on day two. Since 4 failed, 5 is minimal.
+
+ADV Weather Dry_days
+Each rain fills a lake. Which lake should be drained on day 2 to avoid flooding?
+On repeated rain, assign the earliest unused dry day strictly after that lake’s last rain.
+A dry day before the previous rain cannot empty the new water.
+rain_A dry rain_B dry rain_A rain_B
+01|2|A fills on day 1. Add dry day 2 to the ordered set.
+23|2 4|B fills on day 3. Day 4 becomes available.
+4|4|A repeats. Reserve day 2 for A, preserving the later option.
+5|∅|B needs a day after day 3. Assign day 4 and both floods are avoided.

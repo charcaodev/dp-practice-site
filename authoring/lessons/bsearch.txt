@@ -1,0 +1,155 @@
+SEARCH Sorted Bounds
+Find 7 using an inclusive search interval.
+mid = lo + (hi − lo) // 2
+After a failed equality check, exclude mid so the interval always shrinks.
+1 3 5 7 9
+01234|0 4|Search indices 0 through 4.
+2|3 4|The middle value 5 is too small. Move lo past it.
+3|index_3|The new midpoint holds 7.
+
+BOUND Sorted Indices
+Where does the run of 2s begin and end?
+lower = first x ≥ 2    upper = first x > 2
+The upper bound is exclusive. It can equal the array length.
+1 2 2 2 5
+2|lo=0 hi=2|For the lower bound, equality keeps the midpoint as a candidate.
+1|lower=1|The first value at least 2 sits after 1.
+4|upper=4|The first value greater than 2 is 5 at index 4.
+123|4−1=3|Subtract the bounds to count three copies.
+
+ROT Rotated Search
+Find 1 in this rotated array of distinct values.
+Identify the sorted half and test whether its bounds contain the target.
+When both endpoints and the middle are equal, duplicates can hide the rotation.
+4 5 6 7 0 1 2
+03|0…6|The left half from 4 through 7 is sorted.
+456|4…6|1 is outside that half. Keep the right side.
+5|index_5|The new midpoint is the target.
+
+PEAK Values Bounds
+Find a peak when adjacent values differ.
+a[mid] < a[mid+1] → lo = mid + 1    else hi = mid
+Use lo < hi so mid + 1 remains in range.
+1 3 5 7 6 2
+23|3…5|The slope rises from 5 to 7. A peak exists to the right.
+45|3…4|The slope falls from 6 to 2. Keep 6 and the left half.
+34|3|7 exceeds 6. The interval closes on index 3.
+
+INDEX Values Missing
+Find the second missing positive integer.
+missing(i) = a[i] − i − 1    answer = insertionIndex + k
+Use a strictly increasing positive array so the missing count is monotone.
+2 3 5 7
+1|1|Before 3 only 1 is missing. Search farther right.
+2|2|Before 5 both 1 and 4 are missing. Keep this boundary.
+12|2+2=4|Two listed values precede the second gap. Return 4.
+
+MATRIX Matrix Midpoint grid
+Find 9 in a matrix whose rows form one sorted sequence.
+row, col = divmod(mid, numberOfColumns)
+Sorted rows alone do not guarantee a sorted flattened sequence.
+1 3 5 7 9 11
+2|2→(0,2)|Flat index 2 gives 5. Search indices 3 through 5.
+4|4→(1,1)|Divide 4 by the row width 3. The quotient and remainder are both 1.
+4|9_found|Row 1, column 1 contains the target.
+
+MATH Guesses Square
+Find the integer square root of 30.
+Keep the largest m with m × m ≤ 30.
+For fixed-width integers, compare m to 30 // m when m is positive to avoid overflow.
+0 1 2 3 4 5 6 7
+3|9|Start with bounds 0 and 7. Three squared fits.
+5|25|Five also fits. Keep it while testing larger candidates.
+6|36|Six is too large. The last feasible integer is 5.
+
+PAIR Potions First_valid
+Which positive potions yield a product of at least 15 with a spell of power 3?
+threshold = ceil(15 / 3)    count = n − lower_bound(threshold)
+Use a ceiling for integer thresholds. Rounding down can include an invalid product.
+1 3 5 6 9
+2|5|The middle value 5 meets the threshold exactly.
+1|3|The previous potion produces only 9.
+234|3_valid|All three potions from index 2 onward work.
+
+WIN Prefix End_index
+Find the first end boundary for a sum of at least 6 starting at index 1.
+pre[end] ≥ pre[start] + target
+Nonnegative elements keep prefixes sorted. Search only after the starting boundary.
+0 2 3 7 9
+1|target_8|The prefix before index 1 is 2. Add 6 to get 8.
+3|7<8|Boundary 3 gives a sum of only 5.
+4|9≥8|Boundary 4 is the first match. The range length is 4 − 1 = 3.
+
+TIME Times Value
+A key was written at times 2, 5 and 9 with values A, B and C. Read it at time 7.
+i = upper_bound(times, queryTime) − 1
+If i is negative, there was no previous write. Avoid reading the last element by accident.
+2 5 9
+1|B|Time 5 is eligible. Look later for a fresher value.
+2|9>7|Time 9 is the first future write.
+1|B|Step back one slot to time 5 and return B.
+
+ANS Piles Hours
+What is the slowest integer eating speed that finishes these piles within five hours?
+feasible(s) = Σ ceil(pile / s) ≤ 5
+Round each pile separately because switching piles consumes the rest of that hour.
+3 6 7
+012|speed_4 5h|At speed 4 the piles take 1, 2 and 2 hours. Try slower.
+012|speed_2 9h|At speed 2 they take 2, 3 and 4 hours. Too slow.
+012|speed_3 6h|Speed 3 also fails. The first feasible speed is 4.
+
+MINMAX Weights Groups
+Split these ordered weights into two groups to minimize the larger sum.
+A capacity fits if a greedy scan needs at most two groups.
+Start the search at the heaviest item. Groups must preserve the given order.
+3 2 4 1
+0123|3+2 4+1|Capacity 7 works with two groups.
+0123|3 2 4 1|At capacity 4 even 4 and 1 cannot share a group.
+0123|5 5|Capacity 5 supports two equal groups and is minimal.
+
+GRAPH Heights Reachable grid
+What is the smallest allowed height difference per move from top left to bottom right?
+feasible(d) = target reachable using edges with difference ≤ d
+Threshold the difference across an edge, rather than the total height gained.
+1 7 3 5
+0|d=1|Neither adjacent cell differs by at most 1.
+02|d=2|Move down from 1 to 3.
+023|reachable|The step from 3 to 5 also costs 2. The minimum threshold is 2.
+
+KTH Matrix Count grid
+Find the fourth smallest entry when duplicates count separately.
+Find the first x with count(values ≤ x) ≥ k.
+A count can jump past k. Equality alone can skip the right boundary.
+1 2 4 2 3 6
+0134|x=3 4|Four cells are at most 3. Search smaller values.
+013|x=2 3|Only three cells are at most 2, including both copies.
+4|answer_3|The smallest threshold with at least four cells is 3.
+
+LIS Values Tails
+How long is the longest strictly increasing subsequence?
+Replace the first tail ≥ x, or append x if none exists.
+The tails array records achievable endpoints. Its final entries may come from different subsequences.
+3 5 2 4 6
+01|3 5|3 and 5 give the smallest known endings for lengths 1 and 2.
+2|2 5|Replace 3 with 2 to make future extensions easier.
+3|2 4|4 improves the length-two tail.
+4|2 4 6|6 extends the longest length to 3.
+
+ORD Values Smaller_left
+For each value, count strictly smaller earlier entries.
+answer = Fenwick.prefix(rank − 1)    then add(rank, 1)
+Give duplicates the same compressed rank and query strictly below it.
+8 2 8 5
+0|0|Ranks for 2, 5, 8 are 1, 2, 3. Insert rank 3.
+1|0 0|Rank 1 has nothing below it. Insert it.
+2|0 0 1|Below rank 3 there is only 2. The earlier 8 is equal.
+3|0 0 1 1|Below rank 2 there is still just one value.
+
+MISC Ends Profit
+A job starts at 5 and pays 7. Earlier finish times have best profits 3, 6 and 10.
+take = currentProfit + best[upper_bound(ends, start) − 1]
+Use a zero-profit base case when no earlier job fits.
+2 5 8
+1|5≤5|The middle job can finish exactly when the new one starts.
+2|8>5|The third job conflicts. The last compatible index is 1.
+1|6+7=13|Take the new job for 13, beating the previous best of 10.

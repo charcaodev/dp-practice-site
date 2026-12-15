@@ -1,0 +1,171 @@
+PAL Letters Ends
+Is this sequence one edit away from a palindrome if one deletion is allowed?
+At the first mismatch, test skipping either endpoint.
+A mismatch gives two branches. Always skipping the left character can miss an answer.
+a b c a
+03|a a|Matching endpoints let both pointers move inward.
+12|b c|The middle pair differs. One deletion is available.
+2|c|Skip b. The remaining single character is a palindrome, giving “aca”.
+
+INPL Values Written
+Compact this sorted array so each distinct value appears once.
+if x differs from last written value → write x and advance
+The write pointer counts accepted values. Only that prefix is meaningful afterward.
+1 1 2 2 3
+0|1|Accept the first value.
+1|1|The second 1 is a duplicate. Advance only the reader.
+23|1 2|Copy 2 into slot 1 and skip its duplicate.
+4|1 2 3|Write 3 into slot 2. The new length is 3.
+
+RUNS Letters Runs
+Compress adjacent equal characters into a letter and its count.
+run length = firstDifferent − start
+Flush the final run when the read pointer reaches the end.
+a a b c c c
+01|a2|The first different letter is at index 2.
+2|a2 b1|The next run contains one b.
+345|a2 b1 c3|The boundary after the string ends the run of three c’s.
+
+OPP Sorted Sum
+Which two different positions add to 10?
+sum < target → left++    sum > target → right−−
+The elimination proof depends on sorted values. Stop when the pointers meet.
+1 3 4 6 8
+04|9|Even the largest partner leaves 1 short. Discard 1.
+14|11|The smallest remaining partner makes 8 too large.
+13|9|3 cannot reach 10 with any remaining partner.
+23|10|4 and 6 match.
+
+MERGE Lists Merged
+Merge [1,4] and [2,3] in sorted order.
+Compare the two heads and advance the smaller one.
+Append any remaining tail after one list runs out.
+1 4 / 2 3
+03|1|Choose 1 from the first list.
+13|1 2|2 now beats 4. Advance the second list.
+14|1 2 3|3 also precedes 4.
+1|1 2 3 4|The second list is empty. Append 4.
+
+PART Values Partition
+Arrange 0s, 1s and 2s in one pass.
+0 → swap left    1 → advance    2 → swap right and recheck
+The value swapped in from the right is still unclassified.
+2 0 1 2 0
+04|0 0 1 2 2|Move the first 2 to the right boundary. Recheck its replacement.
+01|0 0 1 2 2|Both zeros belong on the left. Advance the low and scan pointers twice.
+23|0 0 1 2 2|Pass the 1, then shrink the right boundary over the final unclassified 2.
+
+FAST List Slow/fast chain
+Where is the middle of a five-node list?
+slow = slow.next    fast = fast.next.next
+Check both fast and fast.next before advancing by two.
+A B C D E
+0|A A|Both pointers begin at the head.
+12|B C|Slow takes one step while fast takes two.
+24|C E|Fast reaches the end. Slow marks the middle C.
+
+GREEDY Needs Matches
+Match needs [1,2,4] to supplies [1,3,3], one per person.
+Use the smallest adequate supply for the smallest remaining need.
+If a supply is too small, keep the same person and advance only the supply.
+1 2 4
+0|1→1|Give the smallest item to the first person.
+1|1→1 3→2|A supply of 3 covers need 2.
+2|2_matches|The last 3 falls short of 4. Two people can be served.
+
+KSUM Sorted Triples
+Find unique triples adding to zero.
+Fix a, then search the suffix for b + c = −a.
+Skip equal anchors and equal partners after a match to avoid duplicate triples.
+-2 -1 0 1 2
+014|-1|With −2 fixed, the smallest and largest partners sum to 1. Move left inward.
+024|−2,0,2|The pair 0 and 2 completes the first triple.
+124|1|Now fix −1. The total is too large, so move the right pointer.
+123|−1,0,1|The pair 0 and 1 completes the second triple.
+
+PERM Digits Order
+What is the next lexicographic permutation?
+Find the last rise, swap its left value with the smallest larger suffix value, then reverse the suffix.
+If no rise exists, reverse the whole sequence to wrap around.
+1 3 2
+12|1 3 2|The suffix 3, 2 is already in descending order.
+02|2 3 1|Swap the pivot 1 with 2, the rightmost larger value.
+12|2 1 3|Reverse the suffix so the new order is as small as possible.
+
+FIX Values Sum
+Find the largest sum of exactly three consecutive values.
+sum += entering − leaving
+Compare only complete windows. Seed the best with the first sum so negative answers work.
+2 1 5 1 3 2
+012|8|Build the first window once.
+123|7|Remove 2 and add 1.
+234|9|Remove 1 and add 3. This is the best so far.
+345|6|Remove 5 and add 2. The maximum stays 9.
+
+VAR Letters Window
+What is the longest substring with no repeated letters?
+Expand right and shrink left until every count is at most one.
+Removing one character may leave the conflict inside the window.
+a b b c a
+01|a b|The first window has two distinct letters.
+012|a b b|Adding b creates a duplicate.
+2|b|Remove a and the earlier b to restore validity.
+234|b c a|Extend twice. The longest valid window has length 3.
+
+MINW Letters Missing
+Find the shortest substring containing one A and one B.
+While covered, save the window before advancing left.
+For repeated targets, track required multiplicities as well as distinct letters.
+A C A B C
+012|B|Two A’s still leave B missing.
+0123|∅|B completes the first covering window of length 4.
+123|∅|Drop the extra A. The window still covers both letters.
+23|∅|Discard C too. “AB” reaches the lower bound of two characters.
+
+ATMOST Values At_most_2
+How many subarrays contain exactly two distinct values?
+exactly(k) = atMost(k) − atMost(k − 1)
+Each valid window contributes all suffixes ending at its right edge.
+1 2 1
+0|1|One suffix ends at index 0.
+01|1 2|Both suffixes ending at index 1 have at most two values.
+012|1 2 3|Three more end at index 2, giving six total.
+012|6−3=3|Only the three singletons have at most one distinct value. Subtract them.
+
+MONOQ Values Deque
+Track the maximum of each length-three window.
+Drop smaller tails, append the new index, then discard expired fronts.
+Keep indices so equal values expire at the correct time. The diagram shows their values.
+1 4 2 3 1
+01|4|The new 4 outlives and dominates 1.
+012|4 2|Keep 2 behind 4. The first maximum is 4.
+123|4 3|3 dominates 2. The maximum stays 4.
+234|3 1|4 leaves the window. The next maximum is 3.
+
+STRM Digits Hash
+Slide a length-three base-10 hash across these digits.
+next = ((hash − old × base²) × base + new) mod M
+Different strings can collide. Verify matching candidates when exact equality matters.
+1 2 3 4 5
+012|123|Use modulus 1009. The first three digits form 123.
+123|234|Subtract 100, multiply 23 by ten and append 4.
+234|345|Remove 200 and append 5. Each slide uses constant work.
+
+BSRCH Sorted Pair_count
+What is the second smallest distance among all pairs?
+count(d) = Σ (right − left) after shrinking until gap ≤ d
+Count all pairs with distance at most d, including ties.
+1 3 4 8
+012|d=3 3_pairs|Among 1, 3 and 4 all three gaps fit. Try a smaller threshold.
+12|d=1 1_pair|Only 3 and 4 fit. One pair is insufficient.
+012|d=2 2_pairs|The pairs (1,3) and (3,4) fit. The second distance is 2.
+
+ADV Heights Water bars
+Trap rainwater with two pointers and constant extra space.
+Process the side with the smaller known maximum.
+A shorter current bar may still have a tall boundary behind it. Maintain both running maxima.
+3 0 2 1 4
+04|0|The right wall of 4 is tall enough to support the left boundary of 3.
+1|3|Height 0 traps three units.
+2|4|Height 2 traps one more.
+3|6|Height 1 adds two. Both endpoints contribute zero.

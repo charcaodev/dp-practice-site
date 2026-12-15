@@ -1,0 +1,81 @@
+BASIC Trie Prefix_/_word tree
+If the trie stores car and cat, is ca a word or just a prefix?
+A path proves prefix membership. A terminal marker proves word membership.
+A word may end on an internal node, so checking for a leaf is insufficient.
+c a · r★ t★
+0|yes no|From the implicit root, follow c. No star marks a word here.
+1|yes no|Reach a. The path spells ca, but this node has no star.
+3|yes yes|One more step to r★ spells car, a complete word.
+
+PATH Paths Kept
+Which paths survive if subfolders are removed?
+Split on slashes. Stop descending once an ancestor is a selected folder.
+A raw string prefix would incorrectly put /ab under /a.
+/a /a/b /ab
+0|/a|Mark the node for component a as a selected folder.
+1|/a|Walking a then b hits that marker before the final component.
+2|/a /ab|Component ab starts its own branch and survives.
+
+COUNT Inserts Count_ca
+How many stored words start with ca after each insertion?
+Increment the pass count at each visited prefix node on insertion.
+Counting just word endings at ca would miss longer words below it.
+cat car dog
+0|1|Insert cat. Its path creates c and ca, both with count 1.
+1|2|Reuse ca for car. Increment its count before branching to r.
+2|2|Dog starts on another branch. Following c then a still returns 2.
+
+WILD Trie Pattern tree
+Can the pattern b.t match a stored word?
+At a dot, try each child with the pattern index advanced by one.
+A successful branch must consume the pattern and finish on a terminal node.
+b a e d★ · t★
+0|b . t|Match b directly. The dot can take either child.
+13|b a ✕|Try a first. The next letter is d, so this branch fails.
+25|b e t|Return to b and choose e. Its t child ends a word, so bet matches.
+
+MATCH Text Matches
+Where do he, her and er occur in here?
+Walk from each start until an edge is missing. Report every terminal along the way.
+Returning immediately at the first word loses matches with a shared prefix.
+h e r e
+01|he|Start at 0. The path h → e ends a word.
+012|he her|Keep walking from that same start to find her.
+12|he her er|Restart at 1 for er. No words begin at the remaining positions.
+
+LEX Prefixes Visit_order
+What comes fourth in dictionary order among the numbers 1 through 12?
+In preorder, visit a number before its children 10n + digit.
+After a branch ends, climb until a valid next sibling exists.
+1 10 11 12 2
+0|1|Start at 1, the first nonzero root digit.
+1|1 10|Descend to 10 before moving sideways to 2.
+23|1 10 11 12|100 exceeds the limit, so visit siblings 11 and 12. The fourth number is 12.
+
+SUF Reversed Matches
+Which of time, lime and tile end with ime?
+Reverse both the words and the suffix. Follow one prefix path.
+Reverse by character before inserting, and apply the same transformation to the query.
+emit emil elit
+012|time lime tile|All three reversed paths start with e.
+01|time lime|The next letter m drops elit, the path for tile.
+01|time lime|Both paths continue through i. The prefix emi represents the suffix ime.
+
+SEARCH Board Path grid
+Find cat using four-way moves and dictionary entries cat and car.
+Pass the current trie node into DFS. Stop when the next edge is absent.
+Restore the visited cell on return so other searches can use it.
+c a x t
+0|c|Only c can start a dictionary word.
+02|c|Trying x fails because no word starts with cx. Backtrack.
+01|c a|Move right to a. Two dictionary words still share this path.
+013|c a t|Move down to t. The terminal node reports cat.
+
+XOR Candidates Best_XOR
+Which stored three-bit number maximizes XOR with 010?
+Choose the opposite bit when that branch exists, from most significant to least.
+All numbers must use the same bit width, including leading zeroes.
+001 101 111
+12|1 · ·|The query starts with 0. Choose the 1 branch, keeping 101 and 111.
+1|1 1 ·|The middle query bit is 1. Take the 0 child, leaving 101.
+1|1 1 1|Choose 1 opposite the final 0. The result is 111, or 7.
