@@ -1,8 +1,15 @@
 # Patterns
 
-![Patterns site showing the dynamic programming topic and its subpatterns, including 0/1 knapsack, unbounded knapsack, and grid or matrix DP.](docs/images/patterns-and-subpatterns.png)
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/inorder-traversal.png">
+    <img src="docs/images/inorder-traversal.gif" alt="Patterns walks through an inorder traversal of a seven-node binary tree, then shows a Python solution passing all 13 tests.">
+  </picture>
+</p>
 
-Choose **Learn** on a topic, problem list, or roadmap to step through a worked example for each pattern. The diagrams work offline. Open a practice problem from its card to try it in the editor.
+Choose **Learn** on a topic, problem list, or roadmap to step through a worked example for each pattern. The diagrams work offline.
+
+To try the demo, open **Trees → Learn → Traversal basics**. Press **Play**, then choose **Solve** next to **Binary Tree Inorder Traversal**.
 
 ## Choose your setup
 
